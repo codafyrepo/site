@@ -1,4 +1,4 @@
-/* Textos do currículo (jean-martins.html), carregados antes do controlador de idioma (i18n.js). */
+/* Textos do currículo (assets/pdf/jean-martins.html), carregados antes do controlador de idioma (i18n.js). */
 window.CODAFY_I18N = {
   en: {
     'v2.description': 'Jean Martins. Data architecture and engineering, Databricks, governance and AI.',
