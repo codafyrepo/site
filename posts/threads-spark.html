@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-post>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="thr.title">Threads no Spark: Quando e Por Que Usar — CodaFy</title>
+  <meta name="description" content="Processamento distribuído e threads não são a mesma coisa. O ThreadPoolExecutor paraleliza a espera no driver: benefícios, quando usar e quando evitar." data-i18n-attr="content:thr.desc">
+  <!-- prévia do link: início · gerado por _scripts/preparar-posts.py -->
+  <link rel="canonical" href="https://www.codafy.com.br/posts/threads-spark.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CodaFy">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Threads no Spark: Quando e Por Que Usar">
+  <meta property="og:description" content="Processamento distribuído e threads não são a mesma coisa. O ThreadPoolExecutor paraleliza a espera no driver: benefícios, quando usar e quando evitar.">
+  <meta property="og:url" content="https://www.codafy.com.br/posts/threads-spark.html">
+  <meta property="og:image" content="https://www.codafy.com.br/assets/img/capas/threads-spark.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Threads no Spark: Quando e Por Que Usar">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="article:published_time" content="2025-04-27">
+  <!-- prévia do link: fim -->
+  <meta name="author" content="Jean Martins">
+  <!-- Rascunho: tirar o noindex ao publicar. -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#F3F2F5">
+  <link rel="icon" href="../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <script>
+    // Textos deste post em inglês e espanhol (o português fica no HTML). Ver assets/js/i18n.js.
+    window.CODAFY_I18N = {
+      en: {
+        "thr.title": "Threads in Spark: When and Why to Use Them — CodaFy",
+        "thr.desc": "Distributed processing and threads are not the same thing. ThreadPoolExecutor parallelizes waiting on the driver: benefits, when to use it and when not to.",
+        "thr.lede": "Distributed processing and threads are not the same thing. Spark parallelizes data processing across the workers by default; threads let you parallelize work on the driver as well.",
+        "thr.time": "6 min read",
+        "thr.p1": "In a Spark pipeline, not all the time goes into processing data. Part of it goes into waiting: an API response, a file download, a small job finishing before the next one starts. While the driver waits, the cluster sits idle, or nearly so.",
+        "thr.p2": "For that waiting time, Python has <code>ThreadPoolExecutor</code>, in its standard library. With a few lines, the driver makes several calls at the same time, without changing the function you already have. I tested it with a simulated API that answers in 200 ms: 100 calls took 20 s sequentially and 1 s with 20 threads.",
+        "thr.h1": "Distributed processing is not the same as threads",
+        "thr.p3": "In distributed processing, Spark splits the data into partitions and processes each one on a worker. When you transform a DataFrame, this already happens: there is nothing to parallelize by hand.",
+        "thr.p4": "Threads are something else: several tasks inside a single process, the driver. They don’t split the data, and Python’s GIL (Global Interpreter Lock) lets only one of them run Python code at a time. So they don’t speed up Python computation, only waiting: while one call waits for the network’s response, using no CPU, another one has already been made.",
+        "thr.tc": "<thead><tr><th></th><th>Distributed processing</th><th>Threads</th></tr></thead><tbody><tr><td>Where it runs</td><td>On the workers, across cores and machines</td><td>On the driver, in a single process</td></tr><tr><td>What gets split</td><td>The data, into partitions</td><td>The tasks, such as API calls</td></tr><tr><td>Speeds up</td><td>DataFrame transformations</td><td>Waiting: network, downloads, small jobs</td></tr><tr><td>Doesn’t speed up</td><td>Waiting on the driver</td><td>Python computation (GIL)</td></tr><tr><td>How to use it</td><td>It already happens in Spark’s functions</td><td><code>ThreadPoolExecutor</code>, on the driver</td></tr></tbody>",
+        "thr.h2": "ThreadPoolExecutor hands tasks out to threads",
+        "thr.p5": "<code>ThreadPoolExecutor</code> keeps a group of threads, the pool, and hands tasks out to them. You set the pool size and submit the tasks; it runs up to that number at the same time and keeps each one’s result.",
+        "thr.p6": "In the example, <code>chamar_api</code> simulates an API that answers in 200 ms, and call 13 fails on purpose. In your code, it is the real call: an HTTP request, an SDK, a database query. The measurements in this post were taken on Python 3.14, locally, in December 2026.",
+        "thr.l3": "<li><code>max_workers</code>: how many tasks run at the same time.</li><li><code>submit</code>: schedules a task and returns a future, which receives the result when it arrives.</li><li><code>as_completed</code>: yields the futures in the order they finish.</li><li><code>result()</code>: returns the response or raises that task’s error.</li><li><code>with</code>: waits for every task to finish and closes the pool.</li>",
+        "thr.h3": "The pool puts waiting to use, with nothing to install and no change to the function",
+        "thr.l4": "<li><strong>It uses the waiting time.</strong> While one task waits for the network, the others move on. With tasks that only wait, the time drops almost in proportion to the number of threads: in the example, 100 calls took 20 s sequentially and 1 s with 20 threads.</li><li><strong>It ships with Python.</strong> <code>concurrent.futures</code> is part of the standard library: there is nothing to install on the cluster.</li><li><strong>The function doesn’t change.</strong> The same function that made one call now runs on several threads; only the way you call it changes. The condition is that it doesn’t share state between calls, such as a counter or a connection that can’t be used concurrently.</li><li><strong>It controls concurrency.</strong> <code>max_workers</code> limits how many calls are in flight at the same time, which keeps you from overloading the API and the driver.</li><li><strong>It isolates errors.</strong> Each task has its own result: a failing call doesn’t bring down the others, and the error is recorded with its id.</li>",
+        "thr.h5": "Read the result of every call",
+        "thr.p11": "A common pattern, which I used myself in the first version of this post, calls <code>executor.map</code> without reading the result:",
+        "thr.p12": "This code finishes without any visible error, even though call 13 fails: the exception only shows up when the result is read. In an ingestion, a silent failure is one record missing without anyone knowing. So read every task’s result, as in the example with <code>as_completed</code>.",
+        "thr.h4": "When to use it: external calls and small jobs",
+        "thr.p7": "Threads pay off when the time goes into waiting, not computing. In practice, there are two cases:",
+        "thr.l2": "<li><strong>External calls on the driver.</strong> APIs, web services, record-by-record queries, downloads. Each call spends almost all its time waiting for the network.</li><li><strong>Independent Spark jobs.</strong> Loading several small tables, for example. A small job leaves part of the cluster idle, and threads fill that part with another job.</li>",
+        "thr.note": "<strong>In practice</strong><p>I was once called in to fix a problem in a delayed project. The bottleneck was testing: the ingestion took 18 hours, so tests could only run once a day. I analyzed the cluster usage and saw only sporadic peaks: most of the time, the cluster sat idle while the driver waited for the responses to the requests.</p><p>I implemented <code>ThreadPoolExecutor</code> to parallelize the requests, and the ingestion went down to 23 minutes. In cases like this, where almost all the work is waiting on the driver, consider a single node cluster to cut costs.</p>",
+        "thr.p8": "The second case uses the same pattern. Each thread triggers a Spark action (<code>saveAsTable</code>, <code>count</code>, <code>collect</code>), and the jobs run at the same time on the cluster:",
+        "thr.p9": "Here the loop reads each result from <code>executor.map</code>: if a load fails, the exception shows up.",
+        "thr.p10": "The gain depends on how much of the cluster each job uses. If each job uses only part of the cores, the threads fill the ones that would sit idle. If each job already uses all of them, running the jobs together just splits the same resources.",
+        "thr.p13": "For external calls, one pattern has worked well: a single node cluster calls the API with threads and writes the responses, as they came, to a Unity Catalog volume. Then Spark reads those files and does the processing. This keeps ingestion cheap, the responses don’t pile up in the driver’s memory, and you can reprocess without calling the API again.",
+        "thr.h6": "When not to use it",
+        "thr.l1": "<li><strong>To transform data.</strong> A <code>for</code> loop with threads over the rows of a DataFrame trades distributed processing for a loop on the driver. Use Spark’s functions.</li><li><strong>For heavy computation in Python.</strong> The GIL lets only one thread run Python code at a time. I measured 8 CPU tasks: 1.3 s sequentially and 1.3 s with 8 threads.</li><li><strong>Without respecting the API limit.</strong> <code>max_workers</code> limits simultaneous calls, not calls per second: with 200 ms responses, 20 threads make up to 100 calls per second. If the API accepts fewer, you get HTTP 429 errors or blocking; start with a few threads and increase while measuring.</li><li><strong>For call volumes the driver can’t handle.</strong> Threads run well on a single node cluster, the cheapest option; if the driver can’t keep up, a larger machine may be enough. Only with a truly large volume, and an API that can take it, is it worth distributing the calls across the workers, with <code>mapInPandas</code>. Then the cluster needs workers, and the cost goes up.</li>",
+        "thr.tl1": "<b>When</b>Use threads when time goes into waiting: external calls on the driver and small, independent Spark jobs. To transform data, use Spark.",
+        "thr.tl2": "<b>Why</b>Spark distributes the data across the workers; <code>ThreadPoolExecutor</code> parallelizes waiting on the driver: in the test, 100 calls of 200 ms took 20 s sequentially and 1 s with 20 threads.",
+        "thr.tl3": "<b>How</b>Set <code>max_workers</code>, submit the tasks with <code>submit</code> and read each result with <code>as_completed</code>: <code>executor.map</code> without reading the result hides exceptions."
+      },
+      es: {
+        "thr.title": "Threads en Spark: Cuándo y Por Qué Usarlos — CodaFy",
+        "thr.desc": "El procesamiento distribuido y los threads no son lo mismo. El ThreadPoolExecutor paraleliza la espera en el driver: beneficios, cuándo usarlo y cuándo no.",
+        "thr.lede": "El procesamiento distribuido y los threads no son lo mismo. Spark paraleliza el procesamiento de los datos entre los workers por defecto; los threads, en cambio, permiten paralelizar ejecuciones también en el driver.",
+        "thr.time": "6 min de lectura",
+        "thr.p1": "En un pipeline con Spark, no todo el tiempo se va en procesar datos. Parte se va en esperar: la respuesta de una API, la descarga de un archivo, el fin de un job pequeño antes de empezar el siguiente. Mientras el driver espera, el clúster queda parado, o casi.",
+        "thr.p2": "Para ese tiempo de espera, Python tiene el <code>ThreadPoolExecutor</code>, en la biblioteca estándar. Con pocas líneas, el driver hace varias llamadas al mismo tiempo, sin cambiar la función que ya existe. Lo probé con una API simulada que responde en 200 ms: 100 llamadas tardaron 20 s en secuencia y 1 s con 20 threads.",
+        "thr.h1": "El procesamiento distribuido no es lo mismo que los threads",
+        "thr.p3": "En el procesamiento distribuido, Spark divide los datos en particiones y procesa cada una en un worker. Cuando transformas un DataFrame, eso ya ocurre: no hay nada que paralelizar a mano.",
+        "thr.p4": "Los threads son otra cosa: varias tareas dentro de un solo proceso, el driver. No dividen los datos, y el GIL (Global Interpreter Lock) de Python deja que solo uno de ellos ejecute código Python a la vez. Por eso no aceleran el cálculo en Python, solo la espera: mientras una llamada espera la respuesta de la red, sin usar CPU, otra ya se hizo.",
+        "thr.tc": "<thead><tr><th></th><th>Procesamiento distribuido</th><th>Threads</th></tr></thead><tbody><tr><td>Dónde se ejecuta</td><td>En los workers, en varios cores y máquinas</td><td>En el driver, en un solo proceso</td></tr><tr><td>Qué se divide</td><td>Los datos, en particiones</td><td>Las tareas, como llamadas a APIs</td></tr><tr><td>Acelera</td><td>Transformaciones de DataFrame</td><td>Esperas: red, descargas, jobs pequeños</td></tr><tr><td>No acelera</td><td>Esperas en el driver</td><td>Cálculo en Python (GIL)</td></tr><tr><td>Cómo usarlo</td><td>Ya ocurre en las funciones de Spark</td><td><code>ThreadPoolExecutor</code>, en el driver</td></tr></tbody>",
+        "thr.h2": "El ThreadPoolExecutor reparte tareas entre threads",
+        "thr.p5": "El <code>ThreadPoolExecutor</code> mantiene un grupo de threads, el pool, y reparte tareas entre ellos. Tú defines el tamaño del pool y entregas las tareas; él ejecuta hasta ese número al mismo tiempo y guarda el resultado de cada una.",
+        "thr.p6": "En el ejemplo, <code>chamar_api</code> simula una API que responde en 200 ms, y la llamada 13 falla a propósito. En tu código, es la llamada real: una petición HTTP, un SDK, una consulta a una base de datos. Las mediciones de este post se hicieron en Python 3.14, local, en diciembre de 2026.",
+        "thr.l3": "<li><code>max_workers</code>: cuántas tareas se ejecutan al mismo tiempo.</li><li><code>submit</code>: agenda una tarea y devuelve un futuro, que recibe el resultado cuando llega.</li><li><code>as_completed</code>: entrega los futuros en el orden en que terminan.</li><li><code>result()</code>: devuelve la respuesta o lanza el error de esa tarea.</li><li><code>with</code>: espera a que todas las tareas terminen y cierra el pool.</li>",
+        "thr.h3": "El pool aprovecha la espera sin instalar nada ni cambiar la función",
+        "thr.l4": "<li><strong>Aprovecha la espera.</strong> Mientras una tarea espera la red, las demás siguen. Con tareas que solo esperan, el tiempo baja casi en proporción al número de threads: en el ejemplo, 100 llamadas tardaron 20 s en secuencia y 1 s con 20 threads.</li><li><strong>Ya viene con Python.</strong> <code>concurrent.futures</code> es de la biblioteca estándar: no hay nada que instalar en el clúster.</li><li><strong>La función no cambia.</strong> La misma función que hacía una llamada pasa a ejecutarse en varios threads; solo cambia la forma de llamarla. La condición es que no comparta estado entre las llamadas, como un contador o una conexión que no admite uso simultáneo.</li><li><strong>Controla la concurrencia.</strong> El <code>max_workers</code> limita cuántas llamadas están en curso al mismo tiempo, lo que evita sobrecargar la API y el driver.</li><li><strong>Aísla los errores.</strong> Cada tarea tiene su propio resultado: una llamada que falla no tumba a las demás, y el error queda registrado con su id.</li>",
+        "thr.h5": "Lee el resultado de cada llamada",
+        "thr.p11": "Un patrón común, que yo mismo usé en la primera versión de este post, llama a <code>executor.map</code> sin leer el resultado:",
+        "thr.p12": "Este código termina sin ningún error visible, aunque la llamada 13 falla: la excepción solo aparece cuando se lee el resultado. En una ingesta, un fallo silencioso es un registro menos sin que nadie lo sepa. Por eso, lee el resultado de cada tarea, como en el ejemplo con <code>as_completed</code>.",
+        "thr.h4": "Cuándo usarlo: llamadas externas y jobs pequeños",
+        "thr.p7": "Los threads valen la pena cuando el tiempo se va en esperar, no en calcular. En la práctica, son dos casos:",
+        "thr.l2": "<li><strong>Llamadas externas en el driver.</strong> APIs, servicios web, consultas registro a registro, descargas. Cada llamada pasa casi todo el tiempo esperando la red.</li><li><strong>Jobs de Spark independientes.</strong> Cargar varias tablas pequeñas, por ejemplo. Un job pequeño deja parte del clúster ociosa, y los threads ocupan esa parte con otro job.</li>",
+        "thr.note": "<strong>En la práctica</strong><p>Una vez me llamaron para resolver un problema en un proyecto retrasado. El cuello de botella estaba en las pruebas: la ingesta tardaba 18 horas, y por eso solo se podía probar una vez al día. Analicé el uso del clúster y vi solo picos esporádicos: la mayor parte del tiempo, el clúster estaba parado mientras el driver esperaba las respuestas de las solicitudes.</p><p>Implementé el <code>ThreadPoolExecutor</code> para paralelizar las solicitudes, y la ingesta pasó a tardar 23 minutos. En casos así, en los que casi todo el trabajo es esperar en el driver, considera un clúster single node para reducir costos.</p>",
+        "thr.p8": "El segundo caso usa el mismo patrón. Cada thread lanza una acción de Spark (<code>saveAsTable</code>, <code>count</code>, <code>collect</code>), y los jobs se ejecutan al mismo tiempo en el clúster:",
+        "thr.p9": "Aquí el bucle lee cada resultado del <code>executor.map</code>: si una carga falla, la excepción aparece.",
+        "thr.p10": "La ganancia depende de cuánto del clúster ocupa cada job. Si cada job usa solo parte de los cores, los threads ocupan los que quedarían parados. Si cada job ya usa todos, ejecutar los jobs juntos solo reparte los mismos recursos.",
+        "thr.p13": "Para las llamadas externas, un patrón ha funcionado bien: un clúster single node llama a la API con threads y guarda las respuestas, tal como llegaron, en un volumen de Unity Catalog. Después, Spark lee esos archivos y hace el procesamiento. Así la ingesta sale barata, las respuestas no se acumulan en la memoria del driver y se puede reprocesar sin volver a llamar a la API.",
+        "thr.h6": "Cuándo no usarlo",
+        "thr.l1": "<li><strong>Para transformar datos.</strong> Un <code>for</code> con threads sobre las filas de un DataFrame cambia el procesamiento distribuido por un bucle en el driver. Usa las funciones de Spark.</li><li><strong>Para cálculo pesado en Python.</strong> El GIL deja que solo un thread ejecute código Python a la vez. Medí 8 tareas de CPU: 1,3 s en secuencia y 1,3 s con 8 threads.</li><li><strong>Sin respetar el límite de la API.</strong> El <code>max_workers</code> limita las llamadas simultáneas, no las llamadas por segundo: con respuestas de 200 ms, 20 threads hacen hasta 100 llamadas por segundo. Si la API acepta menos, aparecen errores 429 o bloqueos; empieza con pocos threads y aumenta midiendo.</li><li><strong>Para volúmenes de llamadas que el driver no aguanta.</strong> Los threads funcionan bien en un clúster single node, la opción más barata; si el driver no da abasto, una máquina más grande puede bastar. Solo con un volumen realmente grande, y una API que lo soporte, vale la pena distribuir las llamadas entre los workers, con <code>mapInPandas</code>. Entonces el clúster necesita workers, y el costo sube.</li>",
+        "thr.tl1": "<b>Cuándo</b>Usa threads cuando el tiempo se va en esperar: llamadas externas en el driver y jobs de Spark pequeños e independientes. Para transformar datos, usa Spark.",
+        "thr.tl2": "<b>Por qué</b>Spark distribuye los datos entre los workers; el <code>ThreadPoolExecutor</code> paraleliza la espera en el driver: en la prueba, 100 llamadas de 200 ms tardaron 20 s en secuencia y 1 s con 20 threads.",
+        "thr.tl3": "<b>Cómo</b>Define el <code>max_workers</code>, envía las tareas con <code>submit</code> y lee cada resultado con <code>as_completed</code>: <code>executor.map</code> sin leer el resultado oculta excepciones."
+      }
+    };
+  </script>
+  <script src="../assets/js/i18n.js"></script>
+</head>
+<body>
+
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
+        <a href="../index.html" data-i18n="nav.home">Home</a>
+        <a href="../sobre.html" data-i18n="nav.about">Sobre</a>
+        <a href="../blog.html" aria-current="page">Blog</a>
+      </nav>
+      <div class="lang" data-lang-menu>
+        <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
+          <img class="flag" src="../assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+          <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+        </button>
+        <ul class="lang-list" id="lang-list" role="menu" hidden>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="../assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="../assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="../assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+        </ul>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <article>
+      <header class="article-head">
+        <div class="wrap">
+          <nav class="crumbs reveal" aria-label="Trilha" data-i18n-attr="aria-label:art.crumbs"><a href="../blog.html">← Blog</a></nav>
+          <h1 class="reveal" data-i18n="post.thr.t">Threads no Spark: Quando e Por Que Usar</h1>
+          <p class="lede reveal" data-i18n="thr.lede">Processamento distribuído e threads não são a mesma coisa. O Spark paraleliza o processamento dos dados entre os workers por padrão; já as threads permitem paralelizar execuções também no driver.</p>
+          <div class="byline reveal">
+            <img class="avatar" src="../assets/img/avatar.png" alt="" width="42" height="42">
+            <div>
+              <strong>Jean Martins</strong>
+              <span><time datetime="2025-04-27">27 abr 2025</time> · <span data-i18n="thr.time">6 min de leitura</span></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="wrap prose-wrap">
+        <div class="prose">
+          <p data-i18n="thr.p1">Num pipeline com Spark, nem todo o tempo vai em processar dados. Parte dele vai em esperar: a resposta de uma API, o download de um arquivo, o fim de um job pequeno antes de começar o próximo. Enquanto o driver espera, o cluster fica parado, ou quase.</p>
+
+          <p data-i18n="thr.p2">Para esse tempo de espera, o Python tem o <code>ThreadPoolExecutor</code>, na biblioteca padrão. Com poucas linhas, o driver faz várias chamadas ao mesmo tempo, sem mudar a função que já existe. Testei com uma API simulada que responde em 200 ms: 100 chamadas levaram 20 s em sequência e 1 s com 20 threads.</p>
+
+          <h2 data-i18n="thr.h1">Processamento distribuído não é o mesmo que threads</h2>
+          <p data-i18n="thr.p3">No processamento distribuído, o Spark divide os dados em partições e processa cada uma num worker. Quando você transforma um DataFrame, isso já acontece: não há o que paralelizar à mão.</p>
+
+          <p data-i18n="thr.p4">Threads são outra coisa: várias tarefas dentro de um só processo, o driver. Elas não dividem os dados, e o GIL (Global Interpreter Lock) do Python deixa só uma delas executar código Python por vez. Por isso não aceleram cálculo em Python, só espera: enquanto uma chamada espera a resposta da rede, sem usar CPU, outra já foi feita.</p>
+
+          <table data-i18n="thr.tc"><thead><tr><th></th><th>Processamento distribuído</th><th>Threads</th></tr></thead><tbody><tr><td>Onde roda</td><td>Nos workers, em vários cores e máquinas</td><td>No driver, num só processo</td></tr><tr><td>O que é dividido</td><td>Os dados, em partições</td><td>As tarefas, como chamadas de API</td></tr><tr><td>Acelera</td><td>Transformações de DataFrame</td><td>Esperas: rede, downloads, jobs pequenos</td></tr><tr><td>Não acelera</td><td>Esperas no driver</td><td>Cálculo em Python (GIL)</td></tr><tr><td>Como usar</td><td>Já acontece nas funções do Spark</td><td><code>ThreadPoolExecutor</code>, no driver</td></tr></tbody></table>
+
+          <h2 data-i18n="thr.h2">O ThreadPoolExecutor reparte tarefas entre threads</h2>
+          <p data-i18n="thr.p5">O <code>ThreadPoolExecutor</code> mantém um grupo de threads, o pool, e distribui tarefas entre elas. Você define o tamanho do pool e entrega as tarefas; ele roda até esse número ao mesmo tempo e guarda o resultado de cada uma.</p>
+
+          <p data-i18n="thr.p6">No exemplo, <code>chamar_api</code> simula uma API que responde em 200 ms, e a chamada 13 falha de propósito. No seu código, ela é a chamada real: uma requisição HTTP, um SDK, uma consulta a um banco. As medições deste post foram feitas no Python 3.14, local, em dezembro de 2026.</p>
+
+          <div class="code-label"><span>Python</span><span>Python</span></div>
+<pre><code><span class="tok-k">import</span> time
+<span class="tok-k">import</span> concurrent.futures <span class="tok-k">as</span> cf
+
+<span class="tok-k">def</span> chamar_api(id_registro: int) -&gt; dict:
+    time.sleep(<span class="tok-f">0.2</span>)                      <span class="tok-c"># simula 200 ms de espera de rede</span>
+    <span class="tok-k">if</span> id_registro == <span class="tok-f">13</span>:
+        <span class="tok-k">raise</span> RuntimeError(<span class="tok-s">"HTTP 500"</span>)   <span class="tok-c"># uma chamada falha</span>
+    <span class="tok-k">return</span> {<span class="tok-s">"id"</span>: id_registro, <span class="tok-s">"status"</span>: <span class="tok-f">200</span>}
+
+ids = list(range(<span class="tok-f">100</span>))
+
+ok, erros = [], []
+<span class="tok-k">with</span> cf.ThreadPoolExecutor(max_workers=<span class="tok-f">20</span>) <span class="tok-k">as</span> executor:
+    futuros = {executor.submit(chamar_api, i): i <span class="tok-k">for</span> i <span class="tok-k">in</span> ids}
+    <span class="tok-k">for</span> futuro <span class="tok-k">in</span> cf.as_completed(futuros):
+        <span class="tok-k">try</span>:
+            ok.append(futuro.result())
+        <span class="tok-k">except</span> Exception <span class="tok-k">as</span> erro:
+            erros.append((futuros[futuro], str(erro)))</code></pre>
+
+          <ul data-i18n="thr.l3"><li><code>max_workers</code>: quantas tarefas rodam ao mesmo tempo.</li><li><code>submit</code>: agenda uma tarefa e devolve um futuro, que recebe o resultado quando ele chegar.</li><li><code>as_completed</code>: entrega os futuros na ordem em que terminam.</li><li><code>result()</code>: devolve a resposta ou levanta o erro daquela tarefa.</li><li><code>with</code>: espera todas as tarefas terminarem e fecha o pool.</li></ul>
+
+          <h2 data-i18n="thr.h3">O pool aproveita a espera sem instalar nada nem mudar a função</h2>
+          <ul data-i18n="thr.l4"><li><strong>Aproveita a espera.</strong> Enquanto uma tarefa espera a rede, as outras seguem. Com tarefas que só esperam, o tempo cai quase na proporção do número de threads: no exemplo, 100 chamadas levaram 20 s em sequência e 1 s com 20 threads.</li><li><strong>Já vem com o Python.</strong> O <code>concurrent.futures</code> é da biblioteca padrão: não há nada para instalar no cluster.</li><li><strong>A função não muda.</strong> A mesma função que fazia uma chamada passa a rodar em várias threads; muda só a forma de chamá-la. A condição é que ela não compartilhe estado entre as chamadas, como um contador ou uma conexão que não aceita uso simultâneo.</li><li><strong>Controla a concorrência.</strong> O <code>max_workers</code> limita quantas chamadas ficam em andamento ao mesmo tempo, o que evita sobrecarregar a API e o driver.</li><li><strong>Isola os erros.</strong> Cada tarefa tem o próprio resultado: uma chamada que falha não derruba as outras, e o erro fica registrado com o id dela.</li></ul>
+
+          <h2 data-i18n="thr.h5">Leia o resultado de cada chamada</h2>
+          <p data-i18n="thr.p11">Um padrão comum, que eu mesmo usei na primeira versão deste post, chama <code>executor.map</code> sem ler o resultado:</p>
+
+          <div class="code-label"><span>Python</span><span>Python</span></div>
+<pre><code><span class="tok-k">with</span> cf.ThreadPoolExecutor(max_workers=<span class="tok-f">20</span>) <span class="tok-k">as</span> executor:
+    executor.map(chamar_api, ids)</code></pre>
+
+          <p data-i18n="thr.p12">Esse código termina sem nenhum erro visível, mesmo com a chamada 13 falhando: a exceção só aparece quando o resultado é lido. Numa ingestão, uma falha silenciosa é um registro a menos sem ninguém saber. Por isso, leia o resultado de cada tarefa, como no exemplo com <code>as_completed</code>.</p>
+
+          <h2 data-i18n="thr.h4">Quando usar: chamadas externas e jobs pequenos</h2>
+          <p data-i18n="thr.p7">Threads valem a pena quando o tempo vai em espera, não em cálculo. Na prática, são dois casos:</p>
+
+          <ul data-i18n="thr.l2"><li><strong>Chamadas externas no driver.</strong> APIs, serviços web, consultas registro a registro, downloads. Cada chamada passa quase todo o tempo esperando a rede.</li><li><strong>Jobs Spark independentes.</strong> Carregar várias tabelas pequenas, por exemplo. Um job pequeno deixa parte do cluster ociosa, e as threads ocupam essa parte com outro job.</li></ul>
+
+          <div class="callout" data-i18n="thr.note"><strong>Na prática</strong><p>Uma vez, fui acionado para resolver um problema num projeto atrasado. O gargalo estava nos testes: a ingestão levava 18 horas, e por isso só dava para testar uma vez por dia. Analisei o uso do cluster e vi só picos esporádicos: na maior parte do tempo, o cluster ficava parado enquanto o driver esperava as respostas das requisições.</p><p>Implementei o <code>ThreadPoolExecutor</code> para paralelizar as requisições, e a ingestão passou a levar 23 minutos. Em casos assim, em que quase todo o trabalho é esperar no driver, considere um cluster single node para reduzir custos.</p></div>
+
+          <p data-i18n="thr.p8">O segundo caso usa o mesmo padrão. Cada thread dispara uma ação do Spark (<code>saveAsTable</code>, <code>count</code>, <code>collect</code>), e os jobs rodam ao mesmo tempo no cluster:</p>
+
+          <div class="code-label"><span>Python</span><span>PySpark</span></div>
+<pre><code><span class="tok-k">def</span> carregar(tabela: str) -&gt; str:
+    (spark.read.table(<span class="tok-s">f"origem.{tabela}"</span>)
+          .write.mode(<span class="tok-s">"overwrite"</span>)
+          .saveAsTable(<span class="tok-s">f"destino.{tabela}"</span>))
+    <span class="tok-k">return</span> tabela
+
+<span class="tok-k">with</span> cf.ThreadPoolExecutor(max_workers=<span class="tok-f">4</span>) <span class="tok-k">as</span> executor:
+    <span class="tok-k">for</span> tabela <span class="tok-k">in</span> executor.map(carregar, [<span class="tok-s">"clientes"</span>, <span class="tok-s">"produtos"</span>, <span class="tok-s">"lojas"</span>, <span class="tok-s">"vendedores"</span>]):
+        print(<span class="tok-s">"carregada:"</span>, tabela)</code></pre>
+
+          <p data-i18n="thr.p9">Aqui o laço lê cada resultado do <code>executor.map</code>: se uma carga falhar, a exceção aparece.</p>
+
+          <p data-i18n="thr.p10">O ganho depende de quanto cada job ocupa o cluster. Se cada job usa só parte dos cores, as threads ocupam os que ficariam parados. Se cada job já usa todos, rodar os jobs juntos só divide os mesmos recursos.</p>
+
+          <p data-i18n="thr.p13">Para as chamadas externas, um padrão tem funcionado bem: um cluster single node chama a API com threads e grava as respostas, como vieram, num volume do Unity Catalog. Depois, o Spark lê esses arquivos e faz o processamento. Assim a ingestão fica barata, as respostas não se acumulam na memória do driver e dá para reprocessar sem chamar a API de novo.</p>
+
+          <h2 data-i18n="thr.h6">Quando não usar</h2>
+          <ul data-i18n="thr.l1"><li><strong>Para transformar dados.</strong> Um <code>for</code> com threads sobre as linhas de um DataFrame troca o processamento distribuído por um laço no driver. Use as funções do Spark.</li><li><strong>Para cálculo pesado em Python.</strong> O GIL deixa só uma thread executar código Python por vez. Medi 8 tarefas de CPU: 1,3 s em sequência e 1,3 s com 8 threads.</li><li><strong>Sem respeitar o limite da API.</strong> O <code>max_workers</code> limita as chamadas simultâneas, não as chamadas por segundo: com respostas de 200 ms, 20 threads fazem até 100 chamadas por segundo. Se a API aceita menos, vem erro 429 ou bloqueio; comece com poucas threads e aumente medindo.</li><li><strong>Para volumes de chamadas que o driver não aguenta.</strong> Threads rodam bem num cluster single node, a opção mais barata; se o driver não der conta, uma máquina maior pode bastar. Só com um volume grande de verdade, e uma API que aguente, vale distribuir as chamadas entre os workers, com <code>mapInPandas</code>. Aí o cluster precisa de workers, e o custo sobe.</li></ul>
+
+          <h2><span data-i18n="art.sum">Resumo</span> <span class="h-aside">(<abbr class="tip" tabindex="0" data-tip="Do inglês “Too Long; Didn’t Read”: longo demais, não li. É o resumo para quem tem pressa." data-i18n-attr="data-tip:art.sum.tip">TL;DR</abbr>)</span></h2>
+          <div class="tldr">
+            <div data-i18n="thr.tl1"><b>Quando</b>Use threads quando o tempo vai em espera: chamadas externas no driver e jobs Spark pequenos e independentes. Para transformar dados, use o Spark.</div>
+            <div data-i18n="thr.tl2"><b>Por quê</b>O Spark distribui os dados entre os workers; o <code>ThreadPoolExecutor</code> paraleliza a espera no driver: no teste, 100 chamadas de 200 ms levaram 20 s em sequência e 1 s com 20 threads.</div>
+            <div data-i18n="thr.tl3"><b>Como</b>Defina o <code>max_workers</code>, envie as tarefas com <code>submit</code> e leia cada resultado com <code>as_completed</code>: <code>executor.map</code> sem ler o resultado esconde exceções.</div>
+          </div>
+
+          <h2 data-i18n="art.h6">Referências</h2>
+          <ul class="refs">
+            <li><a href="https://docs.python.org/3/library/concurrent.futures.html" rel="noopener" target="_blank">Python: concurrent.futures</a></li>
+            <li><a href="https://spark.apache.org/docs/latest/job-scheduling.html#scheduling-within-an-application" rel="noopener" target="_blank">Apache Spark: Job scheduling</a></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../assets/js/site.js" defer></script>
+</body>
+</html>

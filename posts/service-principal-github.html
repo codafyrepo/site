@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-post>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="spg.title">Service Principal e GitHub: Credencial Git para Jobs — CodaFy</title>
+  <meta name="description" content="Você configurou o GitHub no seu usuário, mas o job roda com service principal: sem credencial própria, o checkout falha com Missing Git provider credentials." data-i18n-attr="content:spg.desc">
+  <!-- prévia do link: início · gerado por _scripts/preparar-posts.py -->
+  <link rel="canonical" href="https://www.codafy.com.br/posts/service-principal-github.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CodaFy">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Service Principal e GitHub: Credencial Git para Jobs">
+  <meta property="og:description" content="Você configurou o GitHub no seu usuário, mas o job roda com service principal: sem credencial própria, o checkout falha com Missing Git provider credentials.">
+  <meta property="og:url" content="https://www.codafy.com.br/posts/service-principal-github.html">
+  <meta property="og:image" content="https://www.codafy.com.br/assets/img/capas/service-principal-github.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Service Principal e GitHub: Credencial Git para Jobs">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="article:published_time" content="2025-02-11">
+  <!-- prévia do link: fim -->
+  <meta name="author" content="Jean Martins">
+  <!-- Rascunho: tirar o noindex ao publicar. -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#F3F2F5">
+  <link rel="icon" href="../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <script>
+    // Textos deste post em inglês e espanhol (o português fica no HTML). Ver assets/js/i18n.js.
+    window.CODAFY_I18N = {
+      en: {
+        "spg.title": "Service Principal and GitHub: A Git Credential for Jobs — CodaFy",
+        "spg.desc": "You set up GitHub on your user, but the job runs as a service principal: without its own credential, the checkout fails with Missing Git provider credentials.",
+        "spg.lede": "A job running as a service principal fails to fetch the notebook from GitHub because the service principal has no Git credential of its own. I show, screen by screen, how to create the token on GitHub and register it in Databricks.",
+        "spg.time": "5 min read",
+        "spg.c1": "Error",
+        "spg.p1": "Running a notebook stored in GitHub from a job is simple. But when the job runs as a service principal (the Databricks identity for automation, which doesn’t belong to any person), as best practice recommends, it fails before the first cell: the service principal has no access to the repository.",
+        "spg.p2": "If you created a service principal and tried to run a notebook from GitHub, you have likely seen this error:",
+        "spg.f2": "The error in Databricks: the job can’t check out the repository.",
+        "spg.p3": "The conflict is between two best practices: version control in GitHub and authentication with a service principal. I solved it by giving the service principal its own Git credential, with a GitHub token. I show both token types, classic and fine-grained, and how to register it in Databricks.",
+        "spg.h1": "The token comes from a service account on GitHub",
+        "spg.p4": "Create a GitHub account just for automation, the service account, and generate all the job tokens in it. That way, access doesn’t depend on a person’s account. Choose one of the two token options:",
+        "spg.l1": "<li><strong>Classic token:</strong> to access a repository in an organization that doesn’t accept fine-grained tokens.</li><li><strong>Fine-grained token (recommended):</strong> limited to the repositories and permissions you choose. It requires an organization admin to make the setup described below.</li>",
+        "spg.h2": "The classic token works when the organization doesn’t accept fine-grained",
+        "spg.p5": "The classic PAT (Personal Access Token) is tied to the account that creates it, which is why it comes from the service account. To create one, go to <a href=\"https://github.com/settings/tokens\" rel=\"noopener\" target=\"_blank\">github.com/settings/tokens</a> and choose <strong>Generate new token (classic)</strong>.",
+        "spg.f3": "In Personal access tokens, the Generate new token (classic) option.",
+        "spg.p6": "Give the token a name and choose the expiration date. In the screenshot, I used <strong>No expiration</strong>: GitHub shows a warning, but creates the token. The safer choice is to pick a date and replace the token before it expires.",
+        "spg.p6b": "In the scopes, check <strong>repo</strong>, which grants access to the repositories.",
+        "spg.f4": "The classic token with the repo scope and no expiration.",
+        "spg.p7": "Scroll down and click <strong>Generate token</strong>.",
+        "spg.f5": "The generated token, with the ghp_ prefix (the value is covered).",
+        "spg.p8": "The token starts with <code>ghp_</code>. Copy it and keep it, because it goes into Databricks: once you leave the page, GitHub won’t show the token again.",
+        "spg.h3": "The fine-grained token is the recommended one, but it depends on the organization",
+        "spg.s1": "1. The organization allows the fine-grained token",
+        "spg.p9": "On the organization’s page, go to <strong>Settings</strong> and look for <strong>Personal access tokens</strong>.",
+        "spg.f6": "In the organization’s Settings, the Personal access tokens menu.",
+        "spg.p10": "The setup has five steps. The screenshot shows the first three; the last two are for review. Choose what makes sense for your company:",
+        "spg.l2": "<li>Allow access with fine-grained tokens.</li><li>Require administrator approval or not. With approval, which is the default, the token only works after an administrator approves the request, in <strong>Pending requests</strong>.</li><li>If you need to, also allow classic tokens.</li>",
+        "spg.f7": "The first three steps: fine-grained tokens allowed, administrator approval, and classic tokens allowed.",
+        "spg.p11": "Then you return to <strong>Settings</strong>. That’s where the <strong>Fine-grained personal access tokens must expire</strong> option is: checked, the organization requires a maximum lifetime; unchecked, it accepts tokens with no expiration. In the screenshot, I unchecked it to use a token with no expiration.",
+        "spg.f8": "The Fine-grained personal access tokens must expire option, unchecked.",
+        "spg.s2": "2. The fine-grained token gets read-only access",
+        "spg.p12": "Go to <a href=\"https://github.com/settings/personal-access-tokens\" rel=\"noopener\" target=\"_blank\">github.com/settings/personal-access-tokens</a> and click <strong>Generate new token</strong>.",
+        "spg.f9": "In Fine-grained tokens, the Generate new token button.",
+        "spg.p13": "Give the token a name and choose, in <strong>Resource owner</strong>, the organization you set up. If <strong>No expiration</strong> doesn’t show up under expiration, the organization requires a lifetime: go back to the previous step.",
+        "spg.f10": "Token name, Resource owner (covered) and expiration.",
+        "spg.p14": "In <strong>Repository access</strong>, choose what the token can reach: public repositories only, all repositories, or only selected ones. For the job, select only its repositories. If the organization has no repositories yet, the select option doesn’t show up.",
+        "spg.f11": "Repository access with Only select repositories.",
+        "spg.p15": "In <strong>Permissions</strong>, choose <strong>Read-only</strong> for <strong>Contents</strong>. <strong>Metadata</strong> gets Read-only too, because it’s mandatory. The Databricks documentation asks for Contents “Read and write”, because it also covers people who commit and push from Databricks; for the job, which only reads, Read-only was enough.",
+        "spg.f12": "Contents and Metadata set to Read-only: 2 permissions for 1 repository.",
+        "spg.p16": "Review and click <strong>Generate token</strong>. The token starts with <code>github_pat_</code>. Copy it and keep it: GitHub won’t show the token again.",
+        "spg.f13": "The generated fine-grained token, with the github_pat_ prefix (the value is covered).",
+        "spg.h4": "In Databricks, the token goes into the service principal’s Git integration tab",
+        "spg.p17": "Open the workspace settings (it can’t be done at the account level) and go to <strong>Identity and access</strong>. Next to <strong>Service principals</strong>, click <strong>Manage</strong> and pick the service principal; in this example, <strong>sp-data-jobrun-databricks</strong>.",
+        "spg.p18": "In the service principal details, open the <strong>Git integration</strong> tab. It has two options:",
+        "spg.l3": "<li><strong>Link Git account:</strong> uses SSO, but is linked to your personal account.</li><li><strong>Personal access token:</strong> uses the token you generated. This is the one.</li>",
+        "spg.p19": "In <strong>Git provider username or email</strong>, enter a username: it doesn’t have to be yours, it’s just an identifier for the records. Below it, paste the token, classic or fine-grained, and click <strong>Save</strong>.",
+        "spg.f14": "The service principal’s Git integration tab, with GitHub, Personal access token, the username and the token.",
+        "spg.p20": "With that, the service principal used by your jobs can check out notebooks from GitHub.",
+        "spg.f15": "The job runs as the service principal (Run as) and fetches the notebook from the GitHub repository (the address is covered).",
+        "spg.h5": "Limits",
+        "spg.l4": "<li><strong>A token with no expiration is convenient, but risky.</strong> The job doesn’t break, but a leaked token is valid forever. With an expiration, write down the date and replace the token in the Git integration tab before it expires.</li><li><strong>The token is still tied to a GitHub account.</strong> That’s why the service account matters: if it’s a person’s account, the job depends on that person.</li><li><strong>Link Git account doesn’t work for the job.</strong> It’s linked to your personal account; for the service principal, the way is the token.</li><li><strong>Screens can change.</strong> Some GitHub or Databricks menu may have moved since I took the screenshots.</li>",
+        "spg.tl1": "<b>Error</b><code>Missing Git provider credentials</code> in a job running as a service principal means it has no Git credential of its own; yours doesn’t count.",
+        "spg.tl2": "<b>Token</b>It comes from a GitHub service account: classic, with the <code>repo</code> scope, or fine-grained, allowed by the organization, limited to the job’s repositories and with Contents Read-only.",
+        "spg.tl3": "<b>Setup</b>In Databricks, under Identity and access &gt; Service principals &gt; Git integration, with the Personal access token option."
+      },
+      es: {
+        "spg.title": "Service Principal y GitHub: Credencial Git para Jobs — CodaFy",
+        "spg.desc": "Configuraste GitHub en tu usuario, pero el job corre con service principal: sin credencial propia, el checkout falla con Missing Git provider credentials.",
+        "spg.lede": "Un job con service principal falla al buscar el notebook en GitHub porque el service principal no tiene credencial Git propia. Muestro, pantalla por pantalla, cómo crear el token en GitHub y registrarlo en Databricks.",
+        "spg.time": "5 min de lectura",
+        "spg.c1": "Error",
+        "spg.p1": "Ejecutar en un job un notebook guardado en GitHub es sencillo. Pero, cuando el job corre con un service principal (la identidad de Databricks para automatización, que no pertenece a ninguna persona), como recomienda la buena práctica, falla antes de la primera celda: el service principal no tiene acceso al repositorio.",
+        "spg.p2": "Si creaste un service principal e intentaste ejecutar un notebook de GitHub, probablemente viste este error:",
+        "spg.f2": "El error en Databricks: el job no logra hacer el checkout del repositorio.",
+        "spg.p3": "El conflicto está entre dos buenas prácticas: versionar en GitHub y autenticar con service principal. Lo resolví dándole al service principal una credencial Git propia, con un token de GitHub. Muestro los dos tipos de token, el clásico y el fine-grained, y el registro en Databricks.",
+        "spg.h1": "El token sale de una cuenta de servicio en GitHub",
+        "spg.p4": "Crea una cuenta en GitHub solo para automatización, la cuenta de servicio, y genera en ella todos los tokens de los jobs. Así, el acceso no depende de la cuenta de una persona. Elige una de las dos opciones de token:",
+        "spg.l1": "<li><strong>Token clásico:</strong> para acceder a un repositorio de una organización que no acepta tokens fine-grained.</li><li><strong>Token fine-grained (recomendado):</strong> limitado a los repositorios y los permisos que eliges. Requiere que un administrador de la organización haga la configuración descrita abajo.</li>",
+        "spg.h2": "El token clásico sirve cuando la organización no acepta fine-grained",
+        "spg.p5": "El PAT (Personal Access Token, o token de acceso personal) clásico queda atado a la cuenta que lo crea, por eso sale de la cuenta de servicio. Para crearlo, entra en <a href=\"https://github.com/settings/tokens\" rel=\"noopener\" target=\"_blank\">github.com/settings/tokens</a> y elige <strong>Generate new token (classic)</strong>.",
+        "spg.f3": "En Personal access tokens, la opción Generate new token (classic).",
+        "spg.p6": "Dale un nombre al token y elige la fecha de expiración. En la captura, usé <strong>No expiration</strong>: GitHub muestra un aviso, pero crea el token. Lo más seguro es elegir una fecha y cambiar el token antes de que venza.",
+        "spg.p6b": "En el alcance, marca <strong>repo</strong>, que da acceso a los repositorios.",
+        "spg.f4": "El token clásico con el alcance repo y sin expiración.",
+        "spg.p7": "Baja en la página y haz clic en <strong>Generate token</strong>.",
+        "spg.f5": "El token generado, con el prefijo ghp_ (el valor está cubierto).",
+        "spg.p8": "El token empieza con <code>ghp_</code>. Cópialo y guárdalo, porque va a Databricks: después de salir de la página, GitHub no vuelve a mostrar el token.",
+        "spg.h3": "El token fine-grained es el recomendado, pero depende de la organización",
+        "spg.s1": "1. La organización habilita el token fine-grained",
+        "spg.p9": "En la página de la organización, ve a <strong>Settings</strong> y busca <strong>Personal access tokens</strong>.",
+        "spg.f6": "En Settings de la organización, el menú Personal access tokens.",
+        "spg.p10": "La configuración tiene cinco etapas. La captura muestra las tres primeras; las dos últimas son de revisión. Elige lo que tenga sentido para tu empresa:",
+        "spg.l2": "<li>Permite el acceso con token fine-grained.</li><li>Exige o no la aprobación de un administrador. Con aprobación, que es el valor predeterminado, el token solo funciona después de que un administrador aprueba la solicitud, en <strong>Pending requests</strong>.</li><li>Si lo necesitas, permite también el token clásico.</li>",
+        "spg.f7": "Las tres primeras etapas: token fine-grained permitido, aprobación de administrador y token clásico permitido.",
+        "spg.p11": "Después, vuelves a <strong>Settings</strong>. Ahí está la opción <strong>Fine-grained personal access tokens must expire</strong>: marcada, la organización exige un plazo máximo; desmarcada, acepta tokens sin expiración. En la captura, la desmarqué para usar un token sin expiración.",
+        "spg.f8": "La opción Fine-grained personal access tokens must expire, desmarcada.",
+        "spg.s2": "2. El token fine-grained queda solo con lectura",
+        "spg.p12": "Entra en <a href=\"https://github.com/settings/personal-access-tokens\" rel=\"noopener\" target=\"_blank\">github.com/settings/personal-access-tokens</a> y haz clic en <strong>Generate new token</strong>.",
+        "spg.f9": "En Fine-grained tokens, el botón Generate new token.",
+        "spg.p13": "Dale un nombre al token y elige en <strong>Resource owner</strong> la organización que configuraste. Si <strong>No expiration</strong> no aparece en la expiración, la organización exige un plazo: vuelve al paso anterior.",
+        "spg.f10": "Nombre del token, Resource owner (cubierto) y expiración.",
+        "spg.p14": "En <strong>Repository access</strong>, elige a qué accede el token: solo los repositorios públicos, todos los repositorios o solo los seleccionados. Para el job, selecciona solo sus repositorios. Si la organización todavía no tiene repositorios, la opción de seleccionar no aparece.",
+        "spg.f11": "Repository access con Only select repositories.",
+        "spg.p15": "En <strong>Permissions</strong>, elige <strong>Read-only</strong> en <strong>Contents</strong>. <strong>Metadata</strong> queda también con Read-only, porque es obligatorio. La documentación de Databricks pide Contents “Read and write”, porque también cubre a quien hace commit y push desde Databricks; para el job, que solo lee, Read-only bastó.",
+        "spg.f12": "Contents y Metadata con Read-only: 2 permisos para 1 repositorio.",
+        "spg.p16": "Revisa y haz clic en <strong>Generate token</strong>. El token empieza con <code>github_pat_</code>. Cópialo y guárdalo: GitHub no vuelve a mostrar el token.",
+        "spg.f13": "El token fine-grained generado, con el prefijo github_pat_ (el valor está cubierto).",
+        "spg.h4": "En Databricks, el token entra en la pestaña Git integration del service principal",
+        "spg.p17": "Abre la configuración del workspace (a nivel de cuenta no se puede) y ve a <strong>Identity and access</strong>. Junto a <strong>Service principals</strong>, haz clic en <strong>Manage</strong> y elige el service principal; en el ejemplo, <strong>sp-data-jobrun-databricks</strong>.",
+        "spg.p18": "En los detalles del service principal, abre la pestaña <strong>Git integration</strong>. Tiene dos opciones:",
+        "spg.l3": "<li><strong>Link Git account:</strong> usa SSO, pero queda vinculada a tu cuenta personal.</li><li><strong>Personal access token:</strong> usa el token que generaste. Es esta.</li>",
+        "spg.p19": "En <strong>Git provider username or email</strong>, escribe un nombre de usuario: no tiene que ser el tuyo, es solo un identificador para los registros. Abajo, pega el token, clásico o fine-grained, y haz clic en <strong>Save</strong>.",
+        "spg.f14": "La pestaña Git integration del service principal, con GitHub, Personal access token, el usuario y el token.",
+        "spg.p20": "Con eso, el service principal de los jobs pasa a hacer el checkout de los notebooks en GitHub.",
+        "spg.f15": "El job corre como el service principal (Run as) y busca el notebook en el repositorio de GitHub (la dirección está cubierta).",
+        "spg.h5": "Límites",
+        "spg.l4": "<li><strong>Un token sin expiración es cómodo, pero arriesgado.</strong> El job no falla, pero un token que se filtra vale para siempre. Con expiración, anota la fecha y cambia el token en la pestaña Git integration antes de que venza.</li><li><strong>El token sigue atado a una cuenta de GitHub.</strong> Por eso la cuenta de servicio: si es la cuenta de una persona, el job depende de ella.</li><li><strong>Link Git account no sirve para el job.</strong> Queda vinculado a tu cuenta personal; para el service principal, el camino es el token.</li><li><strong>Las pantallas pueden cambiar.</strong> Algún menú de GitHub o de Databricks puede haber cambiado de lugar desde que hice las capturas.</li>",
+        "spg.tl1": "<b>Error</b><code>Missing Git provider credentials</code> en un job con service principal significa que no tiene credencial Git propia; la de tu usuario no vale.",
+        "spg.tl2": "<b>Token</b>Sale de una cuenta de servicio de GitHub: clásico, con el alcance <code>repo</code>, o fine-grained, habilitado por la organización, solo en los repositorios del job y con Contents Read-only.",
+        "spg.tl3": "<b>Registro</b>En Databricks, en Identity and access &gt; Service principals &gt; Git integration, con la opción Personal access token."
+      }
+    };
+  </script>
+  <script src="../assets/js/i18n.js"></script>
+</head>
+<body>
+
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
+        <a href="../index.html" data-i18n="nav.home">Home</a>
+        <a href="../sobre.html" data-i18n="nav.about">Sobre</a>
+        <a href="../blog.html" aria-current="page">Blog</a>
+      </nav>
+      <div class="lang" data-lang-menu>
+        <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
+          <img class="flag" src="../assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+          <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+        </button>
+        <ul class="lang-list" id="lang-list" role="menu" hidden>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="../assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="../assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="../assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+        </ul>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <article>
+      <header class="article-head">
+        <div class="wrap">
+          <nav class="crumbs reveal" aria-label="Trilha" data-i18n-attr="aria-label:art.crumbs"><a href="../blog.html">← Blog</a></nav>
+          <h1 class="reveal" data-i18n="post.spg.t">Service Principal e GitHub: Credencial Git para Jobs</h1>
+          <p class="lede reveal" data-i18n="spg.lede">Um job com service principal falha ao buscar o notebook no GitHub porque o service principal não tem credencial Git própria. Mostro, tela por tela, como criar o token no GitHub e cadastrá-lo no Databricks.</p>
+          <div class="byline reveal">
+            <img class="avatar" src="../assets/img/avatar.png" alt="" width="42" height="42">
+            <div>
+              <strong>Jean Martins</strong>
+              <span><time datetime="2025-02-11">11 fev 2025</time> · <span data-i18n="spg.time">5 min de leitura</span></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="wrap prose-wrap">
+        <div class="prose">
+          <p data-i18n="spg.p1">Rodar num job um notebook guardado no GitHub é simples. Mas, quando o job roda com um service principal (a identidade do Databricks para automação, que não pertence a nenhuma pessoa), como manda a boa prática, ele falha antes da primeira célula: o service principal não tem acesso ao repositório.</p>
+
+          <p data-i18n="spg.p2">Se você criou um service principal e tentou rodar um notebook do GitHub, provavelmente viu este erro:</p>
+
+          <figure>
+            <a href="../assets/img/posts/service-principal-github/02-erro-checkout.png"><img src="../assets/img/posts/service-principal-github/02-erro-checkout.png" alt="O erro no Databricks: o job não consegue fazer o checkout do repositório." width="533" height="107" loading="lazy" data-i18n-attr="alt:spg.f2"></a>
+            <figcaption data-i18n="spg.f2">O erro no Databricks: o job não consegue fazer o checkout do repositório.</figcaption>
+          </figure>
+
+          <div class="code-label"><span data-i18n="spg.c1">Erro</span><span>Databricks Jobs</span></div>
+<pre><code>run failed with error message
+ Failed to checkout Git repository: PERMISSION_DENIED: Missing Git provider credentials.
+ Go to User Settings &gt; Git Integration to set up your Git credentials.</code></pre>
+
+          <p data-i18n="spg.p3">O conflito é entre duas boas práticas: versionar no GitHub e autenticar com service principal. Resolvi dando ao service principal uma credencial Git própria, com um token do GitHub. Mostro os dois tipos de token, o clássico e o fine-grained, e o cadastro no Databricks.</p>
+
+          <h2 data-i18n="spg.h1">O token sai de uma conta de serviço no GitHub</h2>
+          <p data-i18n="spg.p4">Crie uma conta no GitHub só para automação, a conta de serviço, e gere nela todos os tokens dos jobs. Assim, o acesso não depende da conta de uma pessoa. Escolha uma das duas opções de token:</p>
+
+          <ul data-i18n="spg.l1"><li><strong>Token clássico:</strong> para acessar um repositório de uma organização que não aceita token fine-grained.</li><li><strong>Token fine-grained (recomendado):</strong> limitado aos repositórios e às permissões que você escolhe. Exige que um administrador da organização faça a configuração descrita abaixo.</li></ul>
+
+          <h2 data-i18n="spg.h2">O token clássico serve quando a organização não aceita fine-grained</h2>
+          <p data-i18n="spg.p5">O PAT (Personal Access Token, ou token de acesso pessoal) clássico fica ligado à conta que o cria, por isso ele sai da conta de serviço. Para criar, acesse <a href="https://github.com/settings/tokens" rel="noopener" target="_blank">github.com/settings/tokens</a> e escolha <strong>Generate new token (classic)</strong>.</p>
+
+          <figure>
+            <a href="../assets/img/posts/service-principal-github/03-classico-gerar.png"><img src="../assets/img/posts/service-principal-github/03-classico-gerar.png" alt="Em Personal access tokens, a opção Generate new token (classic)." width="970" height="348" loading="lazy" data-i18n-attr="alt:spg.f3"></a>
+            <figcaption data-i18n="spg.f3">Em Personal access tokens, a opção Generate new token (classic).</figcaption>
+          </figure>
+
+          <p data-i18n="spg.p6">Dê um nome ao token e escolha a data de expiração. No print, usei <strong>No expiration</strong>: o GitHub mostra um aviso, mas cria o token. O mais seguro é escolher uma data e trocar o token antes de vencer.</p>
+
+          <p data-i18n="spg.p6b">No escopo, marque <strong>repo</strong>, que dá acesso aos repositórios.</p>
+
+          <figure>
+            <a href="../assets/img/posts/service-principal-github/04-classico-escopo.png"><img src="../assets/img/posts/service-principal-github/04-classico-escopo.png" alt="O token clássico com o escopo repo e sem expiração." width="512" height="418" loading="lazy" data-i18n-attr="alt:spg.f4"></a>
+            <figcaption data-i18n="spg.f4">O token clássico com o escopo repo e sem expiração.</figcaption>
+          </figure>
+
+          <p data-i18n="spg.p7">Role a página e clique em <strong>Generate token</strong>.</p>
+
+          <figure>
+            <a href="../assets/img/posts/service-principal-github/05-classico-token.png"><img src="../assets/img/posts/service-principal-github/05-classico-token.png" alt="O token gerado, com o prefixo ghp_ (o valor está coberto)." width="704" height="209" loading="lazy" data-i18n-attr="alt:spg.f5"></a>
+            <figcaption data-i18n="spg.f5">O token gerado, com o prefixo ghp_ (o valor está coberto).</figcaption>
+          </figure>
+
+          <p data-i18n="spg.p8">O token começa com <code>ghp_</code>. Copie e guarde, porque ele vai para o Databricks: depois de sair da página, o GitHub não mostra o token de novo.</p>
+
+          <h2 data-i18n="spg.h3">O token fine-grained é o recomendado, mas depende da organização</h2>
+          <h3 data-i18n="spg.s1">1. A organização libera o token fine-grained</h3>
+          <p data-i18n="spg.p9">Na página da organização, vá em <strong>Settings</strong> e procure <strong>Personal access tokens</strong>.</p>
+
+          <figure>
+            <a href="../assets/img/posts/service-principal-github/06-org-settings.png"><img src="../assets/img/posts/service-principal-github/06-org-settings.png" alt="Em Settings da organização, o menu Personal access tokens." width="667" height="233" loading="lazy" data-i18n-attr="alt:spg.f6"></a>
+            <figcaption data-i18n="spg.f6">Em Settings da organização, o menu Personal access tokens.</figcaption>
+          </figure>
+
+          <p data-i18n="spg.p10">A configuração tem cinco etapas. O print mostra as três primeiras; as duas últimas são de revisão. Escolha o que faz sentido para a sua empresa:</p>
+
+          <ul data-i18n="spg.l2"><li>Permita o acesso por token fine-grained.</li><li>Exija ou não a aprovação de um administrador. Com aprovação, que é o padrão, o token só funciona depois que um administrador aprova o pedido, em <strong>Pending requests</strong>.</li><li>Se precisar, permita também o token clássico.</li></ul>
+
+          <figure>
+            <a href="../assets/img/posts/service-principal-github/07-org-politica.png"><img src="../assets/img/posts/service-principal-github/07-org-politica.png" alt="As três primeiras etapas: token fine-grained permitido, aprovação de administrador e token clássico permitido." width="517" height="750" loading="lazy" data-i18n-attr="alt:spg.f7"></a>
+            <figcaption data-i18n="spg.f7">As três primeiras etapas: token fine-grained permitido, aprovação de administrador e token clássico permitido.</figcaption>
+          </figure>
+
+          <p data-i18n="spg.p11">Em seguida, você volta para <strong>Settings</strong>. Lá fica a opção <strong>Fine-grained personal access tokens must expire</strong>: marcada, a organização exige um prazo máximo; desmarcada, aceita token sem expiração. No print, desmarquei para usar token sem expiração.</p>
+
+          <figure>
+            <a href="../assets/img/posts/service-principal-github/08-org-expiracao.png"><img src="../assets/img/posts/service-principal-github/08-org-expiracao.png" alt="A opção Fine-grained personal access tokens must expire, desmarcada." width="1108" height="230" loading="lazy" data-i18n-attr="alt:spg.f8"></a>
+            <figcaption data-i18n="spg.f8">A opção Fine-grained personal access tokens must expire, desmarcada.</figcaption>
+          </figure>
+
+          <h3 data-i18n="spg.s2">2. O token fine-grained fica só com leitura</h3>
+          <p data-i18n="spg.p12">Acesse <a href="https://github.com/settings/personal-access-tokens" rel="noopener" target="_blank">github.com/settings/personal-access-tokens</a> e clique em <strong>Generate new token</strong>.</p>
+
+          <figure>
+            <a href="../assets/img/posts/service-principal-github/09-fine-grained-gerar.png"><img src="../assets/img/posts/service-principal-github/09-fine-grained-gerar.png" alt="Em Fine-grained tokens, o botão Generate new token." width="938" height="225" loading="lazy" data-i18n-attr="alt:spg.f9"></a>
+            <figcaption data-i18n="spg.f9">Em Fine-grained tokens, o botão Generate new token.</figcaption>
+          </figure>
+
+          <p data-i18n="spg.p13">Dê um nome ao token e escolha em <strong>Resource owner</strong> a organização que você configurou. Se <strong>No expiration</strong> não aparecer na expiração, a organização exige prazo: volte ao passo anterior.</p>
+
+          <figure>
+            <a href="../assets/img/posts/service-principal-github/10-fine-grained-dono.png"><img src="../assets/img/posts/service-principal-github/10-fine-grained-dono.png" alt="Nome do token, Resource owner (coberto) e expiração." width="695" height="299" loading="lazy" data-i18n-attr="alt:spg.f10"></a>
+            <figcaption data-i18n="spg.f10">Nome do token, Resource owner (coberto) e expiração.</figcaption>
+          </figure>
+
+          <p data-i18n="spg.p14">Em <strong>Repository access</strong>, escolha o que o token acessa: só os repositórios públicos, todos os repositórios ou só os selecionados. Para o job, selecione só os repositórios dele. Se a organização ainda não tem repositórios, a opção de selecionar não aparece.</p>
+
+          <figure>
+            <a href="../assets/img/posts/service-principal-github/11-fine-grained-repositorios.png"><img src="../assets/img/posts/service-principal-github/11-fine-grained-repositorios.png" alt="Repository access com Only select repositories." width="756" height="280" loading="lazy" data-i18n-attr="alt:spg.f11"></a>
+            <figcaption data-i18n="spg.f11">Repository access com Only select repositories.</figcaption>
+          </figure>
+
+          <p data-i18n="spg.p15">Em <strong>Permissions</strong>, escolha <strong>Read-only</strong> em <strong>Contents</strong>. O <strong>Metadata</strong> fica com Read-only junto, porque é obrigatório. A documentação do Databricks pede Contents “Read and write”, porque cobre também quem faz commit e push pelo Databricks; para o job, que só lê, Read-only bastou.</p>
+
+          <figure>
+            <a href="../assets/img/posts/service-principal-github/12-fine-grained-permissoes.png"><img src="../assets/img/posts/service-principal-github/12-fine-grained-permissoes.png" alt="Contents e Metadata com Read-only: 2 permissões para 1 repositório." width="813" height="643" loading="lazy" data-i18n-attr="alt:spg.f12"></a>
+            <figcaption data-i18n="spg.f12">Contents e Metadata com Read-only: 2 permissões para 1 repositório.</figcaption>
+          </figure>
+
+          <p data-i18n="spg.p16">Revise e clique em <strong>Generate token</strong>. O token começa com <code>github_pat_</code>. Copie e guarde: o GitHub não mostra o token de novo.</p>
+
+          <figure>
+            <a href="../assets/img/posts/service-principal-github/13-fine-grained-token.png"><img src="../assets/img/posts/service-principal-github/13-fine-grained-token.png" alt="O token fine-grained gerado, com o prefixo github_pat_ (o valor está coberto)." width="807" height="264" loading="lazy" data-i18n-attr="alt:spg.f13"></a>
+            <figcaption data-i18n="spg.f13">O token fine-grained gerado, com o prefixo github_pat_ (o valor está coberto).</figcaption>
+          </figure>
+
+          <h2 data-i18n="spg.h4">No Databricks, o token entra na aba Git integration do service principal</h2>
+          <p data-i18n="spg.p17">Abra as configurações do workspace (no nível da conta não dá) e vá em <strong>Identity and access</strong>. Ao lado de <strong>Service principals</strong>, clique em <strong>Manage</strong> e escolha o service principal; no exemplo, <strong>sp-data-jobrun-databricks</strong>.</p>
+
+          <p data-i18n="spg.p18">Nos detalhes do service principal, abra a aba <strong>Git integration</strong>. Ela tem duas opções:</p>
+
+          <ul data-i18n="spg.l3"><li><strong>Link Git account:</strong> usa SSO, mas fica ligada à sua conta pessoal.</li><li><strong>Personal access token:</strong> usa o token que você gerou. É esta.</li></ul>
+
+          <p data-i18n="spg.p19">Em <strong>Git provider username or email</strong>, informe um nome de usuário: não precisa ser o seu, é só um identificador para os registros. Abaixo, cole o token, clássico ou fine-grained, e clique em <strong>Save</strong>.</p>
+
+          <figure>
+            <a href="../assets/img/posts/service-principal-github/14-databricks-git-integration.png"><img src="../assets/img/posts/service-principal-github/14-databricks-git-integration.png" alt="A aba Git integration do service principal, com GitHub, Personal access token, o usuário e o token." width="1166" height="703" loading="lazy" data-i18n-attr="alt:spg.f14"></a>
+            <figcaption data-i18n="spg.f14">A aba Git integration do service principal, com GitHub, Personal access token, o usuário e o token.</figcaption>
+          </figure>
+
+          <p data-i18n="spg.p20">Com isso, o service principal dos jobs passa a fazer o checkout dos notebooks no GitHub.</p>
+
+          <figure>
+            <a href="../assets/img/posts/service-principal-github/15-job-run-as.png"><img src="../assets/img/posts/service-principal-github/15-job-run-as.png" alt="O job roda como o service principal (Run as) e busca o notebook no repositório do GitHub (o endereço está coberto)." width="237" height="289" loading="lazy" data-i18n-attr="alt:spg.f15"></a>
+            <figcaption data-i18n="spg.f15">O job roda como o service principal (Run as) e busca o notebook no repositório do GitHub (o endereço está coberto).</figcaption>
+          </figure>
+
+          <h2 data-i18n="spg.h5">Limites</h2>
+          <ul data-i18n="spg.l4"><li><strong>Token sem expiração é cômodo, mas arriscado.</strong> O job não quebra, mas um token que vaza vale para sempre. Com expiração, anote a data e troque o token na aba Git integration antes de vencer.</li><li><strong>O token continua ligado a uma conta do GitHub.</strong> Por isso a conta de serviço: se for a conta de uma pessoa, o job depende dela.</li><li><strong>O Link Git account não serve para o job.</strong> Ele fica ligado à sua conta pessoal; para o service principal, o caminho é o token.</li><li><strong>As telas podem mudar.</strong> Algum menu do GitHub ou do Databricks pode ter mudado de lugar desde que fiz os prints.</li></ul>
+
+          <h2><span data-i18n="art.sum">Resumo</span> <span class="h-aside">(<abbr class="tip" tabindex="0" data-tip="Do inglês “Too Long; Didn’t Read”: longo demais, não li. É o resumo para quem tem pressa." data-i18n-attr="data-tip:art.sum.tip">TL;DR</abbr>)</span></h2>
+          <div class="tldr">
+            <div data-i18n="spg.tl1"><b>Erro</b><code>Missing Git provider credentials</code> num job com service principal significa que ele não tem credencial Git própria; a do seu usuário não vale.</div>
+            <div data-i18n="spg.tl2"><b>Token</b>Sai de uma conta de serviço do GitHub: clássico, com o escopo <code>repo</code>, ou fine-grained, liberado pela organização, só nos repositórios do job e com Contents Read-only.</div>
+            <div data-i18n="spg.tl3"><b>Cadastro</b>No Databricks, em Identity and access &gt; Service principals &gt; Git integration, na opção Personal access token.</div>
+          </div>
+
+          <h2 data-i18n="art.h6">Referências</h2>
+          <ul class="refs">
+            <li><a href="https://docs.databricks.com/aws/en/repos/automate-with-sp" rel="noopener" target="_blank">Databricks: Authorize a service principal to access Git folders</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/repos/get-access-tokens-from-git-provider" rel="noopener" target="_blank">Databricks: Get access tokens from your Git provider</a></li>
+            <li><a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens" rel="noopener" target="_blank">GitHub: Managing your personal access tokens</a></li>
+            <li><a href="https://docs.github.com/en/organizations/managing-programmatic-access-to-your-organization/setting-a-personal-access-token-policy-for-your-organization" rel="noopener" target="_blank">GitHub: Setting a personal access token policy for your organization</a></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../assets/js/site.js" defer></script>
+</body>
+</html>

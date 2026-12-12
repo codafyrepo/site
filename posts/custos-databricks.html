@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-post>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="cst.title">Custos no Databricks: 7 Ajustes de Configuração — CodaFy</title>
+  <meta name="description" content="Se a fatura do Databricks subiu, otimizar código parece o caminho, mas muito do custo vem da configuração: stream ligado 24 horas para um relatório diário." data-i18n-attr="content:cst.desc">
+  <!-- prévia do link: início · gerado por _scripts/preparar-posts.py -->
+  <link rel="canonical" href="https://www.codafy.com.br/posts/custos-databricks.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CodaFy">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Custos no Databricks: 7 Ajustes de Configuração">
+  <meta property="og:description" content="Se a fatura do Databricks subiu, otimizar código parece o caminho, mas muito do custo vem da configuração: stream ligado 24 horas para um relatório diário.">
+  <meta property="og:url" content="https://www.codafy.com.br/posts/custos-databricks.html">
+  <meta property="og:image" content="https://www.codafy.com.br/assets/img/capas/custos-databricks.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Custos no Databricks: 7 Ajustes de Configuração">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="article:published_time" content="2025-04-26">
+  <!-- prévia do link: fim -->
+  <meta name="author" content="Jean Martins">
+  <!-- Rascunho: tirar o noindex ao publicar. -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#F3F2F5">
+  <link rel="icon" href="../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <script>
+    // Textos deste post em inglês e espanhol (o português fica no HTML). Ver assets/js/i18n.js.
+    window.CODAFY_I18N = {
+      en: {
+        "cst.title": "Databricks Costs: 7 Configuration Changes — CodaFy",
+        "cst.desc": "If your Databricks bill went up, optimizing code looks like the fix, but much of the cost comes from configuration: a stream running 24 hours for a daily report.",
+        "cst.lede": "Seven compute and table changes lower a Databricks bill without changing the code’s logic. One query on the system tables compares the cost before and after each one.",
+        "cst.time": "8 min read",
+        "cst.p1": "A stream running 24 hours a day for data the business checks once a day pays for 23 hours of waiting. Decisions like that weigh on the bill: the type of compute, how long it stays on and how the tables are maintained.",
+        "cst.h1": "The billing table shows where the money goes",
+        "cst.p2": "Databricks has two prices for the same usage. The list price, in <code>system.billing.list_prices</code>, is the published one, the same for every account. The effective cost, in <code>system.billing.cost</code>, already applies your account’s discounts, such as contract ones, and it’s the closest to the invoice.",
+        "cst.p2b": "In both cases, usage comes from <code>system.billing.usage</code>, which records DBUs (Databricks Units, the unit Databricks bills by) per day, per SKU (the billed item, such as job compute or all-purpose compute) and per job. The price of a DBU changes with the SKU, so the number that matters is the cost. With <code>system.billing.cost</code>, the query for one job looks like this:",
+        "cst.p2c": "<code>system.billing.cost</code> is in Beta: an account admin has to turn it on in the account console’s previews, and it only has usage from January 1, 2026 on. Without it, the cost at list price comes from joining with <code>list_prices</code>:",
+        "cst.p3": "Run the same query one week before and one week after each change: that is what turns “it probably saved money” into a number. Both tables cover only what Databricks bills. On classic compute, with clusters you configure, the machines show up on the cloud bill (AWS, Azure or Google Cloud).",
+        "cst.h2": "1. Processing frequency follows whoever consumes the data",
+        "cst.p4": "If the data feeds a daily report, there’s no reason to process it every few seconds. Frequency should follow the needs of whoever consumes the data, not when it lands in the source.",
+        "cst.p5": "In Structured Streaming, the trigger defines when each batch is processed. With <code>availableNow</code>, the stream processes everything that arrived since the last run and stops, and the same code runs as a scheduled job. The Databricks documentation recommends this trigger for incremental loads with no low-latency requirement.",
+        "cst.p6": "For the same notebook to serve both modes, a parameter picks the trigger:",
+        "cst.p7": "With 0, it runs as an incremental batch and stops. With a higher value, it stays on and processes a micro-batch (a small batch) every N seconds. On serverless (compute that Databricks manages, with no cluster to configure), only 0 works: <code>processingTime</code> isn’t accepted and the run fails.",
+        "cst.h3": "2. Scheduled jobs run on job compute",
+        "cst.p8": "All-purpose compute is meant for notebooks and interactive analysis. Job compute is created for a job run and shut down when it ends, and its DBU costs less: according to the documentation, the same non-interactive workload costs much less there. A job pointing to an all-purpose cluster is one of the first places to look.",
+        "cst.p9": "To measure this change, the query before the switch has to filter by <code>usage_metadata.cluster_id</code>: a job on an all-purpose cluster doesn’t fill in <code>job_id</code>. The savings show up in the cost column, not necessarily in the DBU column.",
+        "cst.h4": "3. The development cluster shuts itself down",
+        "cst.p10": "An interactive cluster left on at the end of the day bills the whole night. Set auto-termination, the idle time after which the cluster shuts down, on every interactive cluster. A compute policy enforces the value for the whole team, and the documentation gives 1 hour as an example.",
+        "cst.h5": "4. Spot goes on the workers, and the driver stays on demand",
+        "cst.p11": "Spot instances are the cloud’s idle machines, sold at a discount, which it can reclaim when it needs them. In Databricks, the driver (the machine that coordinates the run) is always on demand, and spot applies to the workers (the machines that process the data). Use it for workloads that can afford to take longer when the cloud reclaims a machine midway.",
+        "cst.p12": "The spot savings show up on the cloud bill, not in the Databricks billing tables: a DBU costs the same with or without spot.",
+        "cst.h6": "5. Photon pays off where the job gets cheaper, not just faster",
+        "cst.p13": "New versions of Databricks Runtime (Spark plus the Databricks libraries) bring optimizations that don’t require code changes. For all-purpose compute, the documentation recommends the latest version; for production jobs, it suggests considering the LTS (Long Term Support, the version with extended support).",
+        "cst.p14": "Photon, Databricks’ native execution engine, is on by default from Runtime 9.1 LTS on, in SQL warehouses (the compute for SQL queries) and on serverless. It consumes DBUs at a different rate than the runtime without Photon, and the documentation recommends checking whether recurring jobs get cheaper with it, not just faster. It doesn’t speed up UDFs (user-defined functions), the RDD API (Spark’s low-level interface) or queries that already run in under 2 seconds.",
+        "cst.h7": "6. Tables organize and clean themselves up",
+        "cst.p15": "Thousands of small files and poorly organized data make every query read more than it needs, and reading is compute.",
+        "cst.l1": "<li><strong>Liquid clustering</strong> groups the data in the files by the clustering keys, the columns most used in filters, and it’s Databricks’ recommendation for all new tables. It replaces partitioning and ZORDER (the ordering used before it) and isn’t compatible with them on the same table. On Unity Catalog managed tables, <code>CLUSTER BY AUTO</code> picks the keys based on the queries; manual keys, up to four, are for when the filters are known.</li><li><strong>Predictive optimization</strong> runs OPTIMIZE (compacts and organizes the files), VACUUM (deletes files the table no longer uses) and ANALYZE (updates statistics) on its own for Unity Catalog managed tables, and it’s on by default. With it, there’s no need to schedule maintenance for those tables, and <code>CLUSTER BY AUTO</code> depends on it.</li>",
+        "cst.h8": "7. On serverless, standard mode uses fewer DBUs",
+        "cst.p16": "On serverless, there’s no cluster to size or shut down. Serverless jobs and pipelines have two performance modes: performance optimized, the default, starts in under a minute; standard takes 4 to 6 minutes to start and uses fewer DBUs, at the same price per DBU. For a scheduled job whose result nobody is waiting on, standard is cheaper.",
+        "cst.p17": "The mode is set per job, in the <code>performance_target</code> field, and doesn’t apply to interactive notebooks or SQL warehouses. In serverless notebooks and jobs, streaming only accepts <code>AvailableNow</code> and <code>Once</code>, deprecated since Runtime 11.3 LTS, which makes change 1 mandatory.",
+        "cst.h9": "Limits",
+        "cst.l2": "<li><strong>Effective cost isn’t the invoice</strong>: <code>system.billing.cost</code> doesn’t include credits, support, taxes or invoice adjustments, and <code>list_prices</code> doesn’t have the account’s discounts. Both queries are for comparing before and after, not for checking the invoice.</li><li><strong>Predictive optimization</strong> requires the Premium plan or higher, a supported region and Unity Catalog managed tables; external tables are left out. It runs on serverless jobs compute and is billed separately, and the <code>system.storage.predictive_optimization_operations_history</code> table shows the operations and their cost.</li><li><strong>Liquid clustering</strong> is generally available for Delta tables from Runtime 15.4 LTS on, which is also the minimum for <code>CLUSTER BY AUTO</code>. Migrating a large partitioned table means rewriting it.</li><li><strong>VACUUM</strong>, run by hand or by predictive optimization, limits time travel (querying old versions of the table) and Change Data Feed (the row-level change record) to the retention period, 7 days by default.</li><li><strong>Spot</strong> makes a job slower when the cloud reclaims machines mid-run. For jobs with a tight deadline, the savings have to make up for it.</li>",
+        "cst.tl1": "<b>Measure</b>Compare each job’s cost before and after each change: the effective cost, with the account’s discounts, in <code>system.billing.cost</code>; the list cost, with <code>list_prices</code>.",
+        "cst.tl2": "<b>Compute</b>An always-on stream for data consumed once a day becomes a scheduled <code>availableNow</code> run; jobs use job compute or, on serverless, standard mode.",
+        "cst.tl3": "<b>Tables</b>For new tables, liquid clustering instead of partitioning and ZORDER, with <code>CLUSTER BY AUTO</code> on managed tables, and predictive optimization instead of manual OPTIMIZE and VACUUM."
+      },
+      es: {
+        "cst.title": "Costos en Databricks: 7 Ajustes de Configuración — CodaFy",
+        "cst.desc": "Si la factura de Databricks subió, optimizar el código parece el camino, pero buena parte del costo viene de la configuración: un stream encendido 24 horas para un informe diario.",
+        "cst.lede": "Siete ajustes de cómputo y de tablas reducen la factura de Databricks sin cambiar la lógica del código. Una consulta en las tablas de sistema compara el costo antes y después de cada uno.",
+        "cst.time": "8 min de lectura",
+        "cst.p1": "Un stream encendido 24 horas al día para un dato que el negocio consulta una vez al día paga 23 horas de espera. Decisiones así pesan en la factura: el tipo de cómputo, cuánto tiempo queda encendido y cómo se mantienen las tablas.",
+        "cst.h1": "La tabla de billing muestra adónde va el dinero",
+        "cst.p2": "Databricks tiene dos precios para el mismo consumo. El precio de lista, en <code>system.billing.list_prices</code>, es el publicado, igual para cualquier cuenta. El costo efectivo, en <code>system.billing.cost</code>, ya aplica los descuentos de tu cuenta, como los de contrato, y es el que más se acerca a la factura.",
+        "cst.p2b": "En los dos casos, el consumo viene de <code>system.billing.usage</code>, que registra los DBU (Databricks Units, la unidad de cobro de Databricks) por día, por SKU (el ítem cobrado, como job compute o cómputo de uso general) y por job. El precio del DBU cambia con el SKU, así que el número que importa es el costo. Con <code>system.billing.cost</code>, la consulta de un job queda así:",
+        "cst.p2c": "<code>system.billing.cost</code> está en Beta: un administrador de la cuenta tiene que activarlo en las vistas previas de la consola de la cuenta, y solo tiene consumo a partir del 1 de enero de 2026. Sin él, el costo a precio de lista sale del cruce con <code>list_prices</code>:",
+        "cst.p3": "Ejecuta la misma consulta una semana antes y una semana después de cada ajuste: es lo que convierte “debe haber ahorrado” en un número. Las dos tablas cubren solo lo que cobra Databricks. En cómputo clásico, con clústeres que tú configuras, las máquinas aparecen en la factura de la nube (AWS, Azure o Google Cloud).",
+        "cst.h2": "1. La frecuencia del procesamiento sigue a quien consume el dato",
+        "cst.p4": "Si el dato alimenta un informe diario, no hay motivo para procesarlo cada pocos segundos. La frecuencia debe seguir la necesidad de quien consume el dato, no su llegada a la fuente.",
+        "cst.p5": "En Structured Streaming, el trigger define cuándo se procesa cada lote. Con <code>availableNow</code>, el stream procesa todo lo que llegó desde la última ejecución y se detiene, y el mismo código pasa a correr como job programado. La documentación de Databricks recomienda este trigger para cargas incrementales sin exigencia de baja latencia.",
+        "cst.p6": "Para que el mismo notebook sirva para los dos modos, un parámetro decide el trigger:",
+        "cst.p7": "Con 0, corre como batch incremental y se detiene. Con un valor mayor, queda encendido y procesa un micro-batch (lote pequeño) cada N segundos. En serverless (cómputo que Databricks administra, sin clúster que configurar), solo funciona el 0: <code>processingTime</code> no se acepta y la ejecución falla.",
+        "cst.h3": "2. Los jobs programados corren en job compute",
+        "cst.p8": "El cómputo de uso general (all-purpose) sirve para notebooks y análisis interactivos. El job compute se crea para la ejecución de un job y se apaga al terminarla, y su DBU tiene un precio menor: según la documentación, la misma carga no interactiva cuesta bastante menos ahí. Un job que apunta a un clúster de uso general es uno de los primeros lugares a revisar.",
+        "cst.p9": "Para medir este ajuste, la consulta de antes del cambio tiene que filtrar por <code>usage_metadata.cluster_id</code>: un job en un clúster de uso general no completa el <code>job_id</code>. El ahorro aparece en la columna de costo, no necesariamente en la de DBU.",
+        "cst.h4": "3. El clúster de desarrollo se apaga solo",
+        "cst.p10": "Un clúster interactivo olvidado encendido al final del día cobra toda la noche. Configura en todo clúster interactivo la autoterminación, el tiempo sin uso tras el cual se apaga. Una política de cómputo (compute policy) garantiza el valor para todo el equipo, y la documentación da 1 hora como ejemplo.",
+        "cst.h5": "4. Spot va en los workers, y el driver queda bajo demanda",
+        "cst.p11": "Las instancias spot son máquinas ociosas de la nube, vendidas con descuento, que ella puede recuperar cuando las necesite. En Databricks, el driver (la máquina que coordina la ejecución) queda siempre bajo demanda, y el spot vale para los workers (las máquinas que procesan los datos). Úsalo en cargas que aceptan tardar más cuando la nube recupera una máquina a mitad de camino.",
+        "cst.p12": "El ahorro del spot aparece en la factura de la nube, no en las tablas de billing de Databricks: el DBU cuesta lo mismo con o sin spot.",
+        "cst.h6": "5. Photon vale donde el job sale más barato, no solo más rápido",
+        "cst.p13": "Las versiones nuevas de Databricks Runtime (Spark con las bibliotecas de Databricks) traen optimizaciones que no exigen cambiar el código. Para cómputo de uso general, la documentación recomienda la versión más reciente; para jobs en producción, sugiere considerar la LTS (Long Term Support, la versión con soporte extendido).",
+        "cst.p14": "Photon, el motor de ejecución nativo de Databricks, viene activado por defecto a partir del Runtime 9.1 LTS, en los SQL warehouses (el cómputo de las consultas SQL) y en serverless. Consume DBU a una tasa distinta de la del runtime sin Photon, y la documentación recomienda evaluar si los jobs recurrentes salen más baratos con él, no solo más rápidos. No acelera las UDF (funciones definidas por el usuario), la API de RDD (la interfaz de bajo nivel de Spark) ni las consultas que ya corren en menos de 2 segundos.",
+        "cst.h7": "6. Las tablas se organizan y se limpian solas",
+        "cst.p15": "Miles de archivos pequeños y datos mal organizados hacen que cada consulta lea más de lo necesario, y leer es cómputo.",
+        "cst.l1": "<li><strong>Liquid clustering</strong> agrupa los datos en los archivos por las claves de clustering, las columnas más usadas en filtros, y es la recomendación de Databricks para todas las tablas nuevas. Reemplaza el particionamiento y el ZORDER (el ordenamiento usado antes de él) y no es compatible con ellos en la misma tabla. En las tablas administradas de Unity Catalog, <code>CLUSTER BY AUTO</code> elige las claves a partir de las consultas; las claves manuales, hasta cuatro, sirven cuando se conocen los filtros.</li><li><strong>Predictive optimization</strong> ejecuta por sí solo OPTIMIZE (compacta y organiza los archivos), VACUUM (borra archivos que la tabla ya no usa) y ANALYZE (actualiza las estadísticas) en las tablas administradas de Unity Catalog, y viene activado por defecto. Con él, no hace falta programar el mantenimiento de esas tablas, y <code>CLUSTER BY AUTO</code> depende de él.</li>",
+        "cst.h8": "7. En serverless, el modo standard gasta menos DBU",
+        "cst.p16": "En serverless, no hay clúster que dimensionar ni apagar. Los jobs y pipelines serverless tienen dos modos de rendimiento: performance optimized, el predeterminado, arranca en menos de un minuto; standard tarda de 4 a 6 minutos en arrancar y consume menos DBU, al mismo precio por DBU. Para un job programado cuyo resultado nadie espera al momento, standard sale más barato.",
+        "cst.p17": "El modo se define en cada job, en el campo <code>performance_target</code>, y no vale para notebooks interactivos ni SQL warehouses. En notebooks y jobs serverless, el streaming solo acepta <code>AvailableNow</code> y <code>Once</code>, obsoleto desde el Runtime 11.3 LTS, lo que vuelve obligatorio el ajuste 1.",
+        "cst.h9": "Límites",
+        "cst.l2": "<li><strong>El costo efectivo no es la factura</strong>: <code>system.billing.cost</code> no incluye créditos, soporte, impuestos ni ajustes de la factura, y <code>list_prices</code> no tiene los descuentos de la cuenta. Las dos consultas sirven para comparar antes y después, no para revisar la factura.</li><li><strong>Predictive optimization</strong> exige el plan Premium o superior, una región compatible y tablas administradas de Unity Catalog; las tablas externas quedan fuera. Corre en cómputo serverless de jobs y se cobra aparte, y la tabla <code>system.storage.predictive_optimization_operations_history</code> muestra las operaciones y su costo.</li><li><strong>Liquid clustering</strong> está disponible de forma general para tablas Delta a partir del Runtime 15.4 LTS, que también es el mínimo de <code>CLUSTER BY AUTO</code>. Migrar una tabla grande particionada exige reescribirla.</li><li><strong>VACUUM</strong>, ejecutado a mano o por predictive optimization, limita el viaje en el tiempo (consultar versiones antiguas de la tabla) y el Change Data Feed (el registro de cambios fila por fila) al período de retención, de 7 días por defecto.</li><li><strong>Spot</strong> hace más lento un job cuando la nube recupera máquinas a mitad de la ejecución. Para jobs con plazo ajustado, el ahorro tiene que compensarlo.</li>",
+        "cst.tl1": "<b>Medir</b>Compara el costo de cada job antes y después de cada ajuste: el efectivo, con los descuentos de la cuenta, en <code>system.billing.cost</code>; el de lista, con <code>list_prices</code>.",
+        "cst.tl2": "<b>Cómputo</b>Un stream siempre encendido para un dato consumido una vez al día pasa a ser <code>availableNow</code> programado; los jobs usan job compute o, en serverless, el modo standard.",
+        "cst.tl3": "<b>Tablas</b>Para tablas nuevas, liquid clustering en lugar de partición y ZORDER, con <code>CLUSTER BY AUTO</code> en las administradas, y predictive optimization en lugar de OPTIMIZE y VACUUM manuales."
+      }
+    };
+  </script>
+  <script src="../assets/js/i18n.js"></script>
+</head>
+<body>
+
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
+        <a href="../index.html" data-i18n="nav.home">Home</a>
+        <a href="../sobre.html" data-i18n="nav.about">Sobre</a>
+        <a href="../blog.html" aria-current="page">Blog</a>
+      </nav>
+      <div class="lang" data-lang-menu>
+        <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
+          <img class="flag" src="../assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+          <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+        </button>
+        <ul class="lang-list" id="lang-list" role="menu" hidden>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="../assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="../assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="../assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+        </ul>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <article>
+      <header class="article-head">
+        <div class="wrap">
+          <nav class="crumbs reveal" aria-label="Trilha" data-i18n-attr="aria-label:art.crumbs"><a href="../blog.html">← Blog</a></nav>
+          <h1 class="reveal" data-i18n="post.cst.t">Custos no Databricks: 7 Ajustes de Configuração</h1>
+          <p class="lede reveal" data-i18n="cst.lede">Sete ajustes de computação e de tabelas reduzem a fatura do Databricks sem mudar a lógica do código. Uma consulta nas tabelas de sistema compara o custo antes e depois de cada um.</p>
+          <div class="byline reveal">
+            <img class="avatar" src="../assets/img/avatar.png" alt="" width="42" height="42">
+            <div>
+              <strong>Jean Martins</strong>
+              <span><time datetime="2025-04-26">26 abr 2025</time> · <span data-i18n="cst.time">8 min de leitura</span></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="wrap prose-wrap">
+        <div class="prose">
+          <p data-i18n="cst.p1">Um stream ligado 24 horas por dia para um dado que o negócio consulta uma vez por dia paga por 23 horas de espera. Decisões assim pesam na fatura: o tipo de computação, quanto tempo ela fica ligada e como as tabelas são mantidas.</p>
+
+          <h2 data-i18n="cst.h1">A tabela de billing mostra para onde vai o dinheiro</h2>
+          <p data-i18n="cst.p2">O Databricks tem dois preços para o mesmo consumo. O preço de tabela, em <code>system.billing.list_prices</code>, é o publicado, igual para qualquer conta. O custo efetivo, em <code>system.billing.cost</code>, já aplica os descontos da sua conta, como os de contrato, e é o que mais se aproxima da fatura.</p>
+
+          <p data-i18n="cst.p2b">Nos dois casos, o consumo vem de <code>system.billing.usage</code>, que registra os DBUs (Databricks Units, a unidade de cobrança do Databricks) por dia, por SKU (o item cobrado, como job compute ou computação de uso geral) e por job. O preço do DBU muda com o SKU, então o número que importa é o custo. Com o <code>system.billing.cost</code>, a consulta de um job fica assim:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">SELECT</span> u.usage_date,
+       u.sku_name,
+       <span class="tok-k">SUM</span>(c.list_cost) <span class="tok-k">AS</span> custo_tabela,
+       <span class="tok-k">SUM</span>(c.effective_cost) <span class="tok-k">AS</span> custo_efetivo
+<span class="tok-k">FROM</span> system.billing.cost c
+<span class="tok-k">JOIN</span> system.billing.usage u
+  <span class="tok-k">ON</span> c.related_usage_record_id = u.record_id
+<span class="tok-k">WHERE</span> u.usage_metadata.job_id = :job_id
+  <span class="tok-k">AND</span> u.usage_date &gt;= current_date() - <span class="tok-k">INTERVAL</span> <span class="tok-f">30</span> DAYS
+<span class="tok-k">GROUP</span> <span class="tok-k">BY</span> <span class="tok-k">ALL</span>
+<span class="tok-k">ORDER</span> <span class="tok-k">BY</span> u.usage_date;</code></pre>
+
+          <p data-i18n="cst.p2c">O <code>system.billing.cost</code> está em Beta: um administrador da conta precisa ligá-lo nas prévias do console da conta, e ele só tem consumo a partir de 1º de janeiro de 2026. Sem ele, o custo a preço de tabela sai do cruzamento com <code>list_prices</code>:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">SELECT</span> u.usage_date,
+       u.sku_name,
+       <span class="tok-k">SUM</span>(u.usage_quantity) <span class="tok-k">AS</span> dbus,
+       <span class="tok-k">SUM</span>(u.usage_quantity * p.pricing.effective_list.default) <span class="tok-k">AS</span> custo_tabela
+<span class="tok-k">FROM</span> system.billing.usage u
+<span class="tok-k">JOIN</span> system.billing.list_prices p
+  <span class="tok-k">ON</span> u.cloud = p.cloud
+ <span class="tok-k">AND</span> u.sku_name = p.sku_name
+ <span class="tok-k">AND</span> u.usage_end_time &gt;= p.price_start_time
+ <span class="tok-k">AND</span> (p.price_end_time <span class="tok-k">IS</span> <span class="tok-k">NULL</span> <span class="tok-k">OR</span> u.usage_end_time &lt; p.price_end_time)
+<span class="tok-k">WHERE</span> u.usage_unit = <span class="tok-s">'DBU'</span>
+  <span class="tok-k">AND</span> u.usage_metadata.job_id = :job_id
+  <span class="tok-k">AND</span> u.usage_date &gt;= current_date() - <span class="tok-k">INTERVAL</span> <span class="tok-f">30</span> DAYS
+<span class="tok-k">GROUP</span> <span class="tok-k">BY</span> <span class="tok-k">ALL</span>
+<span class="tok-k">ORDER</span> <span class="tok-k">BY</span> u.usage_date;</code></pre>
+
+          <p data-i18n="cst.p3">Rode a mesma consulta uma semana antes e uma semana depois de cada ajuste: é o que transforma “deve ter economizado” num número. As duas tabelas cobrem só o que o Databricks cobra. Em computação clássica, com clusters que você configura, as máquinas vêm na fatura da nuvem (AWS, Azure ou Google Cloud).</p>
+
+          <h2 data-i18n="cst.h2">1. A frequência do processamento segue quem consome o dado</h2>
+          <p data-i18n="cst.p4">Se o dado alimenta um relatório diário, não há motivo para processá-lo a cada poucos segundos. A frequência deve seguir a necessidade de quem consome o dado, não a chegada dele na fonte.</p>
+
+          <p data-i18n="cst.p5">No Structured Streaming, o trigger define quando cada lote é processado. Com <code>availableNow</code>, o stream processa tudo o que chegou desde a última execução e para, e o mesmo código passa a rodar como job agendado. A documentação do Databricks recomenda esse trigger para cargas incrementais sem exigência de baixa latência.</p>
+
+          <p data-i18n="cst.p6">Para o mesmo notebook servir aos dois modos, um parâmetro decide o trigger:</p>
+
+          <div class="code-label"><span>Python</span><span>Databricks</span></div>
+<pre><code>dbutils.widgets.text(<span class="tok-s">"microbatch_segundos"</span>, <span class="tok-s">"0"</span>, <span class="tok-s">"Microbatch (segundos)"</span>)
+microbatch_segundos = int(dbutils.widgets.get(<span class="tok-s">"microbatch_segundos"</span>))
+
+sempre_ligado = microbatch_segundos &gt; <span class="tok-f">0</span>
+trigger = ({<span class="tok-s">"processingTime"</span>: <span class="tok-s">f"{microbatch_segundos} seconds"</span>} <span class="tok-k">if</span> sempre_ligado
+           <span class="tok-k">else</span> {<span class="tok-s">"availableNow"</span>: <span class="tok-k">True</span>})
+
+(df.writeStream
+   .format(<span class="tok-s">"delta"</span>)
+   .option(<span class="tok-s">"checkpointLocation"</span>, checkpoint)
+   .trigger(**trigger)
+   .toTable(tabela_destino))</code></pre>
+
+          <p data-i18n="cst.p7">Com 0, roda como batch incremental e para. Com um valor maior, fica ligado e processa um micro-batch (lote pequeno) a cada N segundos. Em serverless (computação que o Databricks gerencia, sem cluster para configurar), só o 0 funciona: o <code>processingTime</code> não é aceito e a execução falha.</p>
+
+          <h2 data-i18n="cst.h3">2. Jobs agendados rodam em job compute</h2>
+          <p data-i18n="cst.p8">A computação de uso geral (all-purpose) serve a notebooks e análises interativas. O job compute é criado para a execução de um job e desligado ao fim dela, e o DBU dele tem preço menor: segundo a documentação, a mesma carga não interativa custa bem menos ali. Um job apontando para um cluster de uso geral é um dos primeiros lugares a olhar.</p>
+
+          <p data-i18n="cst.p9">Para medir esse ajuste, a consulta de antes da troca precisa filtrar por <code>usage_metadata.cluster_id</code>: um job em cluster de uso geral não preenche o <code>job_id</code>. A economia aparece na coluna de custo, não necessariamente na de DBUs.</p>
+
+          <h2 data-i18n="cst.h4">3. O cluster de desenvolvimento desliga sozinho</h2>
+          <p data-i18n="cst.p10">Um cluster interativo esquecido ligado no fim do dia cobra a noite inteira. Configure em todo cluster interativo a auto-terminação, o tempo sem uso depois do qual ele desliga. Uma política de computação (compute policy) garante o valor para todo o time, e a documentação dá 1 hora como exemplo.</p>
+
+          <h2 data-i18n="cst.h5">4. Spot fica nos workers, e o driver, sob demanda</h2>
+          <p data-i18n="cst.p11">Instâncias spot são máquinas ociosas da nuvem, vendidas com desconto, que ela pode retomar quando precisar. No Databricks, o driver (a máquina que coordena a execução) fica sempre sob demanda, e o spot vale para os workers (as máquinas que processam os dados). Use em cargas que aceitam demorar mais quando a nuvem retoma uma máquina no meio.</p>
+
+          <p data-i18n="cst.p12">A economia do spot fica na fatura da nuvem, não nas tabelas de billing do Databricks: o DBU custa o mesmo com ou sem spot.</p>
+
+          <h2 data-i18n="cst.h6">5. O Photon vale onde o job fica mais barato, não só mais rápido</h2>
+          <p data-i18n="cst.p13">Versões novas do Databricks Runtime (o Spark com as bibliotecas do Databricks) trazem otimizações que não exigem mudar o código. Para computação de uso geral, a documentação recomenda a versão mais recente; para jobs em produção, sugere considerar a LTS (Long Term Support, a versão com suporte estendido).</p>
+
+          <p data-i18n="cst.p14">O Photon, o motor de execução nativo do Databricks, vem ligado por padrão a partir do Runtime 9.1 LTS, nos SQL warehouses (a computação das consultas SQL) e em serverless. Ele consome DBUs numa taxa diferente da do runtime sem Photon, e a documentação recomenda avaliar se os jobs recorrentes ficam mais baratos com ele, não só mais rápidos. Ele não acelera UDFs (funções definidas pelo usuário), a API de RDD (a interface de baixo nível do Spark) nem consultas que já rodam em menos de 2 segundos.</p>
+
+          <h2 data-i18n="cst.h7">6. As tabelas se organizam e se limpam sozinhas</h2>
+          <p data-i18n="cst.p15">Milhares de arquivos pequenos e dados mal organizados fazem cada consulta ler mais do que precisa, e leitura é computação.</p>
+
+          <ul data-i18n="cst.l1"><li><strong>Liquid clustering</strong> agrupa os dados nos arquivos pelas chaves de clustering, as colunas mais usadas em filtros, e é a recomendação do Databricks para todas as tabelas novas. Ele substitui o particionamento e o ZORDER (a ordenação usada antes dele) e não é compatível com eles na mesma tabela. Nas tabelas gerenciadas do Unity Catalog, o <code>CLUSTER BY AUTO</code> escolhe as chaves a partir das consultas; as chaves manuais, até quatro, servem quando os filtros são conhecidos.</li><li><strong>Predictive optimization</strong> roda sozinho OPTIMIZE (compacta e organiza os arquivos), VACUUM (apaga arquivos que a tabela não usa mais) e ANALYZE (atualiza as estatísticas) nas tabelas gerenciadas do Unity Catalog, e vem ligado por padrão. Com ele, não é preciso agendar a manutenção dessas tabelas, e o <code>CLUSTER BY AUTO</code> depende dele.</li></ul>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-c">-- tabela gerenciada nova: o Databricks escolhe as chaves</span>
+<span class="tok-k">CREATE</span> <span class="tok-k">TABLE</span> main.vendas.pedidos (
+  pedido_id <span class="tok-k">BIGINT</span>, data <span class="tok-k">DATE</span>, loja_id <span class="tok-k">INT</span>, valor <span class="tok-k">DECIMAL</span>(<span class="tok-f">12</span>,<span class="tok-f">2</span>)
+) <span class="tok-k">CLUSTER</span> <span class="tok-k">BY</span> <span class="tok-k">AUTO</span>;
+
+<span class="tok-c">-- ou chaves manuais, quando os filtros são conhecidos</span>
+<span class="tok-k">ALTER</span> <span class="tok-k">TABLE</span> main.vendas.pedidos <span class="tok-k">CLUSTER</span> <span class="tok-k">BY</span> (data, loja_id);
+
+<span class="tok-c">-- o campo Predictive Optimization mostra se ele está ligado</span>
+<span class="tok-k">DESCRIBE</span> <span class="tok-k">SCHEMA</span> <span class="tok-k">EXTENDED</span> main.vendas;</code></pre>
+
+          <h2 data-i18n="cst.h8">7. Em serverless, o modo standard gasta menos DBUs</h2>
+          <p data-i18n="cst.p16">Em serverless, não há cluster para dimensionar nem desligar. Jobs e pipelines serverless têm dois modos de desempenho: o performance optimized, padrão, começa em menos de um minuto; o standard leva de 4 a 6 minutos para começar e consome menos DBUs, ao mesmo preço por DBU. Para um job agendado cujo resultado ninguém espera na hora, o standard sai mais barato.</p>
+
+          <p data-i18n="cst.p17">O modo é definido em cada job, no campo <code>performance_target</code>, e não vale para notebooks interativos nem SQL warehouses. Em notebooks e jobs serverless, o streaming só aceita o <code>AvailableNow</code> e o <code>Once</code>, obsoleto desde o Runtime 11.3 LTS, o que torna o ajuste 1 obrigatório.</p>
+
+          <h2 data-i18n="cst.h9">Limites</h2>
+          <ul data-i18n="cst.l2"><li><strong>Custo efetivo não é a fatura</strong>: o <code>system.billing.cost</code> não inclui créditos, suporte, impostos nem ajustes da fatura, e o <code>list_prices</code> não tem os descontos da conta. As duas consultas servem para comparar antes e depois, não para conferir a fatura.</li><li><strong>Predictive optimization</strong> exige plano Premium ou superior, região suportada e tabelas gerenciadas do Unity Catalog; tabelas externas ficam de fora. Ele roda em computação serverless de jobs e é cobrado à parte, e a tabela <code>system.storage.predictive_optimization_operations_history</code> mostra as operações e o custo.</li><li><strong>Liquid clustering</strong> está disponível de forma geral para tabelas Delta a partir do Runtime 15.4 LTS, que também é o mínimo do <code>CLUSTER BY AUTO</code>. Migrar uma tabela grande particionada exige reescrevê-la.</li><li><strong>VACUUM</strong>, rodado à mão ou pelo predictive optimization, limita a viagem no tempo (consultar versões antigas da tabela) e o Change Data Feed (o registro das mudanças linha a linha) ao período de retenção, de 7 dias por padrão.</li><li><strong>Spot</strong> deixa um job mais lento quando a nuvem retoma máquinas no meio da execução. Para jobs com prazo apertado, a economia precisa compensar.</li></ul>
+
+          <h2><span data-i18n="art.sum">Resumo</span> <span class="h-aside">(<abbr class="tip" tabindex="0" data-tip="Do inglês “Too Long; Didn’t Read”: longo demais, não li. É o resumo para quem tem pressa." data-i18n-attr="data-tip:art.sum.tip">TL;DR</abbr>)</span></h2>
+          <div class="tldr">
+            <div data-i18n="cst.tl1"><b>Medir</b>Compare o custo de cada job antes e depois de cada ajuste: o efetivo, com os descontos da conta, em <code>system.billing.cost</code>; o de tabela, com <code>list_prices</code>.</div>
+            <div data-i18n="cst.tl2"><b>Computação</b>Stream sempre ligado para dado consumido uma vez por dia vira <code>availableNow</code> agendado; jobs usam job compute ou, em serverless, o modo standard.</div>
+            <div data-i18n="cst.tl3"><b>Tabelas</b>Para tabelas novas, liquid clustering no lugar de partição e ZORDER, com <code>CLUSTER BY AUTO</code> nas gerenciadas, e predictive optimization no lugar de OPTIMIZE e VACUUM manuais.</div>
+          </div>
+
+          <h2 data-i18n="art.h6">Referências</h2>
+          <ul class="refs">
+            <li><a href="https://docs.databricks.com/aws/en/admin/system-tables/billing" rel="noopener" target="_blank">Databricks: Billable usage system table</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/admin/system-tables/cost" rel="noopener" target="_blank">Databricks: Cost system table reference</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/admin/system-tables/pricing" rel="noopener" target="_blank">Databricks: Pricing system table reference</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/structured-streaming/triggers" rel="noopener" target="_blank">Databricks: Configure Structured Streaming trigger intervals</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/lakehouse-architecture/cost-optimization/best-practices" rel="noopener" target="_blank">Databricks: Best practices for cost optimization</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/compute/configure" rel="noopener" target="_blank">Databricks: Compute configuration reference</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/compute/photon" rel="noopener" target="_blank">Databricks: What is Photon?</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/delta/clustering" rel="noopener" target="_blank">Databricks: Use liquid clustering for tables</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/tables/automatic-liquid-clustering" rel="noopener" target="_blank">Databricks: Automatic liquid clustering</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/optimizations/predictive-optimization" rel="noopener" target="_blank">Databricks: Predictive optimization</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/compute/serverless/performance-modes" rel="noopener" target="_blank">Databricks: Choose a performance mode for serverless jobs and pipelines</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/compute/serverless/limitations" rel="noopener" target="_blank">Databricks: Serverless compute limitations</a></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../assets/js/site.js" defer></script>
+</body>
+</html>

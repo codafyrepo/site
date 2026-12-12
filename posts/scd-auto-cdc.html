@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-post>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="scd.title">SCD Tipo 2 a partir de Snapshot com AUTO CDC — CodaFy</title>
+  <meta name="description" content="Se a sua fonte só entrega o estado atual, o histórico parece exigir MERGE escrito à mão, mas não exige: o pipeline compara as fotos e fecha cada versão antiga." data-i18n-attr="content:scd.desc">
+  <!-- prévia do link: início · gerado por _scripts/preparar-posts.py -->
+  <link rel="canonical" href="https://www.codafy.com.br/posts/scd-auto-cdc.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CodaFy">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="SCD Tipo 2 a partir de Snapshot com AUTO CDC">
+  <meta property="og:description" content="Se a sua fonte só entrega o estado atual, o histórico parece exigir MERGE escrito à mão, mas não exige: o pipeline compara as fotos e fecha cada versão antiga.">
+  <meta property="og:url" content="https://www.codafy.com.br/posts/scd-auto-cdc.html">
+  <meta property="og:image" content="https://www.codafy.com.br/assets/img/capas/scd-auto-cdc.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="SCD Tipo 2 a partir de Snapshot com AUTO CDC">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="article:published_time" content="2025-04-26">
+  <!-- prévia do link: fim -->
+  <meta name="author" content="Jean Martins">
+  <!-- Rascunho: tirar o noindex ao publicar. -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#F3F2F5">
+  <link rel="icon" href="../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <script>
+    // Textos deste post em inglês e espanhol (o português fica no HTML). Ver assets/js/i18n.js.
+    window.CODAFY_I18N = {
+      en: {
+        "scd.title": "SCD Type 2 from Snapshots with AUTO CDC — CodaFy",
+        "scd.desc": "If your source only delivers the current state, history seems to need a hand-written MERGE, but it doesn’t: the pipeline compares the snapshots and closes each old version.",
+        "scd.lede": "When the source has no change log, type 2 history usually becomes a hand-written MERGE. With AUTO CDC from snapshots, you only provide the key and the columns that keep history.",
+        "scd.time": "5 min read",
+        "scd.p1": "The source only provides the current state of the suppliers table: no change date, no change log. Even so, the Gold layer needs to know who came in, who left and who changed names, and since when. That is what an SCD type 2 dimension (Slowly Changing Dimension) keeps: each change becomes a new row, with the period in which it was valid.",
+        "scd.p2": "With AUTO CDC from snapshots, in Lakeflow pipelines, the type 2 history comes from a single function call. The example uses two versions of a suppliers table, one for each pipeline run.",
+        "scd.h1": "With no change log, the history has to come from comparison",
+        "scd.p3": "When the source has a change log (CDC), each insert, update and delete arrives as an event. When it only has the current state, the only way to find out what changed is to compare today’s snapshot with yesterday’s: row by row, by key, column by column.",
+        "scd.p4": "Writing that comparison by hand, with MERGE and validity columns, is where errors usually show up: the old row that wasn’t closed, the delete that wasn’t recorded, the validity periods that overlap.",
+        "scd.h2": "Between the two versions, one supplier changes, one leaves and one joins",
+        "scd.p5": "Version 1, in the first run:",
+        "scd.t1": "<thead><tr><th>fornecedor_id</th><th>nome_fornecedor</th><th>cidade</th></tr></thead><tbody><tr><td>1</td><td>Alfa Ltda</td><td>Porto Alegre</td></tr><tr><td>2</td><td>Beta SA</td><td>São Paulo</td></tr><tr><td>3</td><td>Gama ME</td><td>Recife</td></tr></tbody>",
+        "scd.p6": "Version 2, in the second run: supplier 2 changed its name, 3 left and 4 came in.",
+        "scd.t2": "<thead><tr><th>fornecedor_id</th><th>nome_fornecedor</th><th>cidade</th></tr></thead><tbody><tr><td>1</td><td>Alfa Ltda</td><td>Porto Alegre</td></tr><tr><td>2</td><td>Beta Comércio SA</td><td>São Paulo</td></tr><tr><td>4</td><td>Delta Ltda</td><td>Curitiba</td></tr></tbody>",
+        "scd.h3": "One target table and one flow build the history",
+        "scd.l1": "<li><strong><code>source</code></strong> is the name of the table with the current state. On each run, the pipeline reads the whole snapshot and compares it with what it already wrote. It can also be a function that returns snapshots already stored, one at a time, with each one’s version.</li><li><strong><code>keys</code></strong> identifies the row. Without a reliable key, there’s no way to tell whether a row changed or is a different one.</li><li><strong><code>stored_as_scd_type=2</code></strong> keeps the history: the old row is closed, and a new one is opened.</li><li><strong><code>track_history_column_list</code></strong> says which columns generate history. Here, only the name: a city change updates the row without opening another one.</li>",
+        "scd.h4": "Each history row gets a validity period",
+        "scd.p8": "According to the documentation, after both runs the <code>fornecedores_historico</code> table looks like this. The <code>__START_AT</code> and <code>__END_AT</code> columns store the snapshot version in which each row was opened and closed; the dates below are examples, with one run per day. A row with no <code>__END_AT</code> (<code>null</code>) is the current version.",
+        "scd.t3": "<thead><tr><th>fornecedor_id</th><th>nome_fornecedor</th><th>cidade</th><th>__START_AT</th><th>__END_AT</th></tr></thead><tbody><tr><td>1</td><td>Alfa Ltda</td><td>Porto Alegre</td><td>2026-12-01</td><td>null</td></tr><tr><td>2</td><td>Beta SA</td><td>São Paulo</td><td>2026-12-01</td><td>2026-12-02</td></tr><tr><td>2</td><td>Beta Comércio SA</td><td>São Paulo</td><td>2026-12-02</td><td>null</td></tr><tr><td>3</td><td>Gama ME</td><td>Recife</td><td>2026-12-01</td><td>2026-12-02</td></tr><tr><td>4</td><td>Delta Ltda</td><td>Curitiba</td><td>2026-12-02</td><td>null</td></tr></tbody>",
+        "scd.p12": "Supplier 2 ended up with two rows: the old one, closed in the second run, and the new one, open. Supplier 3, which left the source, was closed, not deleted: the history shows until when it existed.",
+        "scd.p9": "To query only the current version:",
+        "scd.h6": "Limits",
+        "scd.l3": "<li><strong>A key missing from the snapshot becomes a delete.</strong> If the source provides a partial snapshot (one day only, one region only), everything left out is closed as removed. The snapshot has to be complete.</li><li><strong>Only in Lakeflow pipelines on Databricks</strong>, on serverless or the Pro and Advanced editions. Apache Spark has had AUTO CDC since version 4.2 (type 2 arrived in 4.3), but only from a change log: the snapshot version isn’t in it.</li><li><strong>Each run reads the whole snapshot.</strong> On large tables, the comparison costs compute every time. If the source offers a change log, AUTO CDC from CDC (<code>create_auto_cdc_flow</code>) processes only what changed.</li><li><strong>In SQL, the snapshot needs a version.</strong> In <code>CREATE FLOW ... AS AUTO CDC INTO ... FROM SNAPSHOT</code>, without the <code>WITH VERSION</code> clause, the flow only does the initial load and fails on the next run. The <code>WITH VERSION</code> query says which snapshot comes next, like the Python function.</li><li><strong>Old names.</strong> Older examples use <code>apply_changes_from_snapshot</code> and <code>import dlt</code>. The new function has the same signature, and Databricks recommends the new names.</li>",
+        "scd.tl1": "<b>Snapshot</b>When the source only has the current state, <code>create_auto_cdc_from_snapshot_flow</code> compares the snapshots and builds the type 2 history, without a handwritten MERGE.",
+        "scd.tl2": "<b>Watch out</b>The key (<code>keys</code>) and a complete snapshot are required: a key missing from the snapshot becomes a delete.",
+        "scd.tl3": "<b>Alternative</b>If the source has a change log, use <code>create_auto_cdc_flow</code>: it processes only what changed, without reading the whole snapshot on every run."
+      },
+      es: {
+        "scd.title": "SCD Tipo 2 a partir de Snapshots con AUTO CDC — CodaFy",
+        "scd.desc": "Si tu fuente solo entrega el estado actual, el historial parece exigir un MERGE escrito a mano, pero no: el pipeline compara las fotos y cierra cada versión antigua.",
+        "scd.lede": "Cuando la fuente no tiene log de cambios, el historial tipo 2 suele convertirse en un MERGE escrito a mano. Con AUTO CDC a partir de snapshots, basta indicar la clave y las columnas que guardan historial.",
+        "scd.time": "5 min de lectura",
+        "scd.p1": "La fuente solo entrega el estado actual de la tabla de proveedores: sin fecha de modificación, sin log de cambios. Aun así, la capa Gold necesita saber quién entró, quién salió y quién cambió de nombre, y desde cuándo. Es lo que guarda una dimensión SCD tipo 2 (Slowly Changing Dimension, o dimensión de cambio lento): cada cambio se convierte en una fila nueva, con el período en que fue válida.",
+        "scd.p2": "Con AUTO CDC a partir de snapshots, en los pipelines de Lakeflow, el historial tipo 2 sale de una llamada a función. El ejemplo usa dos versiones de una tabla de proveedores, una para cada ejecución del pipeline.",
+        "scd.h1": "Sin log de cambios, el historial tiene que salir de la comparación",
+        "scd.p3": "Cuando la fuente tiene un log de cambios (CDC), cada inserción, modificación y borrado llega como un evento. Cuando solo tiene el estado actual, la única forma de saber qué cambió es comparar la foto de hoy con la de ayer: fila por fila, por clave, columna por columna.",
+        "scd.p4": "Escribir esa comparación a mano, con MERGE y columnas de vigencia, es donde suelen aparecer los errores: la fila antigua que no se cerró, el borrado que no se registró, la vigencia que se superpone.",
+        "scd.h2": "Entre las dos versiones, un proveedor cambia, uno sale y uno entra",
+        "scd.p5": "Versión 1, en la primera ejecución:",
+        "scd.t1": "<thead><tr><th>fornecedor_id</th><th>nome_fornecedor</th><th>cidade</th></tr></thead><tbody><tr><td>1</td><td>Alfa Ltda</td><td>Porto Alegre</td></tr><tr><td>2</td><td>Beta SA</td><td>São Paulo</td></tr><tr><td>3</td><td>Gama ME</td><td>Recife</td></tr></tbody>",
+        "scd.p6": "Versión 2, en la segunda ejecución: el proveedor 2 cambió de nombre, el 3 salió y entró el 4.",
+        "scd.t2": "<thead><tr><th>fornecedor_id</th><th>nome_fornecedor</th><th>cidade</th></tr></thead><tbody><tr><td>1</td><td>Alfa Ltda</td><td>Porto Alegre</td></tr><tr><td>2</td><td>Beta Comércio SA</td><td>São Paulo</td></tr><tr><td>4</td><td>Delta Ltda</td><td>Curitiba</td></tr></tbody>",
+        "scd.h3": "Una tabla de destino y un flujo arman el historial",
+        "scd.l1": "<li><strong><code>source</code></strong> es el nombre de la tabla con el estado actual. En cada ejecución, el pipeline lee la foto completa y la compara con lo que ya grabó. También puede ser una función que devuelve snapshots ya guardados, uno por vez, con la versión de cada uno.</li><li><strong><code>keys</code></strong> identifica la fila. Sin una clave confiable, no hay forma de saber si una fila cambió o si es otra.</li><li><strong><code>stored_as_scd_type=2</code></strong> guarda el historial: la fila antigua se cierra y se abre una nueva.</li><li><strong><code>track_history_column_list</code></strong> dice qué columnas generan historial. Aquí, solo el nombre: un cambio de ciudad actualiza la fila sin abrir otra.</li>",
+        "scd.h4": "Cada fila del historial recibe un período de vigencia",
+        "scd.p8": "Según la documentación, después de las dos ejecuciones la tabla <code>fornecedores_historico</code> queda así. Las columnas <code>__START_AT</code> y <code>__END_AT</code> guardan la versión del snapshot en que cada fila se abrió y se cerró; las fechas de abajo son de ejemplo, con una ejecución por día. Una fila sin <code>__END_AT</code> (<code>null</code>) es la versión actual.",
+        "scd.t3": "<thead><tr><th>fornecedor_id</th><th>nome_fornecedor</th><th>cidade</th><th>__START_AT</th><th>__END_AT</th></tr></thead><tbody><tr><td>1</td><td>Alfa Ltda</td><td>Porto Alegre</td><td>2026-12-01</td><td>null</td></tr><tr><td>2</td><td>Beta SA</td><td>São Paulo</td><td>2026-12-01</td><td>2026-12-02</td></tr><tr><td>2</td><td>Beta Comércio SA</td><td>São Paulo</td><td>2026-12-02</td><td>null</td></tr><tr><td>3</td><td>Gama ME</td><td>Recife</td><td>2026-12-01</td><td>2026-12-02</td></tr><tr><td>4</td><td>Delta Ltda</td><td>Curitiba</td><td>2026-12-02</td><td>null</td></tr></tbody>",
+        "scd.p12": "El proveedor 2 quedó con dos filas: la antigua, cerrada en la segunda ejecución, y la nueva, abierta. El 3, que salió de la fuente, se cerró y no se borró: el historial muestra hasta cuándo existió.",
+        "scd.p9": "Para consultar solo la versión actual:",
+        "scd.h6": "Límites",
+        "scd.l3": "<li><strong>Una clave ausente en el snapshot se convierte en borrado.</strong> Si la fuente entrega una foto parcial (solo un día, solo una región), todo lo que quedó fuera se cierra como eliminado. El snapshot tiene que estar completo.</li><li><strong>Solo en los pipelines de Lakeflow en Databricks</strong>, en serverless o en las ediciones Pro y Advanced. Apache Spark tiene AUTO CDC desde la versión 4.2 (el tipo 2 llegó en la 4.3), pero solo a partir de log de cambios: la versión a partir de snapshot no está en él.</li><li><strong>Cada ejecución lee la foto completa.</strong> En tablas grandes, la comparación cuesta cómputo en cada ronda. Si la fuente ofrece log de cambios, AUTO CDC a partir de CDC (<code>create_auto_cdc_flow</code>) procesa solo lo que cambió.</li><li><strong>En SQL, el snapshot necesita versión.</strong> En <code>CREATE FLOW ... AS AUTO CDC INTO ... FROM SNAPSHOT</code>, sin la cláusula <code>WITH VERSION</code>, el flujo solo hace la carga inicial y falla en la ejecución siguiente. La consulta de <code>WITH VERSION</code> indica cuál es el siguiente snapshot, como la función en Python.</li><li><strong>Nombres antiguos.</strong> Ejemplos más antiguos usan <code>apply_changes_from_snapshot</code> e <code>import dlt</code>. La función nueva tiene la misma firma, y Databricks recomienda usar los nombres nuevos.</li>",
+        "scd.tl1": "<b>Snapshot</b>Cuando la fuente solo tiene el estado actual, <code>create_auto_cdc_from_snapshot_flow</code> compara los snapshots y arma el historial tipo 2, sin un MERGE escrito a mano.",
+        "scd.tl2": "<b>Cuidado</b>La clave (<code>keys</code>) y un snapshot completo son obligatorios: una clave ausente en la foto se convierte en borrado.",
+        "scd.tl3": "<b>Alternativa</b>Si la fuente tiene log de cambios, usa <code>create_auto_cdc_flow</code>: procesa solo lo que cambió, sin leer la foto completa en cada ejecución."
+      }
+    };
+  </script>
+  <script src="../assets/js/i18n.js"></script>
+</head>
+<body>
+
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
+        <a href="../index.html" data-i18n="nav.home">Home</a>
+        <a href="../sobre.html" data-i18n="nav.about">Sobre</a>
+        <a href="../blog.html" aria-current="page">Blog</a>
+      </nav>
+      <div class="lang" data-lang-menu>
+        <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
+          <img class="flag" src="../assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+          <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+        </button>
+        <ul class="lang-list" id="lang-list" role="menu" hidden>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="../assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="../assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="../assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+        </ul>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <article>
+      <header class="article-head">
+        <div class="wrap">
+          <nav class="crumbs reveal" aria-label="Trilha" data-i18n-attr="aria-label:art.crumbs"><a href="../blog.html">← Blog</a></nav>
+          <h1 class="reveal" data-i18n="post.scd.t">SCD Tipo 2 a partir de Snapshot com AUTO CDC</h1>
+          <p class="lede reveal" data-i18n="scd.lede">Quando a fonte não tem log de mudanças, o histórico tipo 2 costuma virar um MERGE escrito à mão. Com o AUTO CDC a partir de snapshot, basta informar a chave e as colunas que guardam histórico.</p>
+          <div class="byline reveal">
+            <img class="avatar" src="../assets/img/avatar.png" alt="" width="42" height="42">
+            <div>
+              <strong>Jean Martins</strong>
+              <span><time datetime="2025-04-26">26 abr 2025</time> · <span data-i18n="scd.time">5 min de leitura</span></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="wrap prose-wrap">
+        <div class="prose">
+          <p data-i18n="scd.p1">A fonte só entrega o estado atual da tabela de fornecedores: sem data de alteração, sem log de mudanças. Mesmo assim, a camada Gold precisa saber quem entrou, quem saiu e quem mudou de nome, e desde quando. É o que guarda uma dimensão SCD tipo 2 (Slowly Changing Dimension, ou dimensão que muda devagar): cada mudança vira uma linha nova, com o período em que valeu.</p>
+
+          <p data-i18n="scd.p2">Com AUTO CDC a partir de snapshot, nos pipelines do Lakeflow, o histórico tipo 2 sai de uma chamada de função. O exemplo usa duas versões de uma tabela de fornecedores, uma para cada execução do pipeline.</p>
+
+          <h2 data-i18n="scd.h1">Sem log de mudanças, o histórico precisa vir da comparação</h2>
+          <p data-i18n="scd.p3">Quando a fonte tem um log de mudanças (CDC), cada inserção, alteração e exclusão chega como um evento. Quando ela só tem o estado atual, a única forma de descobrir o que mudou é comparar a foto de hoje com a de ontem: linha por linha, por chave, coluna por coluna.</p>
+
+          <p data-i18n="scd.p4">Escrever essa comparação à mão, com MERGE e colunas de vigência, é onde costumam aparecer os erros: a linha antiga que não foi fechada, a exclusão que não foi registrada, a vigência que se sobrepõe.</p>
+
+          <h2 data-i18n="scd.h2">Entre as duas versões, um fornecedor muda, um sai e um entra</h2>
+          <p data-i18n="scd.p5">Versão 1, na primeira execução:</p>
+
+          <table data-i18n="scd.t1"><thead><tr><th>fornecedor_id</th><th>nome_fornecedor</th><th>cidade</th></tr></thead><tbody><tr><td>1</td><td>Alfa Ltda</td><td>Porto Alegre</td></tr><tr><td>2</td><td>Beta SA</td><td>São Paulo</td></tr><tr><td>3</td><td>Gama ME</td><td>Recife</td></tr></tbody></table>
+
+          <p data-i18n="scd.p6">Versão 2, na segunda execução: o fornecedor 2 mudou de nome, o 3 saiu e o 4 entrou.</p>
+
+          <table data-i18n="scd.t2"><thead><tr><th>fornecedor_id</th><th>nome_fornecedor</th><th>cidade</th></tr></thead><tbody><tr><td>1</td><td>Alfa Ltda</td><td>Porto Alegre</td></tr><tr><td>2</td><td>Beta Comércio SA</td><td>São Paulo</td></tr><tr><td>4</td><td>Delta Ltda</td><td>Curitiba</td></tr></tbody></table>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-c">-- versão 1</span>
+<span class="tok-k">CREATE</span> <span class="tok-k">OR</span> <span class="tok-k">REPLACE</span> <span class="tok-k">TABLE</span> main.cadastro.fornecedores <span class="tok-k">AS</span>
+<span class="tok-k">SELECT</span> * <span class="tok-k">FROM</span> <span class="tok-k">VALUES</span>
+  (<span class="tok-f">1</span>, <span class="tok-s">'Alfa Ltda'</span>, <span class="tok-s">'Porto Alegre'</span>),
+  (<span class="tok-f">2</span>, <span class="tok-s">'Beta SA'</span>, <span class="tok-s">'São Paulo'</span>),
+  (<span class="tok-f">3</span>, <span class="tok-s">'Gama ME'</span>, <span class="tok-s">'Recife'</span>)
+<span class="tok-k">AS</span> t(fornecedor_id, nome_fornecedor, cidade);
+
+<span class="tok-c">-- versão 2, depois da primeira execução do pipeline</span>
+<span class="tok-k">CREATE</span> <span class="tok-k">OR</span> <span class="tok-k">REPLACE</span> <span class="tok-k">TABLE</span> main.cadastro.fornecedores <span class="tok-k">AS</span>
+<span class="tok-k">SELECT</span> * <span class="tok-k">FROM</span> <span class="tok-k">VALUES</span>
+  (<span class="tok-f">1</span>, <span class="tok-s">'Alfa Ltda'</span>, <span class="tok-s">'Porto Alegre'</span>),
+  (<span class="tok-f">2</span>, <span class="tok-s">'Beta Comércio SA'</span>, <span class="tok-s">'São Paulo'</span>),
+  (<span class="tok-f">4</span>, <span class="tok-s">'Delta Ltda'</span>, <span class="tok-s">'Curitiba'</span>)
+<span class="tok-k">AS</span> t(fornecedor_id, nome_fornecedor, cidade);</code></pre>
+
+          <h2 data-i18n="scd.h3">Uma tabela de destino e um fluxo montam o histórico</h2>
+          <div class="code-label"><span>Python</span><span>Lakeflow</span></div>
+<pre><code><span class="tok-k">from</span> pyspark <span class="tok-k">import</span> pipelines <span class="tok-k">as</span> dp
+
+dp.create_streaming_table(<span class="tok-s">"fornecedores_historico"</span>)
+
+dp.create_auto_cdc_from_snapshot_flow(
+    target=<span class="tok-s">"fornecedores_historico"</span>,
+    source=<span class="tok-s">"main.cadastro.fornecedores"</span>,
+    keys=[<span class="tok-s">"fornecedor_id"</span>],
+    stored_as_scd_type=<span class="tok-f">2</span>,
+    track_history_column_list=[<span class="tok-s">"nome_fornecedor"</span>],
+)</code></pre>
+
+          <ul data-i18n="scd.l1"><li><strong><code>source</code></strong> é o nome da tabela com o estado atual. A cada execução, o pipeline lê a foto inteira e compara com o que já gravou. Também pode ser uma função que devolve snapshots já guardados, um por vez, com a versão de cada um.</li><li><strong><code>keys</code></strong> identifica a linha. Sem chave confiável, não há como dizer se uma linha mudou ou se é outra.</li><li><strong><code>stored_as_scd_type=2</code></strong> guarda o histórico: a linha antiga é fechada, e uma nova é aberta.</li><li><strong><code>track_history_column_list</code></strong> diz quais colunas geram histórico. Aqui, só o nome: uma mudança de cidade atualiza a linha sem abrir outra.</li></ul>
+
+          <h2 data-i18n="scd.h4">Cada linha do histórico ganha um período de vigência</h2>
+          <p data-i18n="scd.p8">Pela documentação, depois das duas execuções a tabela <code>fornecedores_historico</code> fica como abaixo. As colunas <code>__START_AT</code> e <code>__END_AT</code> guardam a versão do snapshot em que cada linha abriu e fechou; as datas abaixo são de exemplo, com uma execução por dia. Uma linha sem <code>__END_AT</code> (<code>null</code>) é a versão atual.</p>
+
+          <table data-i18n="scd.t3"><thead><tr><th>fornecedor_id</th><th>nome_fornecedor</th><th>cidade</th><th>__START_AT</th><th>__END_AT</th></tr></thead><tbody><tr><td>1</td><td>Alfa Ltda</td><td>Porto Alegre</td><td>2026-12-01</td><td>null</td></tr><tr><td>2</td><td>Beta SA</td><td>São Paulo</td><td>2026-12-01</td><td>2026-12-02</td></tr><tr><td>2</td><td>Beta Comércio SA</td><td>São Paulo</td><td>2026-12-02</td><td>null</td></tr><tr><td>3</td><td>Gama ME</td><td>Recife</td><td>2026-12-01</td><td>2026-12-02</td></tr><tr><td>4</td><td>Delta Ltda</td><td>Curitiba</td><td>2026-12-02</td><td>null</td></tr></tbody></table>
+
+          <p data-i18n="scd.p12">O fornecedor 2 ficou com duas linhas: a antiga, fechada na segunda execução, e a nova, aberta. O 3, que saiu da fonte, foi fechado, e não apagado: o histórico mostra até quando ele existiu.</p>
+
+          <p data-i18n="scd.p9">Para consultar só a versão atual:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">SELECT</span> fornecedor_id, nome_fornecedor, cidade
+<span class="tok-k">FROM</span> fornecedores_historico
+<span class="tok-k">WHERE</span> __END_AT <span class="tok-k">IS</span> <span class="tok-k">NULL</span>;</code></pre>
+
+          <h2 data-i18n="scd.h6">Limites</h2>
+          <ul data-i18n="scd.l3"><li><strong>Chave ausente no snapshot vira exclusão.</strong> Se a fonte entregar uma foto parcial (só um dia, só uma região), tudo o que ficou de fora é fechado como removido. O snapshot precisa ser completo.</li><li><strong>Só nos pipelines do Lakeflow no Databricks</strong>, em serverless ou nas edições Pro e Advanced. O Apache Spark tem AUTO CDC desde a versão 4.2 (o tipo 2 chegou na 4.3), mas só a partir de log de mudanças: a versão a partir de snapshot não está nele.</li><li><strong>Cada execução lê a foto inteira.</strong> Em tabelas grandes, a comparação custa computação a cada rodada. Se a fonte oferecer log de mudanças, o AUTO CDC a partir de CDC (<code>create_auto_cdc_flow</code>) processa só o que mudou.</li><li><strong>Em SQL, o snapshot precisa de versão.</strong> No <code>CREATE FLOW ... AS AUTO CDC INTO ... FROM SNAPSHOT</code>, sem a cláusula <code>WITH VERSION</code>, o fluxo só faz a carga inicial e falha na execução seguinte. A consulta de <code>WITH VERSION</code> diz qual é o próximo snapshot, como a função em Python.</li><li><strong>Nomes antigos.</strong> Exemplos mais antigos usam <code>apply_changes_from_snapshot</code> e <code>import dlt</code>. A função nova tem a mesma assinatura, e o Databricks recomenda usar os nomes novos.</li></ul>
+
+          <h2><span data-i18n="art.sum">Resumo</span> <span class="h-aside">(<abbr class="tip" tabindex="0" data-tip="Do inglês “Too Long; Didn’t Read”: longo demais, não li. É o resumo para quem tem pressa." data-i18n-attr="data-tip:art.sum.tip">TL;DR</abbr>)</span></h2>
+          <div class="tldr">
+            <div data-i18n="scd.tl1"><b>Snapshot</b>Quando a fonte só tem o estado atual, <code>create_auto_cdc_from_snapshot_flow</code> compara os snapshots e monta o histórico tipo 2, sem MERGE escrito à mão.</div>
+            <div data-i18n="scd.tl2"><b>Cuidado</b>A chave (<code>keys</code>) e um snapshot completo são obrigatórios: chave ausente na foto vira exclusão.</div>
+            <div data-i18n="scd.tl3"><b>Alternativa</b>Se a fonte tem log de mudanças, use <code>create_auto_cdc_flow</code>: ele processa só o que mudou, sem ler a foto inteira a cada execução.</div>
+          </div>
+
+          <h2 data-i18n="art.h6">Referências</h2>
+          <ul class="refs">
+            <li><a href="https://docs.databricks.com/aws/en/ldp/cdc" rel="noopener" target="_blank">Databricks: AUTO CDC APIs</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/ldp/developer/ldp-python-ref-apply-changes-from-snapshot" rel="noopener" target="_blank">Databricks: create_auto_cdc_from_snapshot_flow</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/ldp/developer/ldp-sql-ref-create-flow" rel="noopener" target="_blank">Databricks: CREATE FLOW (pipelines)</a></li>
+            <li><a href="https://spark.apache.org/releases/spark-release-4-3-0.html" rel="noopener" target="_blank">Apache Spark: Spark Release 4.3.0</a></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../assets/js/site.js" defer></script>
+</body>
+</html>

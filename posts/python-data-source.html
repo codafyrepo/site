@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-post>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="pds.title">Python Data Source: Um Formato Próprio no spark.read — CodaFy</title>
+  <meta name="description" content="Talvez você nunca precise de um formato próprio no Spark, mas vale saber como ele funciona: duas classes em Python definem o nome, o schema e a leitura." data-i18n-attr="content:pds.desc">
+  <!-- prévia do link: início · gerado por _scripts/preparar-posts.py -->
+  <link rel="canonical" href="https://www.codafy.com.br/posts/python-data-source.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CodaFy">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Python Data Source: Um Formato Próprio no spark.read">
+  <meta property="og:description" content="Talvez você nunca precise de um formato próprio no Spark, mas vale saber como ele funciona: duas classes em Python definem o nome, o schema e a leitura.">
+  <meta property="og:url" content="https://www.codafy.com.br/posts/python-data-source.html">
+  <meta property="og:image" content="https://www.codafy.com.br/assets/img/capas/python-data-source.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Python Data Source: Um Formato Próprio no spark.read">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="article:published_time" content="2025-02-20">
+  <!-- prévia do link: fim -->
+  <meta name="author" content="Jean Martins">
+  <!-- Rascunho: tirar o noindex ao publicar. -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#F3F2F5">
+  <link rel="icon" href="../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <script>
+    // Textos deste post em inglês e espanhol (o português fica no HTML). Ver assets/js/i18n.js.
+    window.CODAFY_I18N = {
+      en: {
+        "pds.title": "Python Data Source: Your Own Format in spark.read — CodaFy",
+        "pds.desc": "You may never need your own format in Spark, but it’s worth knowing how one works: two Python classes define the name, the schema and the read.",
+        "pds.lede": "Almost all data arrives in a format Spark already reads. For the rest, the Python Data Source API teaches Spark a new format, with Python classes.",
+        "pds.time": "7 min read",
+        "pds.p1": "A format Spark doesn’t know usually becomes a separate script: someone reads the file in Python, converts it to CSV, and only then does the pipeline start. With the Python Data Source API, from Spark 4.0, the read becomes <code>spark.read.format(...)</code>, like any other format.",
+        "pds.p2": "To show how, I created the <code>cypher</code> format, which reads files encrypted with the Caesar cipher. With <code>shift</code> 5, it read \"Mjqqt Btwqi!\" and returned \"Hello World!\"; with <code>.option(\"decrypt\", False)</code>, it went the other way. The goal is to get to this code:",
+        "pds.p3": "I ran the code in a Databricks notebook, and the screenshots further down come from it. In December 2026, I tested it again on local Apache Spark 4.3.0, in classic mode and through Spark Connect, the mode used by serverless compute.",
+        "pds.p4": "The code uses Python classes, so it helps to know inheritance. On Databricks, the API works on Runtime 15.4 LTS or later and on serverless environment version 2.",
+        "pds.h1": "The Caesar cipher shifts each letter in the alphabet",
+        "pds.p5": "For the example, I use a simple function based on the Caesar cipher. The same function encrypts and decrypts:",
+        "pds.p6": "The cipher uses a shift (<code>shift</code>) to replace each letter with another one, a fixed number of positions ahead in the alphabet. With the word \"abc\":",
+        "pds.l1": "<li>shift 1: \"abc\" becomes \"bcd\";</li><li>shift 2: \"abc\" becomes \"cde\".</li>",
+        "pds.p7": "To decrypt, the function shifts backwards, which is the default (<code>decrypt=True</code>). Accented letters, numbers and punctuation stay as they are.",
+        "pds.h2": "Three classes make a format",
+        "pds.p8": "To create a format in PySpark, the API has three classes:",
+        "pds.p9": "<code>DataSourceReader</code> defines the read, and <code>DataSourceWriter</code>, the write. <code>DataSource</code> is the central point: it names the format and ties the read and the write together. To create a format, you extend these classes with your own logic; in this example, only the read.",
+        "pds.h3": "The DataSourceReader reads the file and applies the cipher",
+        "pds.p10": "The <code>CypherDataSourceReader</code> class extends <code>DataSourceReader</code>. The constructor takes two parameters:",
+        "pds.l3": "<li><code>schema</code>: the structure of the data;</li><li><code>options</code>: a dictionary with the options passed in <code>spark.read</code>.</li>",
+        "pds.p11": "The <code>load()</code> path also arrives in <code>options</code>, under the <code>path</code> key. That’s why these two commands are equivalent:",
+        "pds.p12": "The <code>read</code> method does the reading and uses three options:",
+        "pds.l5": "<li><code>path</code>: the file to read;</li><li><code>shift</code>: the cipher shift (default 3);</li><li><code>decrypt</code>: <code>true</code> decrypts and <code>false</code> encrypts (default <code>true</code>).</li>",
+        "pds.p13": "Every option arrives as text, even when it’s passed as a number or a boolean in <code>option</code>. That’s why there is an <code>int()</code> on <code>shift</code> and a comparison with <code>\"true\"</code> on <code>decrypt</code>. For each line of the file, <code>read</code> calls <code>caesar_cypher</code> and returns a tuple.",
+        "pds.h4": "The DataSource gives the format its name and schema",
+        "pds.p14": "The <code>CypherDataSource</code> class extends <code>DataSource</code> and does three things:",
+        "pds.l6": "<li>sets the format name, <code>cypher</code>, which goes in <code>format()</code>;</li><li>sets the DataFrame schema: one text column, <code>decrypted_text</code>;</li><li>creates the <code>CypherDataSourceReader</code>, with the schema and the options.</li>",
+        "pds.p15": "<code>DataSourceWriter</code> follows the same idea for writing, but it isn’t part of this example.",
+        "pds.h5": "Once registered, the format works in spark.read",
+        "pds.p16": "With the classes ready, the format has to be registered in the Spark session:",
+        "pds.h6": "The test files come from the function itself",
+        "pds.p17": "To test, I use two files:",
+        "pds.l7": "<li><code>test_encrypted.txt</code>, with \"Hello World!\" encrypted with shift 5, which becomes \"Mjqqt Btwqi!\";</li><li><code>test.txt</code>, with \"Hello World!\" unencrypted. Encrypted with shift 3, it should become \"Khoor Zruog!\".</li>",
+        "pds.p18": "<code>caesar_cypher</code> itself generates the encrypted file, with <code>decrypt=False</code>:",
+        "pds.p19": "On Databricks, the files were in the same folder as the notebook:",
+        "pds.f1": "The notebook folder in the Databricks Workspace, with the two test files.",
+        "pds.h7": "With shift 5, the format decrypts the file",
+        "pds.p20": "To decrypt, I use the <code>cypher</code> format with <code>shift</code> 5 and the encrypted file:",
+        "pds.p21": "The result is a <code>decrypted_text</code> column with the original text:",
+        "pds.f2": "In the Databricks notebook, the read with shift 5 returns \"Hello World!\".",
+        "pds.p22": "<code>display()</code> belongs to the Databricks notebook. Outside it, use <code>df_decrypted.show()</code>.",
+        "pds.h8": "With decrypt False, the same format encrypts",
+        "pds.p23": "For the reverse path, I read <code>test.txt</code>, with the original text, and pass <code>decrypt</code> as <code>False</code> and <code>shift</code> 3:",
+        "pds.p24": "The result is \"Khoor Zruog!\", as expected: the cipher was applied during the read.",
+        "pds.f3": "With decrypt False and shift 3, the read returns \"Khoor Zruog!\".",
+        "pds.h9": "The gain is understanding how Spark’s read API was designed",
+        "pds.p25": "There are more efficient ways to encrypt and decrypt with the Caesar cipher. The gain from this example is something else: understanding how the PySpark read API was designed.",
+        "pds.p25b": "Many people see <code>spark.read</code> adapt well to CSV, JSON, Parquet and Delta, but don’t know how that happens. The example shows the idea on a small scale: <code>format()</code> looks up a registered format by name, <code>DataSource</code> provides the schema and creates the reader, and the reader returns the rows. Changing formats means changing these pieces; the DataFrame that comes out of them is the same, and the rest of the code doesn’t change.",
+        "pds.p26": "With the Python Data Source API, you can create your own connectors, for example to wrap the reading of files from a proprietary source that today goes through a conversion script. For formats Spark already reads (CSV, JSON, Parquet, Delta), use the native reader.",
+        "pds.p27": "To reuse the connector across pipelines, package the classes in a library (a wheel, the Python installation package) and install it as a cluster dependency. On serverless, install it in the notebook or in the serverless environment, because compute-scoped libraries aren’t supported.",
+        "pds.h10": "Limits",
+        "pds.l8": "<li><strong>Version.</strong> Spark 4.0 or later. On Databricks, Runtime 15.4 LTS (long-term support) or later, or serverless environment version 2.</li><li><strong>The path must be visible to the workers.</strong> <code>read()</code> runs on the workers (the machines that run the tasks), not in the notebook. In the Spark Connect test, the relative path (<code>test.txt</code>) didn’t find the file, and the full path worked. On Databricks, use the full path, preferably in a Unity Catalog Volume (<code>/Volumes/...</code>).</li><li><strong>One file, one task.</strong> Without the <code>partitions()</code> method, Spark reads everything in a single partition. To split the read, for example one file per task, the <code>DataSourceReader</code> implements <code>partitions()</code>, which returns a list of <code>InputPartition</code>, and <code>read()</code> receives each one in the <code>partition</code> parameter.</li><li><strong>The classes must be serializable.</strong> Spark sends the reader to the workers. Keep only simple values in the classes (text, numbers, dictionaries), not open connections.</li><li><strong>Format name.</strong> If a built-in format with the same name exists, the built-in one takes precedence.</li><li><strong>Outside Databricks, it needs pyarrow.</strong> The read goes through Apache Arrow, an in-memory columnar format; Databricks already ships with it.</li><li><strong>Read only in this example.</strong> The API also writes data (<code>DataSourceWriter</code>) and reads in streaming.</li>",
+        "pds.tl1": "<b>What it is</b>The Python Data Source API (Spark 4.0; on Databricks, Runtime 15.4 LTS or later, or serverless version 2) turns your own format into <code>spark.read.format(\"name\")</code>.",
+        "pds.tl2": "<b>Three classes</b><code>DataSource</code> sets the name and the schema, <code>DataSourceReader</code> reads and <code>DataSourceWriter</code> writes. To read, the first two are enough.",
+        "pds.tl3": "<b>Options</b>Options reach the reader as text: the same format decrypted \"Mjqqt Btwqi!\" with <code>shift</code> 5 and encrypted \"Hello World!\" into \"Khoor Zruog!\" with <code>decrypt</code> <code>False</code>."
+      },
+      es: {
+        "pds.title": "Python Data Source: Un Formato Propio en spark.read — CodaFy",
+        "pds.desc": "Quizás nunca necesites un formato propio en Spark, pero vale saber cómo funciona: dos clases en Python definen el nombre, el schema y la lectura.",
+        "pds.lede": "Casi todo dato llega en un formato que Spark ya lee. Para el resto, la Python Data Source API le enseña a Spark un formato nuevo, con clases en Python.",
+        "pds.time": "7 min de lectura",
+        "pds.p1": "Un formato que Spark no conoce suele convertirse en un script aparte: alguien lee el archivo en Python, lo convierte a CSV y recién entonces empieza el pipeline. Con la Python Data Source API, de Spark 4.0, la lectura pasa a ser <code>spark.read.format(...)</code>, como cualquier otro formato.",
+        "pds.p2": "Para mostrar cómo, creé el formato <code>cypher</code>, que lee archivos cifrados con el cifrado César. Con <code>shift</code> 5, leyó \"Mjqqt Btwqi!\" y devolvió \"Hello World!\"; con <code>.option(\"decrypt\", False)</code>, hizo el camino inverso. El objetivo es llegar a este código:",
+        "pds.p3": "Ejecuté el código en un notebook de Databricks, y las capturas más abajo son de él. En diciembre de 2026, lo probé de nuevo en Apache Spark 4.3.0 local, en modo clásico y por Spark Connect, el modo de la computación serverless.",
+        "pds.p4": "El código usa clases de Python, así que ayuda conocer herencia. En Databricks, la API funciona en Runtime 15.4 LTS o más nuevo y en el entorno serverless versión 2.",
+        "pds.h1": "El cifrado César desplaza cada letra en el alfabeto",
+        "pds.p5": "Para el ejemplo, uso una función simple, basada en el cifrado César. La misma función cifra y descifra:",
+        "pds.p6": "El cifrado usa un desplazamiento (<code>shift</code>) para cambiar cada letra por otra, un número fijo de posiciones más adelante en el alfabeto. Con la palabra \"abc\":",
+        "pds.l1": "<li>shift 1: \"abc\" pasa a \"bcd\";</li><li>shift 2: \"abc\" pasa a \"cde\".</li>",
+        "pds.p7": "Para descifrar, la función desplaza hacia atrás, que es el valor por defecto (<code>decrypt=True</code>). Las letras con tilde, los números y la puntuación quedan como están.",
+        "pds.h2": "Tres clases forman un formato",
+        "pds.p8": "Para crear un formato en PySpark, la API tiene tres clases:",
+        "pds.p9": "El <code>DataSourceReader</code> define la lectura, y el <code>DataSourceWriter</code>, la escritura. El <code>DataSource</code> es el punto central: le da nombre al formato y une la lectura y la escritura. Para crear un formato, extiendes estas clases con tu lógica; en este ejemplo, solo la de lectura.",
+        "pds.h3": "El DataSourceReader lee el archivo y aplica el cifrado",
+        "pds.p10": "La clase <code>CypherDataSourceReader</code> extiende el <code>DataSourceReader</code>. El constructor recibe dos parámetros:",
+        "pds.l3": "<li><code>schema</code>: la estructura de los datos;</li><li><code>options</code>: un diccionario con las opciones pasadas en <code>spark.read</code>.</li>",
+        "pds.p11": "La ruta del <code>load()</code> también llega en <code>options</code>, con la clave <code>path</code>. Por eso, estos dos comandos son equivalentes:",
+        "pds.p12": "El método <code>read</code> hace la lectura y usa tres opciones:",
+        "pds.l5": "<li><code>path</code>: el archivo a leer;</li><li><code>shift</code>: el desplazamiento del cifrado (por defecto 3);</li><li><code>decrypt</code>: <code>true</code> descifra y <code>false</code> cifra (por defecto <code>true</code>).</li>",
+        "pds.p13": "Toda opción llega como texto, aunque se pase como número o booleano en el <code>option</code>. Por eso el <code>int()</code> en el <code>shift</code> y la comparación con <code>\"true\"</code> en el <code>decrypt</code>. Para cada línea del archivo, el <code>read</code> llama a <code>caesar_cypher</code> y devuelve una tupla.",
+        "pds.h4": "El DataSource le da nombre y schema al formato",
+        "pds.p14": "La clase <code>CypherDataSource</code> extiende el <code>DataSource</code> y hace tres cosas:",
+        "pds.l6": "<li>define el nombre del formato, <code>cypher</code>, que va en el <code>format()</code>;</li><li>define el schema del DataFrame: una columna de texto, <code>decrypted_text</code>;</li><li>crea el <code>CypherDataSourceReader</code>, con el schema y las opciones.</li>",
+        "pds.p15": "El <code>DataSourceWriter</code> sigue la misma idea para la escritura, pero no entra en este ejemplo.",
+        "pds.h5": "Registrado, el formato funciona en spark.read",
+        "pds.p16": "Con las clases listas, falta registrar el formato en la sesión de Spark:",
+        "pds.h6": "Los archivos de prueba salen de la propia función",
+        "pds.p17": "Para probar, uso dos archivos:",
+        "pds.l7": "<li><code>test_encrypted.txt</code>, con \"Hello World!\" cifrado con desplazamiento 5, que pasa a \"Mjqqt Btwqi!\";</li><li><code>test.txt</code>, con \"Hello World!\" sin cifrar. Cifrado con desplazamiento 3, debe pasar a \"Khoor Zruog!\".</li>",
+        "pds.p18": "La propia <code>caesar_cypher</code> genera el archivo cifrado, con <code>decrypt=False</code>:",
+        "pds.p19": "En Databricks, los archivos quedaron en la misma carpeta del notebook:",
+        "pds.f1": "La carpeta del notebook en el Workspace de Databricks, con los dos archivos de prueba.",
+        "pds.h7": "Con shift 5, el formato descifra el archivo",
+        "pds.p20": "Para descifrar, uso el formato <code>cypher</code> con <code>shift</code> 5 y el archivo cifrado:",
+        "pds.p21": "El resultado es una columna <code>decrypted_text</code> con el texto original:",
+        "pds.f2": "En el notebook de Databricks, la lectura con shift 5 devuelve \"Hello World!\".",
+        "pds.p22": "El <code>display()</code> es del notebook de Databricks. Fuera de él, usa <code>df_decrypted.show()</code>.",
+        "pds.h8": "Con decrypt False, el mismo formato cifra",
+        "pds.p23": "Para el camino inverso, leo el <code>test.txt</code>, con el texto original, y paso <code>decrypt</code> como <code>False</code> y <code>shift</code> 3:",
+        "pds.p24": "El resultado es \"Khoor Zruog!\", como se esperaba: el cifrado se aplicó en la lectura.",
+        "pds.f3": "Con decrypt False y shift 3, la lectura devuelve \"Khoor Zruog!\".",
+        "pds.h9": "La ganancia es entender cómo se planeó la lectura de Spark",
+        "pds.p25": "Hay formas más eficientes de cifrar y descifrar con el cifrado César. La ganancia de este ejemplo es otra: entender cómo se planeó la API de lectura de PySpark.",
+        "pds.p25b": "Mucha gente ve que <code>spark.read</code> se adapta bien a CSV, JSON, Parquet y Delta, pero no sabe cómo ocurre. El ejemplo muestra la idea a pequeña escala: el <code>format()</code> busca un formato registrado por el nombre, el <code>DataSource</code> informa el schema y crea el lector, y el lector entrega las filas. Cambiar de formato es cambiar esas piezas; el DataFrame que sale de ellas es el mismo, y el resto del código no cambia.",
+        "pds.p26": "Con la Python Data Source API, puedes crear conectores propios, por ejemplo para encapsular la lectura de archivos de una fuente propietaria, que hoy pasa por un script de conversión. Para formatos que Spark ya lee (CSV, JSON, Parquet, Delta), usa el lector nativo.",
+        "pds.p27": "Para reutilizar el conector en varios pipelines, empaqueta las clases en una biblioteca (un wheel, el paquete de instalación de Python) e instálala como dependencia del clúster. En serverless, instálala en el notebook o en el entorno serverless, porque no se aceptan bibliotecas de la computación.",
+        "pds.h10": "Límites",
+        "pds.l8": "<li><strong>Versión.</strong> Spark 4.0 o más nuevo. En Databricks, Runtime 15.4 LTS (versión con soporte extendido) o más nuevo, o entorno serverless versión 2.</li><li><strong>La ruta tiene que ser visible en los workers.</strong> El <code>read()</code> corre en los workers (las máquinas que ejecutan las tareas), y no en el notebook. En la prueba por Spark Connect, la ruta relativa (<code>test.txt</code>) no encontró el archivo, y la ruta completa funcionó. En Databricks, usa la ruta completa, de preferencia en un Volume de Unity Catalog (<code>/Volumes/...</code>).</li><li><strong>Un archivo, una tarea.</strong> Sin el método <code>partitions()</code>, Spark lee todo en una sola partición. Para dividir la lectura, por ejemplo un archivo por tarea, el <code>DataSourceReader</code> implementa <code>partitions()</code>, que devuelve una lista de <code>InputPartition</code>, y el <code>read()</code> recibe cada una en el parámetro <code>partition</code>.</li><li><strong>Las clases tienen que ser serializables.</strong> Spark envía el lector a los workers. Guarda en las clases solo valores simples (texto, números, diccionarios), no conexiones abiertas.</li><li><strong>Nombre del formato.</strong> Si ya existe un formato nativo con el mismo nombre, el nativo tiene prioridad.</li><li><strong>Fuera de Databricks, necesita pyarrow.</strong> La lectura pasa por Apache Arrow, un formato columnar en memoria; Databricks ya viene con él.</li><li><strong>Solo lectura en este ejemplo.</strong> La API también escribe datos (<code>DataSourceWriter</code>) y lee en streaming.</li>",
+        "pds.tl1": "<b>Qué es</b>La Python Data Source API (Spark 4.0; en Databricks, Runtime 15.4 LTS o más nuevo, o serverless versión 2) convierte un formato propio en <code>spark.read.format(\"nombre\")</code>.",
+        "pds.tl2": "<b>Tres clases</b><code>DataSource</code> da el nombre y el schema, <code>DataSourceReader</code> lee y <code>DataSourceWriter</code> escribe. Para leer, bastan las dos primeras.",
+        "pds.tl3": "<b>Opciones</b>Las opciones llegan al lector como texto: el mismo formato descifró \"Mjqqt Btwqi!\" con <code>shift</code> 5 y cifró \"Hello World!\" en \"Khoor Zruog!\" con <code>decrypt</code> <code>False</code>."
+      }
+    };
+  </script>
+  <script src="../assets/js/i18n.js"></script>
+</head>
+<body>
+
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
+        <a href="../index.html" data-i18n="nav.home">Home</a>
+        <a href="../sobre.html" data-i18n="nav.about">Sobre</a>
+        <a href="../blog.html" aria-current="page">Blog</a>
+      </nav>
+      <div class="lang" data-lang-menu>
+        <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
+          <img class="flag" src="../assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+          <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+        </button>
+        <ul class="lang-list" id="lang-list" role="menu" hidden>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="../assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="../assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="../assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+        </ul>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <article>
+      <header class="article-head">
+        <div class="wrap">
+          <nav class="crumbs reveal" aria-label="Trilha" data-i18n-attr="aria-label:art.crumbs"><a href="../blog.html">← Blog</a></nav>
+          <h1 class="reveal" data-i18n="post.pds.t">Python Data Source: Um Formato Próprio no spark.read</h1>
+          <p class="lede reveal" data-i18n="pds.lede">Quase todo dado chega num formato que o Spark já lê. Para o resto, a Python Data Source API ensina um formato novo ao Spark, com classes em Python.</p>
+          <div class="byline reveal">
+            <img class="avatar" src="../assets/img/avatar.png" alt="" width="42" height="42">
+            <div>
+              <strong>Jean Martins</strong>
+              <span><time datetime="2025-02-20">20 fev 2025</time> · <span data-i18n="pds.time">7 min de leitura</span></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="wrap prose-wrap">
+        <div class="prose">
+          <p data-i18n="pds.p1">Um formato que o Spark não conhece costuma virar um script à parte: alguém lê o arquivo em Python, converte para CSV e só então o pipeline começa. Com a Python Data Source API, do Spark 4.0, a leitura passa a ser <code>spark.read.format(...)</code>, como qualquer outro formato.</p>
+
+          <p data-i18n="pds.p2">Para mostrar como, criei o formato <code>cypher</code>, que lê arquivos cifrados com a cifra de César. Com <code>shift</code> 5, ele leu "Mjqqt Btwqi!" e devolveu "Hello World!"; com <code>.option("decrypt", False)</code>, fez o caminho inverso. O objetivo é chegar a este código:</p>
+
+          <div class="code-label"><span>Python</span><span>PySpark</span></div>
+<pre><code>df_decrypted = (spark.read.format(<span class="tok-s">"cypher"</span>)
+                .option(<span class="tok-s">"shift"</span>, shift)
+                .load(file_path))</code></pre>
+
+          <p data-i18n="pds.p3">Rodei o código num notebook do Databricks, e os prints mais abaixo são dele. Em dezembro de 2026, testei de novo no Apache Spark 4.3.0 local, no modo clássico e pelo Spark Connect, o modo da computação serverless.</p>
+
+          <p data-i18n="pds.p4">O código usa classes do Python, então ajuda conhecer herança. No Databricks, a API funciona no Runtime 15.4 LTS ou mais novo e no ambiente serverless versão 2.</p>
+
+          <h2 data-i18n="pds.h1">A cifra de César desloca cada letra no alfabeto</h2>
+          <p data-i18n="pds.p5">Para o exemplo, uso uma função simples, baseada na cifra de César. A mesma função cifra e decifra:</p>
+          <div class="code-label"><span>Python</span><span>Python</span></div>
+<pre><code><span class="tok-k">def</span> caesar_cypher(text: str, shift: int, decrypt: bool = <span class="tok-k">True</span>) -&gt; str:
+    <span class="tok-k">if</span> <span class="tok-k">not</span> decrypt:
+        shift *= -<span class="tok-f">1</span>
+    result = []
+    <span class="tok-k">for</span> char <span class="tok-k">in</span> text:
+        <span class="tok-k">if</span> char.isascii() <span class="tok-k">and</span> char.isalpha():
+            effective_shift = shift % <span class="tok-f">26</span>
+            base_code = ord(<span class="tok-s">"a"</span>) <span class="tok-k">if</span> char.islower() <span class="tok-k">else</span> ord(<span class="tok-s">"A"</span>)
+            new_char = chr(base_code + (ord(char) - base_code - effective_shift) % <span class="tok-f">26</span>)
+            result.append(new_char)
+        <span class="tok-k">else</span>:
+            result.append(char)
+    <span class="tok-k">return</span> <span class="tok-s">""</span>.join(result)</code></pre>
+          <p data-i18n="pds.p6">A cifra usa um deslocamento (<code>shift</code>) para trocar cada letra por outra, um número fixo de posições à frente no alfabeto. Com a palavra "abc":</p>
+          <ul data-i18n="pds.l1"><li>shift 1: "abc" vira "bcd";</li><li>shift 2: "abc" vira "cde".</li></ul>
+          <p data-i18n="pds.p7">Para decifrar, a função desloca para trás, que é o padrão (<code>decrypt=True</code>). Letras com acento, números e pontuação ficam como estão.</p>
+
+          <h2 data-i18n="pds.h2">Três classes formam um formato</h2>
+          <p data-i18n="pds.p8">Para criar um formato no PySpark, a API tem três classes:</p>
+          <ul><li><code>pyspark.sql.datasource.DataSource</code></li><li><code>pyspark.sql.datasource.DataSourceReader</code></li><li><code>pyspark.sql.datasource.DataSourceWriter</code></li></ul>
+          <p data-i18n="pds.p9">O <code>DataSourceReader</code> define a leitura, e o <code>DataSourceWriter</code>, a gravação. O <code>DataSource</code> é o ponto central: dá o nome ao formato e liga a leitura e a gravação. Para criar um formato, você estende essas classes com a sua lógica; neste exemplo, só a de leitura.</p>
+
+          <h2 data-i18n="pds.h3">O DataSourceReader lê o arquivo e aplica a cifra</h2>
+          <p data-i18n="pds.p10">A classe <code>CypherDataSourceReader</code> estende o <code>DataSourceReader</code>. O construtor recebe dois parâmetros:</p>
+          <ul data-i18n="pds.l3"><li><code>schema</code>: a estrutura dos dados;</li><li><code>options</code>: um dicionário com as opções passadas no <code>spark.read</code>.</li></ul>
+          <p data-i18n="pds.p11">O caminho do <code>load()</code> também chega em <code>options</code>, com a chave <code>path</code>. Por isso, estes dois comandos são equivalentes:</p>
+          <ul><li><code>spark.read.option("path", file_path).load()</code></li><li><code>spark.read.load(file_path)</code></li></ul>
+          <p data-i18n="pds.p12">O método <code>read</code> faz a leitura e usa três opções:</p>
+          <ul data-i18n="pds.l5"><li><code>path</code>: o arquivo a ler;</li><li><code>shift</code>: o deslocamento da cifra (padrão 3);</li><li><code>decrypt</code>: <code>true</code> decifra e <code>false</code> cifra (padrão <code>true</code>).</li></ul>
+          <p data-i18n="pds.p13">Toda opção chega como texto, mesmo quando é passada como número ou booleano no <code>option</code>. Por isso o <code>int()</code> no <code>shift</code> e a comparação com <code>"true"</code> no <code>decrypt</code>. Para cada linha do arquivo, o <code>read</code> chama a <code>caesar_cypher</code> e devolve uma tupla.</p>
+          <div class="code-label"><span>Python</span><span>PySpark</span></div>
+<pre><code><span class="tok-k">from</span> typing <span class="tok-k">import</span> Iterator, Tuple
+
+<span class="tok-k">from</span> pyspark.sql.datasource <span class="tok-k">import</span> DataSource, DataSourceReader
+<span class="tok-k">from</span> pyspark.sql.types <span class="tok-k">import</span> StructType, StructField, StringType
+
+
+<span class="tok-k">class</span> CypherDataSourceReader(DataSourceReader):
+
+    <span class="tok-k">def</span> __init__(self, schema: StructType, options: dict):
+        self.schema = schema
+        self.options = options
+
+    <span class="tok-k">def</span> read(self, partition) -&gt; Iterator[Tuple[str]]:
+        file_path = self.options.get(<span class="tok-s">"path"</span>)
+        shift = int(self.options.get(<span class="tok-s">"shift"</span>, <span class="tok-f">3</span>))
+        decrypt = self.options.get(<span class="tok-s">"decrypt"</span>, <span class="tok-s">"true"</span>).lower() == <span class="tok-s">"true"</span>
+
+        <span class="tok-k">if</span> <span class="tok-k">not</span> file_path:
+            <span class="tok-k">raise</span> ValueError(<span class="tok-s">"No file path provided in options."</span>)
+
+        <span class="tok-k">with</span> open(file_path, <span class="tok-s">"r"</span>) <span class="tok-k">as</span> file:
+            <span class="tok-k">for</span> line <span class="tok-k">in</span> file:
+                decrypted_text = caesar_cypher(line.strip(), shift, decrypt=decrypt)
+                <span class="tok-k">yield</span> (decrypted_text,)</code></pre>
+
+          <h2 data-i18n="pds.h4">O DataSource dá o nome e o schema ao formato</h2>
+          <p data-i18n="pds.p14">A classe <code>CypherDataSource</code> estende o <code>DataSource</code> e faz três coisas:</p>
+          <ul data-i18n="pds.l6"><li>define o nome do formato, <code>cypher</code>, que vai no <code>format()</code>;</li><li>define o schema do DataFrame: uma coluna de texto, <code>decrypted_text</code>;</li><li>cria o <code>CypherDataSourceReader</code>, com o schema e as opções.</li></ul>
+          <div class="code-label"><span>Python</span><span>PySpark</span></div>
+<pre><code><span class="tok-k">class</span> CypherDataSource(DataSource):
+
+    <span class="tok-k">@classmethod</span>
+    <span class="tok-k">def</span> name(cls):
+        <span class="tok-k">return</span> <span class="tok-s">"cypher"</span>
+
+    <span class="tok-k">def</span> schema(self):
+        <span class="tok-k">return</span> StructType([StructField(<span class="tok-s">"decrypted_text"</span>, StringType(), <span class="tok-k">True</span>)])
+
+    <span class="tok-k">def</span> reader(self, schema: StructType):
+        <span class="tok-k">return</span> CypherDataSourceReader(schema, self.options)</code></pre>
+          <p data-i18n="pds.p15">O <code>DataSourceWriter</code> segue a mesma ideia para a gravação, mas não entra neste exemplo.</p>
+
+          <h2 data-i18n="pds.h5">Registrado, o formato funciona no spark.read</h2>
+          <p data-i18n="pds.p16">Com as classes prontas, falta registrar o formato na sessão do Spark:</p>
+          <div class="code-label"><span>Python</span><span>PySpark</span></div>
+<pre><code>spark.dataSource.register(CypherDataSource)</code></pre>
+
+          <h2 data-i18n="pds.h6">Os arquivos de teste saem da própria função</h2>
+          <p data-i18n="pds.p17">Para testar, uso dois arquivos:</p>
+          <ul data-i18n="pds.l7"><li><code>test_encrypted.txt</code>, com "Hello World!" cifrado com deslocamento 5, que vira "Mjqqt Btwqi!";</li><li><code>test.txt</code>, com "Hello World!" sem cifra. Cifrado com deslocamento 3, ele deve virar "Khoor Zruog!".</li></ul>
+          <p data-i18n="pds.p18">A própria <code>caesar_cypher</code> gera o arquivo cifrado, com <code>decrypt=False</code>:</p>
+          <div class="code-label"><span>Python</span><span>Python</span></div>
+<pre><code><span class="tok-k">with</span> open(<span class="tok-s">"test_encrypted.txt"</span>, <span class="tok-s">"w"</span>) <span class="tok-k">as</span> file:
+    file.write(caesar_cypher(<span class="tok-s">"Hello World!"</span>, <span class="tok-f">5</span>, decrypt=<span class="tok-k">False</span>))
+
+<span class="tok-k">with</span> open(<span class="tok-s">"test.txt"</span>, <span class="tok-s">"w"</span>) <span class="tok-k">as</span> file:
+    file.write(<span class="tok-s">"Hello World!"</span>)</code></pre>
+          <p data-i18n="pds.p19">No Databricks, os arquivos ficaram na mesma pasta do notebook:</p>
+          <figure>
+            <a href="../assets/img/posts/python-data-source/04-pasta-workspace.png"><img src="../assets/img/posts/python-data-source/04-pasta-workspace.png" alt="A pasta do notebook no Workspace do Databricks, com os dois arquivos de teste." width="324" height="245" loading="lazy" data-i18n-attr="alt:pds.f1"></a>
+            <figcaption data-i18n="pds.f1">A pasta do notebook no Workspace do Databricks, com os dois arquivos de teste.</figcaption>
+          </figure>
+
+          <h2 data-i18n="pds.h7">Com shift 5, o formato decifra o arquivo</h2>
+          <p data-i18n="pds.p20">Para decifrar, uso o formato <code>cypher</code> com <code>shift</code> 5 e o arquivo cifrado:</p>
+          <div class="code-label"><span>Python</span><span>PySpark</span></div>
+<pre><code>df_decrypted = (spark.read.format(<span class="tok-s">"cypher"</span>)
+                .option(<span class="tok-s">"shift"</span>, <span class="tok-f">5</span>)
+                .load(<span class="tok-s">"test_encrypted.txt"</span>))
+
+display(df_decrypted)</code></pre>
+          <p data-i18n="pds.p21">O resultado é uma coluna <code>decrypted_text</code> com o texto original:</p>
+          <figure>
+            <a href="../assets/img/posts/python-data-source/05-decifrando.png"><img src="../assets/img/posts/python-data-source/05-decifrando.png" alt="No notebook do Databricks, a leitura com shift 5 devolve &quot;Hello World!&quot;." width="545" height="339" loading="lazy" data-i18n-attr="alt:pds.f2"></a>
+            <figcaption data-i18n="pds.f2">No notebook do Databricks, a leitura com shift 5 devolve "Hello World!".</figcaption>
+          </figure>
+          <p data-i18n="pds.p22">O <code>display()</code> é do notebook do Databricks. Fora dele, use <code>df_decrypted.show()</code>.</p>
+
+          <h2 data-i18n="pds.h8">Com decrypt False, o mesmo formato cifra</h2>
+          <p data-i18n="pds.p23">Para o caminho inverso, leio o <code>test.txt</code>, com o texto original, e passo <code>decrypt</code> como <code>False</code> e <code>shift</code> 3:</p>
+          <div class="code-label"><span>Python</span><span>PySpark</span></div>
+<pre><code>df_decrypted = (spark.read.format(<span class="tok-s">"cypher"</span>)
+                .option(<span class="tok-s">"shift"</span>, <span class="tok-f">3</span>)
+                .option(<span class="tok-s">"decrypt"</span>, <span class="tok-k">False</span>)
+                .load(<span class="tok-s">"test.txt"</span>))
+
+display(df_decrypted)</code></pre>
+          <p data-i18n="pds.p24">O resultado é "Khoor Zruog!", como previsto: a cifra foi aplicada na leitura.</p>
+          <figure>
+            <a href="../assets/img/posts/python-data-source/06-cifrando.png"><img src="../assets/img/posts/python-data-source/06-cifrando.png" alt="Com decrypt False e shift 3, a leitura devolve &quot;Khoor Zruog!&quot;." width="479" height="327" loading="lazy" data-i18n-attr="alt:pds.f3"></a>
+            <figcaption data-i18n="pds.f3">Com decrypt False e shift 3, a leitura devolve "Khoor Zruog!".</figcaption>
+          </figure>
+
+          <h2 data-i18n="pds.h9">O ganho é entender como a leitura do Spark foi planejada</h2>
+          <p data-i18n="pds.p25">Há jeitos mais eficientes de cifrar e decifrar com a cifra de César. O ganho deste exemplo é outro: entender como a API de leitura do PySpark foi planejada.</p>
+
+          <p data-i18n="pds.p25b">Muita gente vê o <code>spark.read</code> se adaptar bem a CSV, JSON, Parquet e Delta, mas não sabe como isso acontece. O exemplo mostra a ideia em pequena escala: o <code>format()</code> procura um formato registrado pelo nome, o <code>DataSource</code> informa o schema e cria o leitor, e o leitor entrega as linhas. Trocar de formato é trocar essas peças; o DataFrame que sai delas é o mesmo, e o resto do código não muda.</p>
+          <p data-i18n="pds.p26">Com a Python Data Source API, dá para criar conectores próprios, por exemplo para encapsular a leitura de arquivos de uma fonte proprietária, que hoje passa por um script de conversão. Para formatos que o Spark já lê (CSV, JSON, Parquet, Delta), use o leitor nativo.</p>
+          <p data-i18n="pds.p27">Para reaproveitar o conector em vários pipelines, empacote as classes numa biblioteca (um wheel, o pacote de instalação do Python) e instale como dependência do cluster. Em serverless, instale no notebook ou no ambiente serverless, porque bibliotecas da computação não são aceitas.</p>
+
+          <h2 data-i18n="pds.h10">Limites</h2>
+          <ul data-i18n="pds.l8"><li><strong>Versão.</strong> Spark 4.0 ou mais novo. No Databricks, Runtime 15.4 LTS (versão com suporte estendido) ou mais novo, ou ambiente serverless versão 2.</li><li><strong>O caminho precisa ser visível nos workers.</strong> O <code>read()</code> roda nos workers (as máquinas que executam as tarefas), e não no notebook. No teste pelo Spark Connect, o caminho relativo (<code>test.txt</code>) não achou o arquivo, e o caminho completo funcionou. No Databricks, use o caminho completo, de preferência num Volume do Unity Catalog (<code>/Volumes/...</code>).</li><li><strong>Um arquivo, uma tarefa.</strong> Sem o método <code>partitions()</code>, o Spark lê tudo numa partição só. Para dividir a leitura, por exemplo um arquivo por tarefa, o <code>DataSourceReader</code> implementa <code>partitions()</code>, que devolve uma lista de <code>InputPartition</code>, e o <code>read()</code> recebe cada uma no parâmetro <code>partition</code>.</li><li><strong>As classes precisam ser serializáveis.</strong> O Spark envia o leitor para os workers. Guarde nas classes só valores simples (texto, números, dicionários), não conexões abertas.</li><li><strong>Nome do formato.</strong> Se já existir um formato nativo com o mesmo nome, o nativo tem prioridade.</li><li><strong>Fora do Databricks, precisa do pyarrow.</strong> A leitura passa pelo Apache Arrow, um formato colunar em memória; o Databricks já vem com ele.</li><li><strong>Só leitura neste exemplo.</strong> A API também grava dados (<code>DataSourceWriter</code>) e lê em streaming.</li></ul>
+
+          <h2><span data-i18n="art.sum">Resumo</span> <span class="h-aside">(<abbr class="tip" tabindex="0" data-tip="Do inglês “Too Long; Didn’t Read”: longo demais, não li. É o resumo para quem tem pressa." data-i18n-attr="data-tip:art.sum.tip">TL;DR</abbr>)</span></h2>
+          <div class="tldr">
+            <div data-i18n="pds.tl1"><b>O que é</b>A Python Data Source API (Spark 4.0; no Databricks, Runtime 15.4 LTS ou mais novo, ou serverless versão 2) transforma um formato próprio em <code>spark.read.format("nome")</code>.</div>
+            <div data-i18n="pds.tl2"><b>Três classes</b><code>DataSource</code> dá o nome e o schema, <code>DataSourceReader</code> lê e <code>DataSourceWriter</code> grava. Para ler, bastam as duas primeiras.</div>
+            <div data-i18n="pds.tl3"><b>Opções</b>As opções chegam ao leitor como texto: o mesmo formato decifrou "Mjqqt Btwqi!" com <code>shift</code> 5 e cifrou "Hello World!" em "Khoor Zruog!" com <code>decrypt</code> <code>False</code>.</div>
+          </div>
+
+          <h2 data-i18n="art.h6">Referências</h2>
+          <ul class="refs">
+            <li><a href="https://spark.apache.org/docs/latest/api/python/tutorial/sql/python_data_source.html" rel="noopener" target="_blank">Apache Spark: Python Data Source API</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/pyspark/datasources" rel="noopener" target="_blank">Databricks: PySpark custom data sources</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/compute/serverless/limitations" rel="noopener" target="_blank">Databricks: Serverless compute limitations</a></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../assets/js/site.js" defer></script>
+</body>
+</html>

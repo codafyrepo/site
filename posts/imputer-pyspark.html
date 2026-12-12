@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-post>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="imp.title">Imputer no PySpark: Nulos pela Média, Mediana ou Moda — CodaFy</title>
+  <meta name="description" content="Você preenche nulos com fillna(0), mas o zero entra na conta: no teste, a média caiu de 22,4 para 18,7. O Imputer usa a média, a mediana ou a moda da coluna." data-i18n-attr="content:imp.desc">
+  <!-- prévia do link: início · gerado por _scripts/preparar-posts.py -->
+  <link rel="canonical" href="https://www.codafy.com.br/posts/imputer-pyspark.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CodaFy">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Imputer no PySpark: Nulos pela Média, Mediana ou Moda">
+  <meta property="og:description" content="Você preenche nulos com fillna(0), mas o zero entra na conta: no teste, a média caiu de 22,4 para 18,7. O Imputer usa a média, a mediana ou a moda da coluna.">
+  <meta property="og:url" content="https://www.codafy.com.br/posts/imputer-pyspark.html">
+  <meta property="og:image" content="https://www.codafy.com.br/assets/img/capas/imputer-pyspark.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Imputer no PySpark: Nulos pela Média, Mediana ou Moda">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="article:published_time" content="2023-03-11">
+  <!-- prévia do link: fim -->
+  <meta name="author" content="Jean Martins">
+  <!-- Rascunho: tirar o noindex ao publicar. -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#F3F2F5">
+  <link rel="icon" href="../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <script>
+    // Textos deste post em inglês e espanhol (o português fica no HTML). Ver assets/js/i18n.js.
+    window.CODAFY_I18N = {
+      en: {
+        "imp.title": "Imputer in PySpark: Nulls by Mean, Median or Mode — CodaFy",
+        "imp.desc": "You fill nulls with fillna(0), but the zero enters the math: in the test, the mean dropped from 22.4 to 18.7. Imputer uses the column’s mean, median or mode.",
+        "imp.lede": "Filling nulls with zero changes the column’s mean. <code>Imputer</code> fills them with the mean, median or mode, on the cluster, and treats <code>null</code> and <code>NaN</code> the same way.",
+        "imp.time": "4 min read",
+        "imp.p1": "Filling nulls with <code>fillna(0)</code> is quick, but it changes the column’s statistics. In a test on local Spark 4.3, in December 2026, the mean of column <code>a</code> dropped from 22.4 to 18.7 just because of a zero in place of a missing value.",
+        "imp.p2": "<code>Imputer</code>, from <code>pyspark.ml</code>, fills with the column’s own mean, median or mode, without moving the data to pandas. With an outlier in the data, the mean was 22.4 and the median 4.0: the strategy changes the result.",
+        "imp.h1": "The data: null, NaN and an outlier",
+        "imp.p3": "Column <code>a</code> has a <code>null</code> and a value far above the others (100). Column <code>b</code> has a <code>null</code> and a <code>NaN</code>.",
+        "imp.h2": "fillna(0) changes the column’s mean",
+        "imp.p4": "The zero enters the calculation as if it were a real value. In a model or a report, the column starts saying something else.",
+        "imp.h3": "Imputer fills with the column’s statistic",
+        "imp.p5": "<code>fit</code> computes each column’s mean using only the values that exist, and <code>transform</code> fills the missing ones with it:",
+        "imp.lc": "<li><code>a</code> = (1 + 2 + 4 + 5 + 100) / 5 = 22.4. The <code>null</code> in row C became 22.4.</li><li><code>b</code> = (10 + 30 + 50 + 50) / 4 = 35. The <code>null</code> in row B and the <code>NaN</code> in row D became 35.0.</li>",
+        "imp.p5b": "In column <code>b</code>, both missing values were left out of the calculation and got the same value: for <code>Imputer</code>, <code>null</code> and <code>NaN</code> are missing.",
+        "imp.p6": "The output columns are new (<code>a_out</code>, <code>b_out</code>). The original ones stay the same, which helps to check what was filled.",
+        "imp.h4": "The median resists the outlier",
+        "imp.p7": "The default strategy is the mean. There are also the median and the mode:",
+        "imp.t1": "<thead><tr><th>Strategy</th><th>Value used in <code>a</code></th><th>Value used in <code>b</code></th></tr></thead><tbody><tr><td>Mean (<code>mean</code>)</td><td>22.4</td><td>35.0</td></tr><tr><td>Median (<code>median</code>)</td><td>4.0</td><td>30.0</td></tr><tr><td>Mode (<code>mode</code>)</td><td>1.0</td><td>50.0</td></tr></tbody>",
+        "imp.p8": "In column <code>a</code>, the 100 pulls the mean up to 22.4, a value no row has. The median, 4.0, sits in the middle of the real values. When the column has outliers, I use the median.",
+        "imp.p8b": "In column <code>b</code>, the median came out as 30.0, not 40, which would be the average of the two middle values (30 and 50). Spark computes the median with <code>approxQuantile</code>, which returns a value from the column itself.",
+        "imp.p9": "For the mode of column <code>a</code>, every value appears once, and <code>Imputer</code> used the smallest one, 1.0. The mode only makes sense when some value actually repeats, as in column <code>b</code>.",
+        "imp.p10": "<code>surrogateDF</code> shows the value computed for each column. It is worth checking before applying it.",
+        "imp.h5": "Limits",
+        "imp.l1": "<li><strong>Numeric columns only.</strong> On a text column, <code>fit</code> fails with <code>Column s must be of type numeric</code>. For text, use <code>fillna</code> with a chosen value.</li><li><strong><code>null</code> and <code>NaN</code> are only the same by default.</strong> The <code>missingValue</code> parameter sets which value is missing, and the default is <code>NaN</code>. With <code>missingValue=0</code>, the test filled the zeros and the <code>null</code>s, but left the <code>NaN</code> as it was.</li><li><strong>An integer column gets an integer value, truncated.</strong> In the test, on an <code>int</code> column with 1, null and 2, the mean is 1.5, and the null became 1.</li><li><strong>The median is approximate.</strong> <code>approxQuantile</code> uses a relative error (the <code>relativeError</code> parameter, default 0.001): on a column with millions of rows, the value is close to the exact median, but may not match it.</li><li><strong>A column with no values makes <code>fit</code> fail.</strong> If every value is missing, there is nothing to compute, and the error is <code>surrogate cannot be computed</code>.</li><li><strong>The value is computed in <code>fit</code>.</strong> If the data changes, the model has to be fitted again; applying an old model fills with the old statistic.</li>",
+        "imp.tl1": "<b>fillna(0)</b><code>fillna(0)</code> moved the column’s mean from 22.4 to 18.7; <code>Imputer</code> fills with the column’s own statistic.",
+        "imp.tl2": "<b>Null and NaN</b>By default, <code>Imputer</code> treats <code>null</code> and <code>NaN</code> as missing and writes the result to new columns.",
+        "imp.tl3": "<b>Median</b>With an outlier, the median (4.0) represents the column better than the mean (22.4)."
+      },
+      es: {
+        "imp.title": "Imputer en PySpark: Nulos por Media, Mediana o Moda — CodaFy",
+        "imp.desc": "Rellenas nulos con fillna(0), pero el cero entra en la cuenta: en la prueba, la media bajó de 22,4 a 18,7. El Imputer usa media, mediana o moda de la columna.",
+        "imp.lede": "Rellenar nulos con cero cambia la media de la columna. El <code>Imputer</code> rellena con media, mediana o moda, en el clúster, y trata <code>null</code> y <code>NaN</code> de la misma forma.",
+        "imp.time": "4 min de lectura",
+        "imp.p1": "Rellenar nulos con <code>fillna(0)</code> es rápido, pero cambia la estadística de la columna. En una prueba en Spark 4.3 local, en diciembre de 2026, la media de la columna <code>a</code> bajó de 22,4 a 18,7 solo por un cero en lugar de un valor que faltaba.",
+        "imp.p2": "El <code>Imputer</code>, de <code>pyspark.ml</code>, rellena con la media, la mediana o la moda de la propia columna, sin llevar los datos a pandas. Con un valor atípico en los datos, la media quedó en 22,4 y la mediana en 4,0: la estrategia cambia el resultado.",
+        "imp.h1": "Los datos: null, NaN y un valor atípico",
+        "imp.p3": "La columna <code>a</code> tiene un <code>null</code> y un valor muy por encima de los demás (100). La columna <code>b</code> tiene un <code>null</code> y un <code>NaN</code>.",
+        "imp.h2": "fillna(0) cambia la media de la columna",
+        "imp.p4": "El cero entra en el cálculo como si fuera un valor real. En un modelo o un informe, la columna pasa a decir otra cosa.",
+        "imp.h3": "El Imputer rellena con la estadística de la columna",
+        "imp.p5": "El <code>fit</code> calcula la media de cada columna solo con los valores que existen, y el <code>transform</code> rellena los faltantes con ella:",
+        "imp.lc": "<li><code>a</code> = (1 + 2 + 4 + 5 + 100) / 5 = 22,4. El <code>null</code> de la fila C quedó en 22,4.</li><li><code>b</code> = (10 + 30 + 50 + 50) / 4 = 35. El <code>null</code> de la fila B y el <code>NaN</code> de la fila D quedaron en 35,0.</li>",
+        "imp.p5b": "En la columna <code>b</code>, los dos faltantes quedaron fuera de la cuenta y recibieron el mismo valor: para el <code>Imputer</code>, <code>null</code> y <code>NaN</code> son faltantes.",
+        "imp.p6": "Las columnas de salida son nuevas (<code>a_out</code>, <code>b_out</code>). Las originales siguen iguales, lo que ayuda a revisar qué se rellenó.",
+        "imp.h4": "La mediana resiste al valor atípico",
+        "imp.p7": "La estrategia por defecto es la media. También están la mediana y la moda:",
+        "imp.t1": "<thead><tr><th>Estrategia</th><th>Valor usado en <code>a</code></th><th>Valor usado en <code>b</code></th></tr></thead><tbody><tr><td>Media (<code>mean</code>)</td><td>22,4</td><td>35,0</td></tr><tr><td>Mediana (<code>median</code>)</td><td>4,0</td><td>30,0</td></tr><tr><td>Moda (<code>mode</code>)</td><td>1,0</td><td>50,0</td></tr></tbody>",
+        "imp.p8": "En la columna <code>a</code>, el 100 lleva la media a 22,4, un valor que ninguna fila tiene. La mediana, 4,0, queda en medio de los valores reales. Cuando la columna tiene valores atípicos, uso la mediana.",
+        "imp.p8b": "En la columna <code>b</code>, la mediana salió 30,0, y no 40, que sería la media de los dos valores del medio (30 y 50). Spark calcula la mediana con <code>approxQuantile</code>, que devuelve un valor de la propia columna.",
+        "imp.p9": "En la moda de la columna <code>a</code>, todos los valores aparecen una vez, y el <code>Imputer</code> usó el menor, 1,0. La moda solo tiene sentido cuando algún valor se repite de verdad, como en la columna <code>b</code>.",
+        "imp.p10": "El <code>surrogateDF</code> muestra el valor calculado para cada columna. Vale la pena revisarlo antes de aplicarlo.",
+        "imp.h5": "Límites",
+        "imp.l1": "<li><strong>Solo columnas numéricas.</strong> En una columna de texto, el <code>fit</code> falla con <code>Column s must be of type numeric</code>. Para texto, usa <code>fillna</code> con un valor elegido.</li><li><strong><code>null</code> y <code>NaN</code> solo son iguales por defecto.</strong> El parámetro <code>missingValue</code> indica qué valor es faltante, y por defecto es <code>NaN</code>. Con <code>missingValue=0</code>, la prueba rellenó los ceros y los <code>null</code>, pero dejó el <code>NaN</code> como estaba.</li><li><strong>Una columna entera recibe un valor entero, truncado.</strong> En la prueba, en una columna <code>int</code> con 1, nulo y 2, la media es 1,5, y el nulo quedó en 1.</li><li><strong>La mediana es aproximada.</strong> El <code>approxQuantile</code> usa un error relativo (parámetro <code>relativeError</code>, por defecto 0,001): en una columna con millones de filas, el valor queda cerca de la mediana exacta, pero puede no ser igual.</li><li><strong>Una columna sin ningún valor hace fallar el <code>fit</code>.</strong> Si todos los valores son faltantes, no hay qué calcular, y el error es <code>surrogate cannot be computed</code>.</li><li><strong>El valor se calcula en el <code>fit</code>.</strong> Si los datos cambian, hay que ajustar el modelo de nuevo; aplicar un modelo viejo rellena con la estadística vieja.</li>",
+        "imp.tl1": "<b>fillna(0)</b><code>fillna(0)</code> cambió la media de la columna de 22,4 a 18,7; el <code>Imputer</code> rellena con la estadística de la propia columna.",
+        "imp.tl2": "<b>Null y NaN</b>Por defecto, el <code>Imputer</code> trata <code>null</code> y <code>NaN</code> como faltantes y escribe el resultado en columnas nuevas.",
+        "imp.tl3": "<b>Mediana</b>Con un valor atípico, la mediana (4,0) representa mejor la columna que la media (22,4)."
+      }
+    };
+  </script>
+  <script src="../assets/js/i18n.js"></script>
+</head>
+<body>
+
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
+        <a href="../index.html" data-i18n="nav.home">Home</a>
+        <a href="../sobre.html" data-i18n="nav.about">Sobre</a>
+        <a href="../blog.html" aria-current="page">Blog</a>
+      </nav>
+      <div class="lang" data-lang-menu>
+        <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
+          <img class="flag" src="../assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+          <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+        </button>
+        <ul class="lang-list" id="lang-list" role="menu" hidden>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="../assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="../assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="../assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+        </ul>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <article>
+      <header class="article-head">
+        <div class="wrap">
+          <nav class="crumbs reveal" aria-label="Trilha" data-i18n-attr="aria-label:art.crumbs"><a href="../blog.html">← Blog</a></nav>
+          <h1 class="reveal" data-i18n="post.imp.t">Imputer no PySpark: Nulos pela Média, Mediana ou Moda</h1>
+          <p class="lede reveal" data-i18n="imp.lede">Preencher nulos com zero muda a média da coluna. O <code>Imputer</code> preenche com média, mediana ou moda, no cluster, e trata <code>null</code> e <code>NaN</code> do mesmo jeito.</p>
+          <div class="byline reveal">
+            <img class="avatar" src="../assets/img/avatar.png" alt="" width="42" height="42">
+            <div>
+              <strong>Jean Martins</strong>
+              <span><time datetime="2023-03-11">11 mar 2023</time> · <span data-i18n="imp.time">4 min de leitura</span></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="wrap prose-wrap">
+        <div class="prose">
+          <p data-i18n="imp.p1">Preencher nulos com <code>fillna(0)</code> é rápido, mas muda a estatística da coluna. Num teste no Spark 4.3 local, em dezembro de 2026, a média da coluna <code>a</code> caiu de 22,4 para 18,7 só por causa de um zero no lugar de um valor que faltava.</p>
+
+          <p data-i18n="imp.p2">O <code>Imputer</code>, do <code>pyspark.ml</code>, preenche com a média, a mediana ou a moda da própria coluna, sem levar os dados para o pandas. Com um valor fora da curva nos dados, a média ficou em 22,4 e a mediana em 4,0: a estratégia muda o resultado.</p>
+
+          <h2 data-i18n="imp.h1">Os dados: null, NaN e um valor fora da curva</h2>
+          <p data-i18n="imp.p3">A coluna <code>a</code> tem um <code>null</code> e um valor muito acima dos outros (100). A coluna <code>b</code> tem um <code>null</code> e um <code>NaN</code>.</p>
+
+          <div class="code-label"><span>Python</span><span>PySpark</span></div>
+<pre><code>df = spark.createDataFrame([
+    (<span class="tok-s">"A"</span>, <span class="tok-f">1.0</span>, <span class="tok-f">10.0</span>),
+    (<span class="tok-s">"B"</span>, <span class="tok-f">2.0</span>, <span class="tok-k">None</span>),
+    (<span class="tok-s">"C"</span>, <span class="tok-k">None</span>, <span class="tok-f">30.0</span>),
+    (<span class="tok-s">"D"</span>, <span class="tok-f">4.0</span>, float(<span class="tok-s">"nan"</span>)),
+    (<span class="tok-s">"E"</span>, <span class="tok-f">5.0</span>, <span class="tok-f">50.0</span>),
+    (<span class="tok-s">"F"</span>, <span class="tok-f">100.0</span>, <span class="tok-f">50.0</span>),
+], [<span class="tok-s">"id"</span>, <span class="tok-s">"a"</span>, <span class="tok-s">"b"</span>])</code></pre>
+
+          <h2 data-i18n="imp.h2">fillna(0) muda a média da coluna</h2>
+          <div class="code-label"><span>Python</span><span>PySpark</span></div>
+<pre><code>df.groupBy().avg(<span class="tok-s">"a"</span>).show()            <span class="tok-c"># 22.4</span>
+df.fillna(<span class="tok-f">0</span>).groupBy().avg(<span class="tok-s">"a"</span>).show()  <span class="tok-c"># 18.67</span></code></pre>
+
+          <p data-i18n="imp.p4">O zero entra no cálculo como se fosse um valor real. Num modelo ou num relatório, a coluna passa a dizer outra coisa.</p>
+
+          <h2 data-i18n="imp.h3">O Imputer preenche com a estatística da coluna</h2>
+          <div class="code-label"><span>Python</span><span>PySpark</span></div>
+<pre><code><span class="tok-k">from</span> pyspark.ml.feature <span class="tok-k">import</span> Imputer
+
+imputer = Imputer(inputCols=[<span class="tok-s">"a"</span>, <span class="tok-s">"b"</span>], outputCols=[<span class="tok-s">"a_out"</span>, <span class="tok-s">"b_out"</span>])
+modelo = imputer.fit(df)
+modelo.transform(df).show()</code></pre>
+
+          <div class="code-label"><span data-i18n="art.out">Resultado</span><span></span></div>
+<pre><code>+---+-----+----+-----+-----+
+| id|    a|   b|a_out|b_out|
++---+-----+----+-----+-----+
+|  A|  1.0|10.0|  1.0| 10.0|
+|  B|  2.0|NULL|  2.0| 35.0|
+|  C| NULL|30.0| 22.4| 30.0|
+|  D|  4.0| NaN|  4.0| 35.0|
+|  E|  5.0|50.0|  5.0| 50.0|
+|  F|100.0|50.0|100.0| 50.0|
++---+-----+----+-----+-----+</code></pre>
+
+          <p data-i18n="imp.p5">O <code>fit</code> calcula a média de cada coluna só com os valores que existem, e o <code>transform</code> preenche os faltantes com ela:</p>
+          <ul data-i18n="imp.lc"><li><code>a</code> = (1 + 2 + 4 + 5 + 100) / 5 = 22,4. O <code>null</code> da linha C virou 22,4.</li><li><code>b</code> = (10 + 30 + 50 + 50) / 4 = 35. O <code>null</code> da linha B e o <code>NaN</code> da linha D viraram 35,0.</li></ul>
+
+          <p data-i18n="imp.p5b">Na coluna <code>b</code>, os dois faltantes ficaram fora da conta e receberam o mesmo valor: para o <code>Imputer</code>, <code>null</code> e <code>NaN</code> são faltantes.</p>
+
+          <p data-i18n="imp.p6">As colunas de saída são novas (<code>a_out</code>, <code>b_out</code>). As originais continuam iguais, o que ajuda a conferir o que foi preenchido.</p>
+
+          <h2 data-i18n="imp.h4">A mediana resiste ao valor fora da curva</h2>
+          <p data-i18n="imp.p7">A estratégia padrão é a média. Também há a mediana e a moda:</p>
+
+          <div class="code-label"><span>Python</span><span>PySpark</span></div>
+<pre><code><span class="tok-k">for</span> estrategia <span class="tok-k">in</span> [<span class="tok-s">"mean"</span>, <span class="tok-s">"median"</span>, <span class="tok-s">"mode"</span>]:
+    modelo = Imputer(inputCols=[<span class="tok-s">"a"</span>, <span class="tok-s">"b"</span>], outputCols=[<span class="tok-s">"a_out"</span>, <span class="tok-s">"b_out"</span>],
+                     strategy=estrategia).fit(df)
+    print(estrategia, modelo.surrogateDF.collect())</code></pre>
+
+          <table data-i18n="imp.t1"><thead><tr><th>Estratégia</th><th>Valor usado em <code>a</code></th><th>Valor usado em <code>b</code></th></tr></thead><tbody><tr><td>Média (<code>mean</code>)</td><td>22,4</td><td>35,0</td></tr><tr><td>Mediana (<code>median</code>)</td><td>4,0</td><td>30,0</td></tr><tr><td>Moda (<code>mode</code>)</td><td>1,0</td><td>50,0</td></tr></tbody></table>
+
+          <p data-i18n="imp.p8">Na coluna <code>a</code>, o 100 puxa a média para 22,4, um valor que nenhuma linha tem. A mediana, 4,0, fica no meio dos valores reais. Quando a coluna tem valores fora da curva, uso a mediana.</p>
+
+          <p data-i18n="imp.p8b">Na coluna <code>b</code>, a mediana saiu 30,0, e não 40, que seria a média dos dois valores do meio (30 e 50). O Spark calcula a mediana com <code>approxQuantile</code>, que devolve um valor da própria coluna.</p>
+
+          <p data-i18n="imp.p9">Na moda da coluna <code>a</code>, todos os valores aparecem uma vez, e o <code>Imputer</code> usou o menor deles, 1,0. Moda só faz sentido quando algum valor se repete de fato, como na coluna <code>b</code>.</p>
+
+          <p data-i18n="imp.p10">O <code>surrogateDF</code> mostra o valor calculado para cada coluna. Vale conferir antes de aplicar.</p>
+
+          <h2 data-i18n="imp.h5">Limites</h2>
+          <ul data-i18n="imp.l1"><li><strong>Só colunas numéricas.</strong> Numa coluna de texto, o <code>fit</code> falha com <code>Column s must be of type numeric</code>. Para texto, use <code>fillna</code> com um valor escolhido.</li><li><strong><code>null</code> e <code>NaN</code> só são iguais no padrão.</strong> O parâmetro <code>missingValue</code> diz qual valor é faltante, e o padrão é <code>NaN</code>. Com <code>missingValue=0</code>, o teste preencheu os zeros e os <code>null</code>, mas deixou o <code>NaN</code> como estava.</li><li><strong>Coluna inteira recebe valor inteiro, truncado.</strong> No teste, numa coluna <code>int</code> com 1, nulo e 2, a média é 1,5, e o nulo virou 1.</li><li><strong>A mediana é aproximada.</strong> O <code>approxQuantile</code> usa um erro relativo (parâmetro <code>relativeError</code>, padrão 0,001): numa coluna com milhões de linhas, o valor fica perto da mediana exata, mas pode não ser igual a ela.</li><li><strong>Coluna sem nenhum valor faz o <code>fit</code> falhar.</strong> Se todos os valores são faltantes, não há o que calcular, e o erro é <code>surrogate cannot be computed</code>.</li><li><strong>O valor é calculado no <code>fit</code>.</strong> Se os dados mudam, o modelo precisa ser ajustado de novo; aplicar um modelo antigo preenche com a estatística antiga.</li></ul>
+
+          <h2><span data-i18n="art.sum">Resumo</span> <span class="h-aside">(<abbr class="tip" tabindex="0" data-tip="Do inglês “Too Long; Didn’t Read”: longo demais, não li. É o resumo para quem tem pressa." data-i18n-attr="data-tip:art.sum.tip">TL;DR</abbr>)</span></h2>
+          <div class="tldr">
+            <div data-i18n="imp.tl1"><b>fillna(0)</b><code>fillna(0)</code> mudou a média da coluna de 22,4 para 18,7; o <code>Imputer</code> preenche com a estatística da própria coluna.</div>
+            <div data-i18n="imp.tl2"><b>Null e NaN</b>No padrão, o <code>Imputer</code> trata <code>null</code> e <code>NaN</code> como faltantes e escreve o resultado em colunas novas.</div>
+            <div data-i18n="imp.tl3"><b>Mediana</b>Com valor fora da curva, a mediana (4,0) representa melhor a coluna do que a média (22,4).</div>
+          </div>
+
+          <h2 data-i18n="art.h6">Referências</h2>
+          <ul class="refs">
+            <li><a href="https://spark.apache.org/docs/latest/ml-features.html#imputer" rel="noopener" target="_blank">Apache Spark MLlib: Imputer</a></li>
+            <li><a href="https://spark.apache.org/docs/latest/api/python/reference/api/pyspark.ml.feature.Imputer.html" rel="noopener" target="_blank">PySpark: pyspark.ml.feature.Imputer</a></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../assets/js/site.js" defer></script>
+</body>
+</html>

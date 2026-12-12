@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-post>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="sqd.title">Menos Temp Views com DataFrame como Argumento — CodaFy</title>
+  <meta name="description" content="O DataFrame entra direto como argumento do spark.sql, e o filtro entra como parâmetro. Evitando múltiplas temp views e entrada maliciosa de dados." data-i18n-attr="content:sqd.desc">
+  <!-- prévia do link: início · gerado por _scripts/preparar-posts.py -->
+  <link rel="canonical" href="https://www.codafy.com.br/posts/spark-sql-dataframe.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CodaFy">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Menos Temp Views com DataFrame como Argumento">
+  <meta property="og:description" content="O DataFrame entra direto como argumento do spark.sql, e o filtro entra como parâmetro. Evitando múltiplas temp views e entrada maliciosa de dados.">
+  <meta property="og:url" content="https://www.codafy.com.br/posts/spark-sql-dataframe.html">
+  <meta property="og:image" content="https://www.codafy.com.br/assets/img/capas/spark-sql-dataframe.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Menos Temp Views com DataFrame como Argumento">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="article:published_time" content="2025-05-25">
+  <!-- prévia do link: fim -->
+  <meta name="author" content="Jean Martins">
+  <!-- Rascunho: tirar o noindex ao publicar. -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#F3F2F5">
+  <link rel="icon" href="../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <script>
+    // Textos deste post em inglês e espanhol (o português fica no HTML). Ver assets/js/i18n.js.
+    window.CODAFY_I18N = {
+      en: {
+        "sqd.title": "Fewer Temp Views with DataFrames as Arguments — CodaFy",
+        "sqd.desc": "The DataFrame goes straight in as an argument to spark.sql, and the filter goes in as a parameter. No more multiple temp views or malicious data input.",
+        "sqd.lede": "The DataFrame goes straight in as an argument to <code>spark.sql</code>, and the filter goes in as a parameter. No more multiple temp views or malicious data input.",
+        "sqd.time": "2 min read",
+        "sqd.p1": "It is common to register every DataFrame as a temporary view, a temp view, with <code>createOrReplaceTempView</code>, just to use it in a <code>spark.sql</code> call. You don’t need to: since Spark 3.3, the DataFrame goes straight in as an argument to the query.",
+        "sqd.p2": "The filter also has a right way in. I tested the same query with an f-string (a Python string that takes variables in braces) and with a parameter, using the input <code>x' OR '1'='1</code>: the f-string returned all 3 rows of the table; the parameter, none.",
+        "sqd.h1": "A temp view is an extra step, with a global name",
+        "sqd.p3": "The view stays registered in the session under the name <code>pessoas</code> (people). If another function in the same notebook registers another view with that name, the first one is replaced without warning. In a reusable function, that forces you to invent unique names or remember to drop the view at the end.",
+        "sqd.h2": "The DataFrame goes in as an argument",
+        "sqd.p4": "The <code>{pessoas}</code> in the text is replaced by the DataFrame passed under the same name. Under the hood, PySpark registers a temporary view with a random name and drops it at the end of the call. You don’t pick a name, and nothing stays registered in the session after the query.",
+        "sqd.p5": "It works with more than one DataFrame, including in a join:",
+        "sqd.h3": "Values go in as parameters, not through f-strings",
+        "sqd.p6": "The shortest way to filter by a variable is an f-string. It is also the way in for SQL injection, where the variable’s text becomes part of the query:",
+        "sqd.t1": "<thead><tr><th>Version</th><th>Rows returned</th></tr></thead><tbody><tr><td>f-string</td><td>3 (the whole table)</td></tr><tr><td>Parameter <code>:nome</code></td><td>0</td></tr></tbody>",
+        "sqd.p7": "With the f-string, the condition became <code>nome = 'x' OR '1'='1'</code>, which is always true. With the parameter, Spark looked for someone literally named <code>x' OR '1'='1</code> and found no one. The double braces <code>{{pessoas}}</code> only appear in the first version because the f-string uses braces; without an f-string, <code>{pessoas}</code> is enough.",
+        "sqd.p8": "Parameters can also be positional, with <code>?</code> and a list:",
+        "sqd.p9": "To use a column or table name that comes from a variable, the parameter goes into the <code>IDENTIFIER</code> clause:",
+        "sqd.h4": "Limits",
+        "sqd.l1": "<li><strong>In the PySpark documentation, passing a DataFrame as an argument is still experimental.</strong> The same holds in PySpark 4.3, the version I ran all the code in this post on (locally, December 2026). It worked in every test, but the API may change.</li><li><strong>You can’t mix named and positional parameters</strong> in the same query.</li><li><strong>Versions:</strong> DataFrame as an argument since Spark 3.3; named parameters (<code>args</code> with <code>:name</code>) since 3.4; positional ones (<code>?</code>) and the <code>IDENTIFIER</code> clause since 3.5.</li>",
+        "sqd.tl1": "<b>No temp view</b><code>spark.sql(\"SELECT * FROM {df}\", df=df)</code> needs no temp view and leaves no name registered in the session.",
+        "sqd.tl2": "<b>Parameters</b>A variable’s value goes in as a parameter (<code>:name</code> with <code>args</code>), not through an f-string: with an f-string, <code>x' OR '1'='1</code> returned the whole table.",
+        "sqd.tl3": "<b>Names</b>A column or table name from a variable goes in with <code>IDENTIFIER(:name)</code>."
+      },
+      es: {
+        "sqd.title": "Menos Temp Views con DataFrame como Argumento — CodaFy",
+        "sqd.desc": "El DataFrame entra directo como argumento de spark.sql, y el filtro entra como parámetro. Sin múltiples temp views ni entrada maliciosa de datos.",
+        "sqd.lede": "El DataFrame entra directo como argumento de <code>spark.sql</code>, y el filtro entra como parámetro. Sin múltiples temp views ni entrada maliciosa de datos.",
+        "sqd.time": "2 min de lectura",
+        "sqd.p1": "Es común registrar cada DataFrame como view temporal, la temp view, con <code>createOrReplaceTempView</code>, solo para usarlo en un <code>spark.sql</code>. No hace falta: desde Spark 3.3, el DataFrame entra directo como argumento de la consulta.",
+        "sqd.p2": "El filtro también tiene una forma correcta de entrar. Probé la misma consulta con f-string (la string de Python que recibe variables entre llaves) y con parámetro, usando la entrada <code>x' OR '1'='1</code>: la f-string devolvió las 3 filas de la tabla; el parámetro, ninguna.",
+        "sqd.h1": "La temp view es un paso más, con nombre global",
+        "sqd.p3": "La view queda registrada en la sesión con el nombre <code>pessoas</code> (personas). Si otra función del mismo notebook registra otra view con ese nombre, la primera se reemplaza sin aviso. En una función reutilizable, eso obliga a inventar nombres únicos o a acordarse de borrar la view al final.",
+        "sqd.h2": "El DataFrame entra como argumento",
+        "sqd.p4": "El <code>{pessoas}</code> del texto se sustituye por el DataFrame pasado con el mismo nombre. Por dentro, PySpark registra una view temporal con nombre aleatorio y la borra al final de la llamada. No eliges nombre, y nada queda registrado en la sesión después de la consulta.",
+        "sqd.p5": "Funciona con más de un DataFrame, incluso en un join:",
+        "sqd.h3": "Los valores entran como parámetro, no por f-string",
+        "sqd.p6": "El camino más corto para filtrar por una variable es la f-string. También es el camino a la inyección de SQL, en la que el texto de la variable se vuelve parte de la consulta:",
+        "sqd.t1": "<thead><tr><th>Versión</th><th>Filas devueltas</th></tr></thead><tbody><tr><td>f-string</td><td>3 (la tabla entera)</td></tr><tr><td>Parámetro <code>:nome</code></td><td>0</td></tr></tbody>",
+        "sqd.p7": "Con la f-string, la condición quedó <code>nome = 'x' OR '1'='1'</code>, que siempre es verdadera. Con el parámetro, Spark buscó a alguien llamado literalmente <code>x' OR '1'='1</code> y no lo encontró. Las llaves dobles <code>{{pessoas}}</code> solo aparecen en la primera versión porque la f-string usa llaves; sin f-string, basta <code>{pessoas}</code>.",
+        "sqd.p8": "Los parámetros también pueden ser posicionales, con <code>?</code> y una lista:",
+        "sqd.p9": "Para usar un nombre de columna o de tabla que viene de una variable, el parámetro entra en la cláusula <code>IDENTIFIER</code>:",
+        "sqd.h4": "Límites",
+        "sqd.l1": "<li><strong>En la documentación de PySpark, pasar el DataFrame como argumento todavía es experimental.</strong> Sigue así en PySpark 4.3, la versión en la que ejecuté todo el código de este post (local, diciembre de 2026). Funcionó en todas las pruebas, pero la API puede cambiar.</li><li><strong>No se pueden mezclar parámetros con nombre y posicionales</strong> en la misma consulta.</li><li><strong>Versiones:</strong> DataFrame como argumento desde Spark 3.3; parámetros con nombre (<code>args</code> con <code>:nombre</code>) desde la 3.4; posicionales (<code>?</code>) y la cláusula <code>IDENTIFIER</code> desde la 3.5.</li>",
+        "sqd.tl1": "<b>Sin temp view</b><code>spark.sql(\"SELECT * FROM {df}\", df=df)</code> no necesita temp view y no deja ningún nombre registrado en la sesión.",
+        "sqd.tl2": "<b>Parámetros</b>El valor de una variable entra como parámetro (<code>:nombre</code> con <code>args</code>), no por f-string: con f-string, <code>x' OR '1'='1</code> devolvió la tabla entera.",
+        "sqd.tl3": "<b>Nombres</b>Un nombre de columna o tabla que viene de una variable entra con <code>IDENTIFIER(:nombre)</code>."
+      }
+    };
+  </script>
+  <script src="../assets/js/i18n.js"></script>
+</head>
+<body>
+
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
+        <a href="../index.html" data-i18n="nav.home">Home</a>
+        <a href="../sobre.html" data-i18n="nav.about">Sobre</a>
+        <a href="../blog.html" aria-current="page">Blog</a>
+      </nav>
+      <div class="lang" data-lang-menu>
+        <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
+          <img class="flag" src="../assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+          <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+        </button>
+        <ul class="lang-list" id="lang-list" role="menu" hidden>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="../assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="../assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="../assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+        </ul>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <article>
+      <header class="article-head">
+        <div class="wrap">
+          <nav class="crumbs reveal" aria-label="Trilha" data-i18n-attr="aria-label:art.crumbs"><a href="../blog.html">← Blog</a></nav>
+          <h1 class="reveal" data-i18n="post.sqd.t">Menos Temp Views com DataFrame como Argumento</h1>
+          <p class="lede reveal" data-i18n="sqd.lede">O DataFrame entra direto como argumento do <code>spark.sql</code>, e o filtro entra como parâmetro. Evitando múltiplas temp views e entrada maliciosa de dados.</p>
+          <div class="byline reveal">
+            <img class="avatar" src="../assets/img/avatar.png" alt="" width="42" height="42">
+            <div>
+              <strong>Jean Martins</strong>
+              <span><time datetime="2025-05-25">25 mai 2025</time> · <span data-i18n="sqd.time">2 min de leitura</span></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="wrap prose-wrap">
+        <div class="prose">
+          <p data-i18n="sqd.p1">É comum registrar cada DataFrame como view temporária, a temp view, com <code>createOrReplaceTempView</code>, só para usá-lo num <code>spark.sql</code>. Não precisa: desde o Spark 3.3, o DataFrame entra direto como argumento da consulta.</p>
+
+          <p data-i18n="sqd.p2">O filtro também tem um jeito certo de entrar. Testei a mesma consulta com f-string (a string do Python que recebe variáveis entre chaves) e com parâmetro, usando a entrada <code>x' OR '1'='1</code>: a f-string devolveu as 3 linhas da tabela; o parâmetro, nenhuma.</p>
+
+          <h2 data-i18n="sqd.h1">A temp view é um passo a mais, com nome global</h2>
+          <div class="code-label"><span>Python</span><span>PySpark</span></div>
+<pre><code>pessoas = spark.createDataFrame(
+    [(<span class="tok-s">"Alice"</span>, <span class="tok-f">34</span>), (<span class="tok-s">"Bob"</span>, <span class="tok-f">45</span>), (<span class="tok-s">"Cathy"</span>, <span class="tok-f">29</span>)], [<span class="tok-s">"nome"</span>, <span class="tok-s">"idade"</span>])
+
+pessoas.createOrReplaceTempView(<span class="tok-s">"pessoas"</span>)
+spark.sql(<span class="tok-s">"SELECT * FROM pessoas WHERE idade &gt; 30"</span>).show()</code></pre>
+
+          <p data-i18n="sqd.p3">A view fica registrada na sessão com o nome <code>pessoas</code>. Se outra função do mesmo notebook registrar outra view com esse nome, a primeira é substituída sem aviso. Numa função reutilizável, isso obriga a inventar nomes únicos ou a lembrar de apagar a view no fim.</p>
+
+          <h2 data-i18n="sqd.h2">O DataFrame entra como argumento</h2>
+          <div class="code-label"><span>Python</span><span>PySpark</span></div>
+<pre><code>spark.sql(<span class="tok-s">"SELECT * FROM {pessoas} WHERE idade &gt; 30"</span>, pessoas=pessoas).show()</code></pre>
+
+          <div class="code-label"><span data-i18n="art.out">Resultado</span><span></span></div>
+<pre><code>+-----+-----+
+| nome|idade|
++-----+-----+
+|Alice|   34|
+|  Bob|   45|
++-----+-----+</code></pre>
+
+          <p data-i18n="sqd.p4">O <code>{pessoas}</code> no texto é trocado pelo DataFrame passado com o mesmo nome. Por dentro, o PySpark registra uma view temporária com nome aleatório e a apaga no fim da chamada. Você não escolhe nome, e nada fica registrado na sessão depois da consulta.</p>
+
+          <p data-i18n="sqd.p5">Funciona com mais de um DataFrame, inclusive num join:</p>
+
+          <div class="code-label"><span>Python</span><span>PySpark</span></div>
+<pre><code>cidades = spark.createDataFrame(
+    [(<span class="tok-s">"Alice"</span>, <span class="tok-s">"Porto Alegre"</span>), (<span class="tok-s">"Bob"</span>, <span class="tok-s">"Recife"</span>)], [<span class="tok-s">"nome"</span>, <span class="tok-s">"cidade"</span>])
+
+spark.sql(<span class="tok-s">"""
+    SELECT p.nome, p.idade, c.cidade
+    FROM {p} AS p
+    JOIN {c} AS c USING (nome)
+"""</span>, p=pessoas, c=cidades).show()</code></pre>
+
+          <div class="code-label"><span data-i18n="art.out">Resultado</span><span></span></div>
+<pre><code>+-----+-----+------------+
+| nome|idade|      cidade|
++-----+-----+------------+
+|Alice|   34|Porto Alegre|
+|  Bob|   45|      Recife|
++-----+-----+------------+</code></pre>
+
+          <h2 data-i18n="sqd.h3">Valores entram como parâmetro, não por f-string</h2>
+          <p data-i18n="sqd.p6">O caminho mais curto para filtrar por uma variável é a f-string. É também o caminho para a injeção de SQL, em que o texto da variável vira parte da consulta:</p>
+
+          <div class="code-label"><span>Python</span><span>PySpark</span></div>
+<pre><code>nome = <span class="tok-s">"x' OR '1'='1"</span>
+
+<span class="tok-c"># f-string: o valor vira parte da consulta</span>
+spark.sql(<span class="tok-s">f"SELECT * FROM {{pessoas}} WHERE nome = '{nome}'"</span>, pessoas=pessoas).show()
+
+<span class="tok-c"># parâmetro: o valor é só um valor</span>
+spark.sql(<span class="tok-s">"SELECT * FROM {pessoas} WHERE nome = :nome"</span>,
+          args={<span class="tok-s">"nome"</span>: nome}, pessoas=pessoas).show()</code></pre>
+
+          <table data-i18n="sqd.t1"><thead><tr><th>Versão</th><th>Linhas devolvidas</th></tr></thead><tbody><tr><td>f-string</td><td>3 (a tabela inteira)</td></tr><tr><td>Parâmetro <code>:nome</code></td><td>0</td></tr></tbody></table>
+
+          <p data-i18n="sqd.p7">Com a f-string, a condição virou <code>nome = 'x' OR '1'='1'</code>, que é sempre verdadeira. Com o parâmetro, o Spark procurou alguém chamado literalmente <code>x' OR '1'='1</code> e não achou. As chaves duplas <code>{{pessoas}}</code> só aparecem na primeira versão porque a f-string usa chaves; sem f-string, basta <code>{pessoas}</code>.</p>
+
+          <p data-i18n="sqd.p8">Os parâmetros também podem ser posicionais, com <code>?</code> e uma lista:</p>
+
+          <div class="code-label"><span>Python</span><span>PySpark</span></div>
+<pre><code>spark.sql(<span class="tok-s">"SELECT * FROM {pessoas} WHERE idade &gt; ?"</span>, args=[<span class="tok-f">40</span>], pessoas=pessoas).show()</code></pre>
+
+          <p data-i18n="sqd.p9">Para usar um nome de coluna ou de tabela vindo de variável, o parâmetro entra na cláusula <code>IDENTIFIER</code>:</p>
+
+          <div class="code-label"><span>Python</span><span>PySpark</span></div>
+<pre><code>spark.sql(<span class="tok-s">"SELECT IDENTIFIER(:coluna) FROM {pessoas}"</span>,
+          args={<span class="tok-s">"coluna"</span>: <span class="tok-s">"idade"</span>}, pessoas=pessoas).show()</code></pre>
+
+          <h2 data-i18n="sqd.h4">Limites</h2>
+          <ul data-i18n="sqd.l1"><li><strong>Na documentação do PySpark, passar o DataFrame como argumento ainda é experimental.</strong> Continua assim no PySpark 4.3, a versão em que rodei todo o código deste post (local, dezembro de 2026). Funcionou em todos os testes, mas a API pode mudar.</li><li><strong>Não dá para misturar parâmetros nomeados e posicionais</strong> na mesma consulta.</li><li><strong>Versões:</strong> DataFrame como argumento desde o Spark 3.3; parâmetros nomeados (<code>args</code> com <code>:nome</code>) desde o 3.4; posicionais (<code>?</code>) e a cláusula <code>IDENTIFIER</code> desde o 3.5.</li></ul>
+
+          <h2><span data-i18n="art.sum">Resumo</span> <span class="h-aside">(<abbr class="tip" tabindex="0" data-tip="Do inglês “Too Long; Didn’t Read”: longo demais, não li. É o resumo para quem tem pressa." data-i18n-attr="data-tip:art.sum.tip">TL;DR</abbr>)</span></h2>
+          <div class="tldr">
+            <div data-i18n="sqd.tl1"><b>Sem temp view</b><code>spark.sql("SELECT * FROM {df}", df=df)</code> dispensa a temp view e não deixa nome registrado na sessão.</div>
+            <div data-i18n="sqd.tl2"><b>Parâmetros</b>Valor de variável entra como parâmetro (<code>:nome</code> com <code>args</code>), não por f-string: com f-string, <code>x' OR '1'='1</code> devolveu a tabela inteira.</div>
+            <div data-i18n="sqd.tl3"><b>Nomes</b>Nome de coluna ou tabela vindo de variável entra com <code>IDENTIFIER(:nome)</code>.</div>
+          </div>
+
+          <h2 data-i18n="art.h6">Referências</h2>
+          <ul class="refs">
+            <li><a href="https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.SparkSession.sql.html" rel="noopener" target="_blank">PySpark: SparkSession.sql</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-parameter-marker" rel="noopener" target="_blank">Databricks: Parameter markers</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-names-identifier-clause" rel="noopener" target="_blank">Databricks: IDENTIFIER clause</a></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../assets/js/site.js" defer></script>
+</body>
+</html>

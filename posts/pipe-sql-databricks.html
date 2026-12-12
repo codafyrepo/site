@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-post>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="pipe.title">Pipe SQL: Uma Nova Forma de Escrever Consultas — CodaFy</title>
+  <meta name="description" content="Talvez você não queira mudar a forma de escrever SQL, mas seus agentes de AI têm motivo: com pipe, o plano não muda e a consulta maior usou 14% menos tokens." data-i18n-attr="content:pipe.desc">
+  <!-- prévia do link: início · gerado por _scripts/preparar-posts.py -->
+  <link rel="canonical" href="https://www.codafy.com.br/posts/pipe-sql-databricks.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CodaFy">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Pipe SQL: Uma Nova Forma de Escrever Consultas">
+  <meta property="og:description" content="Talvez você não queira mudar a forma de escrever SQL, mas seus agentes de AI têm motivo: com pipe, o plano não muda e a consulta maior usou 14% menos tokens.">
+  <meta property="og:url" content="https://www.codafy.com.br/posts/pipe-sql-databricks.html">
+  <meta property="og:image" content="https://www.codafy.com.br/assets/img/capas/pipe-sql-databricks.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Pipe SQL: Uma Nova Forma de Escrever Consultas">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="article:published_time" content="2025-04-06">
+  <!-- prévia do link: fim -->
+  <meta name="author" content="Jean Martins">
+  <!-- Rascunho: tirar o noindex ao publicar. -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#F3F2F5">
+  <link rel="icon" href="../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <script>
+    // Textos deste post em inglês e espanhol (o português fica no HTML). Ver assets/js/i18n.js.
+    window.CODAFY_I18N = {
+      en: {
+        "pipe.title": "Pipe SQL: A New Way to Write Queries — CodaFy",
+        "pipe.desc": "You may not want to change how you write SQL, but your AI agents have a reason to: with pipes, the plan is the same and the larger query used 14% fewer tokens.",
+        "pipe.lede": "You may not want to change the way you write queries, but your AI agents have a reason to. With the <code>|&gt;</code> operator, a query grows line by line, the execution plan doesn’t change, and, in the larger query, pipes used 14% fewer tokens.",
+        "pipe.time": "8 min read",
+        "pipe.p1": "Every SQL query has two orders: the one we write (<code>SELECT</code>, <code>FROM</code>, <code>WHERE</code>) and the one the engine runs (<code>FROM</code>, <code>WHERE</code>, <code>SELECT</code>). While the query is small, it doesn’t matter. When it grows, the difference turns into CTE on top of CTE.",
+        "pipe.p2": "Since Databricks Runtime 16.2, you can write in execution order, with the <code>|&gt;</code> operator. I rewrote a CTE query with pipes, compared the execution plans of both and counted the tokens. The plan is the same, and what changes is the writing: in the larger query, pipes used 14% fewer tokens.",
+        "pipe.h1": "The order you write is not the order the engine runs",
+        "pipe.a1": "A regular query starts with <code>SELECT</code>. The engine starts with <code>FROM</code>: it reads the table, filters with <code>WHERE</code>, groups, filters again with <code>HAVING</code>, computes the <code>SELECT</code> and only then sorts.",
+        "pipe.a2": "With pipes, the query starts with <code>FROM</code>, and each <code>|&gt;</code> takes the result of the previous step. The order of the text becomes the order of execution.",
+        "pipe.h2": "When the query grows, that difference has a cost",
+        "pipe.b1": "Three symptoms show up early:",
+        "pipe.blist": "<li>The filter after the aggregation needs another keyword, <code>HAVING</code>.</li><li>An alias created in <code>SELECT</code> can’t be used in the <code>WHERE</code> of the same query.</li><li>To use the result of one aggregation in another, the way out is a subquery or a CTE. Reading starts jumping from block to block.</li>",
+        "pipe.h3": "With pipes, the query grows downward",
+        "pipe.h11": "The examples use two test tables",
+        "pipe.c1": "The tables are <code>pedidos</code> (orders: pedido_id, cliente_id, status, valor) and <code>clientes</code> (customers: cliente_id, nome, regiao). The names are in Portuguese: <code>'pago'</code> means paid, <code>valor</code> is the amount and <code>regiao</code> the region. I ran every example with them on a local Apache Spark 4.3, in December 2026.",
+        "pipe.k1": "The code creates both in the current schema, with random data and fixed seeds: 1,000 customers and 5,000 orders.",
+        "pipe.c2": "First question: which customers have more than three paid orders?",
+        "pipe.lab.classic": "Traditional SQL",
+        "pipe.lab.cte": "Traditional SQL, with a CTE",
+        "pipe.c3": "<code>HAVING</code> goes away: a <code>WHERE</code> after <code>AGGREGATE</code> does the same job. And the <code>qtd</code> (count) created in the aggregation can already be used on the next line.",
+        "pipe.h4": "The same question, with a CTE and with pipes",
+        "pipe.d1": "Now the question grows: by region, how many of these frequent customers are there, and what is the average total for each one?",
+        "pipe.d2": "In traditional SQL, the first query becomes a CTE, and the new logic goes below it:",
+        "pipe.d3": "With pipes, the previous query stays the same: two steps go in before <code>ORDER BY</code>, which now sorts by the average total:",
+        "pipe.d4": "Each line is a step: filter, aggregate by customer, filter again, join with customers, aggregate by region, sort. No CTE and no <code>HAVING</code>.",
+        "pipe.h5": "EXTEND, DROP and a shortcut for debugging",
+        "pipe.e1": "<strong>EXTEND</strong> adds a column without repeating the others. <strong>DROP</strong> removes a column without listing the ones that stay:",
+        "pipe.e2": "On Databricks, <code>SELECT * EXCEPT (...)</code> already solved part of this. The difference is that <code>EXTEND</code> and <code>DROP</code> work in the middle of the chain, at any step.",
+        "pipe.e3": "<strong>To debug,</strong> every part that ends before a <code>|&gt;</code> is a complete query. To see an intermediate result, run only the first lines. In the CTE version, you have to change the final <code>SELECT</code> or copy the CTE block into another query.",
+        "pipe.h6": "The execution plan is the same",
+        "pipe.f1": "I ran <code>EXPLAIN FORMATTED</code> on both versions of the by-region query. The physical plans have the same 24 operators, in the same order; only the internal identifiers change. The optimizer turns both ways of writing it into the same plan:",
+        "pipe.lab.plan": "Physical plan, summarized",
+        "pipe.f2": "The result is the same too: 5 regions, with the same totals in both versions. Pipes change how the query is written, not how it performs.",
+        "pipe.ag.h": "For an AI agent, each step is one more line",
+        "pipe.ag1": "After years of starting with <code>SELECT</code>, not changing the way you write makes sense: the plan is the same, and the team already reads traditional SQL. But when the one writing is an AI agent, pipes match the way it works.",
+        "pipe.ag2": "An agent builds a query by trial: it writes a step, runs it, checks the result and adds the next one. With pipes, each new step is a line at the end, and every part up to a <code>|&gt;</code> already runs on its own. With a CTE, the new question changes the structure: the previous query becomes a <code>WITH</code> block, and the new logic goes below it.",
+        "pipe.ag3": "To see whether this matters for the token count, I counted the tokens of this post’s queries with the <code>o200k_base</code> tokenizer, from the tiktoken library. With <code>cl100k_base</code>, the differences were within 1 percentage point of these:",
+        "pipe.ag.t": "<thead><tr><th>Query</th><th>Traditional</th><th>Pipe</th><th>Difference</th></tr></thead><tbody><tr><td>One step: frequent customers</td><td>43</td><td>48</td><td>pipe 12% larger</td></tr><tr><td>Two steps: by region</td><td>101</td><td>87</td><td>pipe 14% smaller</td></tr><tr><td>Only what changes from the first to the second</td><td>56</td><td>45</td><td>pipe 20% smaller</td></tr></tbody>",
+        "pipe.ag4": "The savings are small, and in the one-step query pipes used more: <code>|&gt;</code> costs tokens too. The difference in favor of pipes showed up in the two-step query and, above all, in what changes from one question to the next (new or changed lines, not counting indentation): that’s where the agent only adds lines instead of restructuring the query.",
+        "pipe.ag5": "Google, which created the syntax, argues the same. In the pipe syntax announcement for BigQuery, it says it’s easier for an LLM to generate pipe queries and that an assistant can suggest edits to one operator instead of the whole query. The announcement has no numbers; hence the count above.",
+        "pipe.h7": "When it isn’t worth it",
+        "pipe.glist": "<li><strong>One-step queries.</strong> A <code>SELECT</code> with a <code>WHERE</code> doesn’t get clearer with pipes.</li><li><strong>SQL that runs outside Databricks.</strong> Many databases and Spark before version 4.0 don’t recognize the syntax.</li><li><strong>Your team’s tools.</strong> Formatters, linters and BI tools may not understand <code>|&gt;</code>. Test yours before adopting it.</li>",
+        "pipe.h8": "What to know before adopting it",
+        "pipe.hlist": "<li>It works on Databricks SQL and Databricks Runtime 16.2 or later. In Apache Spark, the syntax arrived in version 4.0.</li><li>On Databricks Runtime 18.0 or later, you can use <code>|</code> instead of <code>|&gt;</code>.</li><li>On 18.0 or later, <code>|&gt; SELECT</code> also accepts aggregation with <code>GROUP BY</code>. Before that, use <code>|&gt; AGGREGATE</code>.</li><li>You can mix them: any query, even one with a traditional <code>SELECT</code>, can get pipe steps at the end. Adoption can be gradual.</li><li>The syntax was born at Google, which described it in a 2024 paper and brought it to BigQuery.</li><li><strong>With AI agents,</strong> ask for this format in the agent’s instructions and check the output. The syntax is recent, and a model may invent an operator that doesn’t exist.</li>",
+        "pipe.h9": "What you get",
+        "pipe.i1": "A query that reads top to bottom, in the order it runs. To answer a new question, you add lines instead of rewriting the query into CTEs. And any step can be checked on its own.",
+        "pipe.t1": "<b>How it works</b>The query starts with <code>FROM</code>, and each <code>|&gt;</code> takes the result of the previous step; a <code>WHERE</code> after <code>AGGREGATE</code> replaces <code>HAVING</code>.",
+        "pipe.t2": "<b>Performance</b>Both ways of writing it produce the same execution plan: pipes change how the query reads, not how it performs.",
+        "pipe.t3": "<b>AI agents</b>In the two-step query, pipes used 14% fewer tokens, and each new question becomes lines at the end, without restructuring the query. In the one-step query, they used 12% more."
+      },
+      es: {
+        "pipe.title": "Pipe SQL: Una Nueva Forma de Escribir Consultas — CodaFy",
+        "pipe.desc": "Quizá no quieras cambiar cómo escribes SQL, pero tus agentes de AI tienen motivo: con pipe, el plan no cambia y la consulta mayor usó un 14% menos de tokens.",
+        "pipe.lede": "Quizá no quieras cambiar tu forma de escribir consultas, pero tus agentes de AI tienen motivos para hacerlo. Con el operador <code>|&gt;</code>, la consulta crece línea a línea, el plan de ejecución no cambia y, en la consulta mayor, el pipe usó un 14% menos de tokens.",
+        "pipe.time": "8 min de lectura",
+        "pipe.p1": "Todo SQL tiene dos órdenes: el que escribimos (<code>SELECT</code>, <code>FROM</code>, <code>WHERE</code>) y el que ejecuta el motor (<code>FROM</code>, <code>WHERE</code>, <code>SELECT</code>). Mientras la consulta es pequeña, da igual. Cuando crece, la diferencia se convierte en CTE sobre CTE.",
+        "pipe.p2": "Desde Databricks Runtime 16.2, se puede escribir en el orden de ejecución, con el operador <code>|&gt;</code>. Reescribí una consulta con CTE usando pipes, comparé el plan de ejecución de las dos y conté los tokens. El plan es el mismo, y lo que cambia es la escritura: en la consulta mayor, el pipe usó un 14% menos de tokens.",
+        "pipe.h1": "El orden en que escribes no es el orden en que el motor ejecuta",
+        "pipe.a1": "Una consulta común empieza por <code>SELECT</code>. El motor empieza por <code>FROM</code>: lee la tabla, filtra con <code>WHERE</code>, agrupa, vuelve a filtrar con <code>HAVING</code>, calcula el <code>SELECT</code> y solo entonces ordena.",
+        "pipe.a2": "Con pipes, la consulta empieza por <code>FROM</code>, y cada <code>|&gt;</code> recibe el resultado de la etapa anterior. El orden del texto pasa a ser el orden de ejecución.",
+        "pipe.h2": "Cuando la consulta crece, esa diferencia tiene un costo",
+        "pipe.b1": "Tres síntomas aparecen pronto:",
+        "pipe.blist": "<li>El filtro después de la agregación necesita otra palabra, <code>HAVING</code>.</li><li>Un alias creado en el <code>SELECT</code> no vale en el <code>WHERE</code> de la misma consulta.</li><li>Para usar el resultado de una agregación en otra, la salida es una subconsulta o una CTE. La lectura empieza a saltar de bloque en bloque.</li>",
+        "pipe.h3": "Con pipes, la consulta crece hacia abajo",
+        "pipe.h11": "Los ejemplos usan dos tablas de prueba",
+        "pipe.c1": "Las tablas son <code>pedidos</code> (pedido_id, cliente_id, status, valor) y <code>clientes</code> (cliente_id, nome, regiao). Los nombres están en portugués: <code>'pago'</code> significa pagado, <code>valor</code> es el importe y <code>regiao</code> la región. Ejecuté todos los ejemplos con ellas en Apache Spark 4.3 local, en diciembre de 2026.",
+        "pipe.k1": "El código crea las dos en el schema actual, con datos aleatorios y semillas fijas: 1.000 clientes y 5.000 pedidos.",
+        "pipe.c2": "Primera pregunta: ¿qué clientes tienen más de tres pedidos pagados?",
+        "pipe.lab.classic": "SQL tradicional",
+        "pipe.lab.cte": "SQL tradicional, con CTE",
+        "pipe.c3": "El <code>HAVING</code> desaparece: un <code>WHERE</code> después del <code>AGGREGATE</code> cumple la misma función. Y el <code>qtd</code> (cantidad) creado en la agregación ya se puede usar en la línea siguiente.",
+        "pipe.h4": "La misma pregunta, con CTE y con pipes",
+        "pipe.d1": "Ahora la pregunta crece: por región, ¿cuántos son esos clientes frecuentes y cuál es el total medio de cada uno?",
+        "pipe.d2": "En SQL tradicional, la primera consulta se convierte en una CTE, y la nueva lógica va debajo de ella:",
+        "pipe.d3": "Con pipes, la consulta anterior sigue igual: entran dos etapas antes del <code>ORDER BY</code>, que pasa a ordenar por el total medio:",
+        "pipe.d4": "Cada línea es un paso: filtra, agrega por cliente, vuelve a filtrar, une con clientes, agrega por región, ordena. No hay CTE ni <code>HAVING</code>.",
+        "pipe.h5": "EXTEND, DROP y un atajo para depurar",
+        "pipe.e1": "<strong>EXTEND</strong> añade una columna sin repetir las demás. <strong>DROP</strong> quita una columna sin listar las que quedan:",
+        "pipe.e2": "En Databricks, <code>SELECT * EXCEPT (...)</code> ya resolvía parte de esto. La diferencia es que <code>EXTEND</code> y <code>DROP</code> funcionan en medio de la cadena, en cualquier etapa.",
+        "pipe.e3": "<strong>Para depurar,</strong> todo tramo que termina antes de un <code>|&gt;</code> es una consulta completa. Para ver un resultado intermedio, ejecuta solo las primeras líneas. En la versión con CTE, hay que cambiar el <code>SELECT</code> final o copiar el bloque de la CTE a otra consulta.",
+        "pipe.h6": "El plan de ejecución es el mismo",
+        "pipe.f1": "Ejecuté <code>EXPLAIN FORMATTED</code> en las dos versiones de la consulta por región. Los planes físicos tienen los mismos 24 operadores, en el mismo orden; solo cambian los identificadores internos. El optimizador convierte las dos escrituras en el mismo plan:",
+        "pipe.lab.plan": "Plan físico, resumido",
+        "pipe.f2": "El resultado también es el mismo: 5 regiones, con los mismos totales en las dos versiones. El pipe cambia la escritura, no el rendimiento.",
+        "pipe.ag.h": "Para un agente de AI, cada etapa es una línea más",
+        "pipe.ag1": "Después de años empezando por el <code>SELECT</code>, no cambiar tu forma de escribir tiene sentido: el plan es el mismo, y el equipo ya lee el SQL tradicional. Pero, cuando quien escribe es un agente de AI, el pipe encaja con su forma de trabajar.",
+        "pipe.ag2": "Un agente arma la consulta por intentos: escribe una etapa, la ejecuta, revisa el resultado y agrega la siguiente. Con pipes, cada etapa nueva es una línea al final, y todo fragmento hasta un <code>|&gt;</code> ya se ejecuta solo. Con CTE, la pregunta nueva cambia la estructura: la consulta anterior se convierte en un bloque <code>WITH</code>, y la lógica nueva va debajo.",
+        "pipe.ag3": "Para ver si esto pesa en la cuenta de tokens, conté los tokens de las consultas de este post con el tokenizador <code>o200k_base</code>, de la biblioteca tiktoken. Con <code>cl100k_base</code>, las diferencias quedaron a 1 punto porcentual de estas:",
+        "pipe.ag.t": "<thead><tr><th>Consulta</th><th>Tradicional</th><th>Pipe</th><th>Diferencia</th></tr></thead><tbody><tr><td>Una etapa: clientes frecuentes</td><td>43</td><td>48</td><td>pipe 12% mayor</td></tr><tr><td>Dos etapas: por región</td><td>101</td><td>87</td><td>pipe 14% menor</td></tr><tr><td>Solo lo que cambia de la primera a la segunda</td><td>56</td><td>45</td><td>pipe 20% menor</td></tr></tbody>",
+        "pipe.ag4": "El ahorro es pequeño, y en la consulta de una etapa el pipe gastó más: el <code>|&gt;</code> también cuesta tokens. La diferencia a favor del pipe apareció en la consulta de dos etapas y, sobre todo, en lo que cambia de una pregunta a la otra (líneas nuevas o modificadas, sin contar la indentación): ahí el agente solo agrega líneas, en vez de reestructurar la consulta.",
+        "pipe.ag5": "Google, que creó la sintaxis, defiende la misma idea. En el anuncio del pipe en BigQuery, afirma que es más fácil para un LLM generar consultas con pipe y que un asistente puede sugerir cambios en un operador, en lugar de en toda la consulta. El anuncio no trae números; por eso el conteo de arriba.",
+        "pipe.h7": "Cuándo no vale la pena",
+        "pipe.glist": "<li><strong>Consultas de un paso.</strong> Un <code>SELECT</code> con <code>WHERE</code> no queda más claro con pipes.</li><li><strong>SQL que se ejecuta fuera de Databricks.</strong> Muchas bases de datos y Spark anterior a la versión 4.0 no reconocen la sintaxis.</li><li><strong>Las herramientas del equipo.</strong> Formateadores, linters y herramientas de BI pueden no entender <code>|&gt;</code>. Prueba las tuyas antes de adoptarlo.</li>",
+        "pipe.h8": "Qué saber antes de adoptarlo",
+        "pipe.hlist": "<li>Funciona en Databricks SQL y en Databricks Runtime 16.2 o posterior. En Apache Spark, la sintaxis llegó en la versión 4.0.</li><li>En Databricks Runtime 18.0 o posterior, se puede usar <code>|</code> en lugar de <code>|&gt;</code>.</li><li>En 18.0 o posterior, <code>|&gt; SELECT</code> también acepta agregación con <code>GROUP BY</code>. Antes de eso, usa <code>|&gt; AGGREGATE</code>.</li><li>Se pueden mezclar: cualquier consulta, incluso una con <code>SELECT</code> tradicional, puede recibir etapas con pipes al final. La adopción puede ser gradual.</li><li>La sintaxis nació en Google, que la describió en un artículo de 2024 y la llevó a BigQuery.</li><li><strong>Con agentes de AI,</strong> pide este formato en las instrucciones del agente y revisa el resultado. La sintaxis es reciente, y un modelo puede inventar un operador que no existe.</li>",
+        "pipe.h9": "Lo que ganas",
+        "pipe.i1": "Una consulta que se lee de arriba abajo, en el orden en que se ejecuta. Para responder una pregunta nueva, añades líneas en lugar de reescribir la consulta en CTE. Y cualquier etapa se puede revisar por separado.",
+        "pipe.t1": "<b>Cómo funciona</b>La consulta empieza por el <code>FROM</code>, y cada <code>|&gt;</code> recibe el resultado de la etapa anterior; un <code>WHERE</code> después del <code>AGGREGATE</code> sustituye al <code>HAVING</code>.",
+        "pipe.t2": "<b>Rendimiento</b>Las dos escrituras generan el mismo plan de ejecución: el pipe cambia la lectura de la consulta, no el rendimiento.",
+        "pipe.t3": "<b>Agentes de AI</b>En la consulta de dos etapas, el pipe usó un 14% menos de tokens, y cada pregunta nueva se convierte en líneas al final, sin reestructurar la consulta. En la de una etapa, usó un 12% más."
+      }
+    };
+  </script>
+  <script src="../assets/js/i18n.js"></script>
+</head>
+<body>
+
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
+        <a href="../index.html" data-i18n="nav.home">Home</a>
+        <a href="../sobre.html" data-i18n="nav.about">Sobre</a>
+        <a href="../blog.html" aria-current="page">Blog</a>
+      </nav>
+      <div class="lang" data-lang-menu>
+        <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
+          <img class="flag" src="../assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+          <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+        </button>
+        <ul class="lang-list" id="lang-list" role="menu" hidden>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="../assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="../assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="../assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+        </ul>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <article>
+      <header class="article-head">
+        <div class="wrap">
+          <nav class="crumbs reveal" aria-label="Trilha" data-i18n-attr="aria-label:art.crumbs"><a href="../blog.html">← Blog</a></nav>
+          <h1 class="reveal" data-i18n="post.pipe.t">Pipe SQL: Uma Nova Forma de Escrever Consultas</h1>
+          <p class="lede reveal" data-i18n="pipe.lede">Talvez você não queira mudar a forma de escrever consultas, mas os seus agentes de AI têm motivo para mudar. Com o operador <code>|&gt;</code>, a consulta cresce linha a linha, o plano de execução não muda, e, na consulta maior, o pipe usou 14% menos tokens.</p>
+          <div class="byline reveal">
+            <img class="avatar" src="../assets/img/avatar.png" alt="" width="42" height="42">
+            <div>
+              <strong>Jean Martins</strong>
+              <span><time datetime="2025-04-06">06 abr 2025</time> · <span data-i18n="pipe.time">8 min de leitura</span></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="wrap prose-wrap">
+        <div class="prose">
+          <p data-i18n="pipe.p1">Todo SQL tem duas ordens: a que a gente escreve (<code>SELECT</code>, <code>FROM</code>, <code>WHERE</code>) e a que o banco executa (<code>FROM</code>, <code>WHERE</code>, <code>SELECT</code>). Enquanto a consulta é pequena, tanto faz. Quando ela cresce, a diferença vira CTE em cima de CTE.</p>
+          <p data-i18n="pipe.p2">Desde o Databricks Runtime 16.2, dá para escrever na ordem de execução, com o operador <code>|&gt;</code>. Reescrevi uma consulta com CTE usando pipe, comparei o plano de execução das duas e contei os tokens. O plano é o mesmo, e o que muda é a escrita: na consulta maior, o pipe usou 14% menos tokens.</p>
+
+          <h2 data-i18n="pipe.h1">A ordem que você escreve não é a ordem que o banco executa</h2>
+          <p data-i18n="pipe.a1">Uma consulta comum começa pelo <code>SELECT</code>. O banco começa pelo <code>FROM</code>: lê a tabela, filtra com o <code>WHERE</code>, agrupa, filtra de novo com o <code>HAVING</code>, calcula o <code>SELECT</code> e só então ordena.</p>
+          <p data-i18n="pipe.a2">Com pipe, a consulta começa pelo <code>FROM</code>, e cada <code>|&gt;</code> recebe o resultado da etapa anterior. A ordem do texto passa a ser a ordem da execução.</p>
+
+          <h2 data-i18n="pipe.h2">Quando a consulta cresce, essa diferença cobra o preço</h2>
+          <p data-i18n="pipe.b1">Três sintomas aparecem cedo:</p>
+          <ul data-i18n="pipe.blist"><li>O filtro depois da agregação precisa de outra palavra, o <code>HAVING</code>.</li><li>Um alias criado no <code>SELECT</code> não vale no <code>WHERE</code> da mesma consulta.</li><li>Para usar o resultado de uma agregação em outra, a saída é uma subconsulta ou uma CTE. A leitura passa a pular de bloco em bloco.</li></ul>
+
+          <h2 data-i18n="pipe.h11">Os exemplos usam duas tabelas de teste</h2>
+          <p data-i18n="pipe.c1">As tabelas são <code>pedidos</code> (pedido_id, cliente_id, status, valor) e <code>clientes</code> (cliente_id, nome, regiao). Rodei todos os exemplos com elas no Apache Spark 4.3 local, em dezembro de 2026.</p>
+          <p data-i18n="pipe.k1">O código cria as duas no schema atual, com dados aleatórios e sementes fixas: 1.000 clientes e 5.000 pedidos.</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">CREATE OR REPLACE TABLE</span> <span class="tok-n">clientes</span> <span class="tok-k">AS</span>
+<span class="tok-k">SELECT</span> id <span class="tok-k">AS</span> cliente_id,
+       concat(<span class="tok-s">'Cliente '</span>, id) <span class="tok-k">AS</span> nome,
+       element_at(array(<span class="tok-s">'Sul'</span>, <span class="tok-s">'Sudeste'</span>, <span class="tok-s">'Nordeste'</span>, <span class="tok-s">'Norte'</span>, <span class="tok-s">'Centro-Oeste'</span>),
+                  <span class="tok-k">CAST</span>(id % <span class="tok-f">5</span> <span class="tok-k">AS INT</span>) + <span class="tok-f">1</span>) <span class="tok-k">AS</span> regiao
+<span class="tok-k">FROM</span> range(<span class="tok-f">1</span>, <span class="tok-f">1001</span>);
+
+<span class="tok-k">CREATE OR REPLACE TABLE</span> <span class="tok-n">pedidos</span> <span class="tok-k">AS</span>
+<span class="tok-k">SELECT</span> id <span class="tok-k">AS</span> pedido_id,
+       <span class="tok-k">CAST</span>(<span class="tok-f">1</span> + floor(rand(<span class="tok-f">42</span>) * <span class="tok-f">1000</span>) <span class="tok-k">AS BIGINT</span>) <span class="tok-k">AS</span> cliente_id,
+       <span class="tok-k">CASE WHEN</span> rand(<span class="tok-f">7</span>) &lt; <span class="tok-f">0.8</span> <span class="tok-k">THEN</span> <span class="tok-s">'pago'</span> <span class="tok-k">ELSE</span> <span class="tok-s">'cancelado'</span> <span class="tok-k">END AS</span> status,
+       <span class="tok-k">ROUND</span>(<span class="tok-f">50</span> + rand(<span class="tok-f">13</span>) * <span class="tok-f">950</span>, <span class="tok-f">2</span>) <span class="tok-k">AS</span> valor
+<span class="tok-k">FROM</span> range(<span class="tok-f">1</span>, <span class="tok-f">5001</span>);</code></pre>
+
+          <h2 data-i18n="pipe.h3">Com pipe, a consulta cresce para baixo</h2>
+          <p data-i18n="pipe.c2">Primeira pergunta: quais clientes têm mais de três pedidos pagos?</p>
+
+          <div class="code-label"><span data-i18n="pipe.lab.classic">SQL tradicional</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">SELECT</span> cliente_id, <span class="tok-k">COUNT</span>(*) <span class="tok-k">AS</span> qtd, <span class="tok-k">SUM</span>(valor) <span class="tok-k">AS</span> total
+<span class="tok-k">FROM</span> <span class="tok-n">pedidos</span>
+<span class="tok-k">WHERE</span> status = <span class="tok-s">'pago'</span>
+<span class="tok-k">GROUP BY</span> cliente_id
+<span class="tok-k">HAVING</span> <span class="tok-k">COUNT</span>(*) &gt; <span class="tok-f">3</span>
+<span class="tok-k">ORDER BY</span> total <span class="tok-k">DESC</span>;</code></pre>
+
+          <div class="code-label"><span>Pipe SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">FROM</span> <span class="tok-n">pedidos</span>
+<span class="tok-k">|&gt; WHERE</span> status = <span class="tok-s">'pago'</span>
+<span class="tok-k">|&gt; AGGREGATE</span> <span class="tok-k">COUNT</span>(*) <span class="tok-k">AS</span> qtd, <span class="tok-k">SUM</span>(valor) <span class="tok-k">AS</span> total <span class="tok-k">GROUP BY</span> cliente_id
+<span class="tok-k">|&gt; WHERE</span> qtd &gt; <span class="tok-f">3</span>
+<span class="tok-k">|&gt; ORDER BY</span> total <span class="tok-k">DESC</span>;</code></pre>
+
+          <p data-i18n="pipe.c3">O <code>HAVING</code> some: um <code>WHERE</code> depois do <code>AGGREGATE</code> faz o mesmo papel. E o <code>qtd</code> criado na agregação já pode ser usado na linha seguinte.</p>
+
+          <h2 data-i18n="pipe.h4">A mesma pergunta, com CTE e com pipe</h2>
+          <p data-i18n="pipe.d1">Agora a pergunta cresce: por região, quantos são esses clientes frequentes e qual é o total médio de cada um?</p>
+          <p data-i18n="pipe.d2">No SQL tradicional, a primeira consulta vira uma CTE, e a nova lógica vai para baixo dela:</p>
+
+          <div class="code-label"><span data-i18n="pipe.lab.cte">SQL tradicional, com CTE</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">WITH</span> <span class="tok-n">frequentes</span> <span class="tok-k">AS</span> (
+  <span class="tok-k">SELECT</span> cliente_id, <span class="tok-k">COUNT</span>(*) <span class="tok-k">AS</span> qtd, <span class="tok-k">SUM</span>(valor) <span class="tok-k">AS</span> total
+  <span class="tok-k">FROM</span> <span class="tok-n">pedidos</span>
+  <span class="tok-k">WHERE</span> status = <span class="tok-s">'pago'</span>
+  <span class="tok-k">GROUP BY</span> cliente_id
+  <span class="tok-k">HAVING</span> <span class="tok-k">COUNT</span>(*) &gt; <span class="tok-f">3</span>
+)
+<span class="tok-k">SELECT</span> c.regiao,
+       <span class="tok-k">COUNT</span>(*) <span class="tok-k">AS</span> clientes_frequentes,
+       <span class="tok-k">AVG</span>(f.total) <span class="tok-k">AS</span> total_medio
+<span class="tok-k">FROM</span> <span class="tok-n">frequentes</span> <span class="tok-k">AS</span> f
+<span class="tok-k">JOIN</span> <span class="tok-n">clientes</span> <span class="tok-k">AS</span> c <span class="tok-k">USING</span> (cliente_id)
+<span class="tok-k">GROUP BY</span> c.regiao
+<span class="tok-k">ORDER BY</span> total_medio <span class="tok-k">DESC</span>;</code></pre>
+
+          <p data-i18n="pipe.d3">Com pipe, a consulta anterior continua igual: entram duas etapas antes do <code>ORDER BY</code>, que passa a ordenar pelo total médio:</p>
+
+          <div class="code-label"><span>Pipe SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">FROM</span> <span class="tok-n">pedidos</span>
+<span class="tok-k">|&gt; WHERE</span> status = <span class="tok-s">'pago'</span>
+<span class="tok-k">|&gt; AGGREGATE</span> <span class="tok-k">COUNT</span>(*) <span class="tok-k">AS</span> qtd, <span class="tok-k">SUM</span>(valor) <span class="tok-k">AS</span> total <span class="tok-k">GROUP BY</span> cliente_id
+<span class="tok-k">|&gt; WHERE</span> qtd &gt; <span class="tok-f">3</span>
+<span class="tok-k">|&gt; JOIN</span> <span class="tok-n">clientes</span> <span class="tok-k">USING</span> (cliente_id)
+<span class="tok-k">|&gt; AGGREGATE</span> <span class="tok-k">COUNT</span>(*) <span class="tok-k">AS</span> clientes_frequentes, <span class="tok-k">AVG</span>(total) <span class="tok-k">AS</span> total_medio
+   <span class="tok-k">GROUP BY</span> regiao
+<span class="tok-k">|&gt; ORDER BY</span> total_medio <span class="tok-k">DESC</span>;</code></pre>
+
+          <p data-i18n="pipe.d4">Cada linha é um passo: filtra, agrega por cliente, filtra de novo, junta com clientes, agrega por região, ordena. Não há CTE nem <code>HAVING</code>.</p>
+
+          <h2 data-i18n="pipe.h5">EXTEND, DROP e um atalho para depurar</h2>
+          <p data-i18n="pipe.e1"><strong>EXTEND</strong> acrescenta uma coluna sem repetir as outras. <strong>DROP</strong> tira uma coluna sem listar as que ficam:</p>
+
+          <div class="code-label"><span>Pipe SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">FROM</span> <span class="tok-n">pedidos</span>
+<span class="tok-k">|&gt; EXTEND</span> <span class="tok-k">ROUND</span>(valor * <span class="tok-f">0.9</span>, <span class="tok-f">2</span>) <span class="tok-k">AS</span> valor_com_desconto
+<span class="tok-k">|&gt; DROP</span> status
+<span class="tok-k">|&gt; LIMIT</span> <span class="tok-f">10</span>;</code></pre>
+
+          <p data-i18n="pipe.e2">No Databricks, o <code>SELECT * EXCEPT (...)</code> já resolvia parte disso. A diferença é que o <code>EXTEND</code> e o <code>DROP</code> funcionam no meio da cadeia, em qualquer etapa.</p>
+          <p data-i18n="pipe.e3"><strong>Para depurar,</strong> todo trecho que termina antes de um <code>|&gt;</code> é uma consulta completa. Para ver o resultado do meio, rode só as primeiras linhas. Na versão com CTE, é preciso trocar o <code>SELECT</code> final ou copiar o bloco da CTE para outra consulta.</p>
+
+          <h2 data-i18n="pipe.h6">O plano de execução é o mesmo</h2>
+          <p data-i18n="pipe.f1">Rodei <code>EXPLAIN FORMATTED</code> nas duas versões da consulta por região. Os planos físicos têm os mesmos 24 operadores, na mesma ordem; só mudam os identificadores internos. O otimizador transforma as duas escritas no mesmo plano:</p>
+
+          <div class="code-label"><span data-i18n="pipe.lab.plan">Plano físico, resumido</span><span>Spark 4.3</span></div>
+<pre><code>AdaptiveSparkPlan
++- Sort
+   +- Exchange
+      +- HashAggregate                    -- GROUP BY regiao
+         +- Exchange
+            +- HashAggregate
+               +- Project
+                  +- BroadcastHashJoin Inner BuildRight
+                     :- Project
+                     :  +- Filter                -- qtd &gt; 3
+                     :     +- HashAggregate     -- GROUP BY cliente_id
+                     :        +- Exchange
+                     :           +- HashAggregate
+                     :              +- Project
+                     :                 +- Filter   -- status = 'pago'
+                     :                    +- Scan pedidos
+                     +- BroadcastExchange
+                        +- Scan clientes</code></pre>
+
+          <p data-i18n="pipe.f2">O resultado também é o mesmo: 5 regiões, com os mesmos totais nas duas versões. O pipe muda a escrita, não o desempenho.</p>
+
+          <h2 data-i18n="pipe.ag.h">Para um agente de AI, cada etapa é uma linha a mais</h2>
+          <p data-i18n="pipe.ag1">Depois de anos começando pelo <code>SELECT</code>, não mudar o jeito de escrever faz sentido: o plano é o mesmo, e o time já lê o SQL tradicional. Mas, quando quem escreve é um agente de AI, o pipe combina com o jeito como ele trabalha.</p>
+          <p data-i18n="pipe.ag2">Um agente monta a consulta por tentativas: escreve uma etapa, roda, confere o resultado e acrescenta a próxima. Com pipe, cada etapa nova é uma linha no fim, e todo trecho até um <code>|&gt;</code> já roda sozinho. Com CTE, a pergunta nova mexe na estrutura: a consulta anterior vira um bloco <code>WITH</code>, e a lógica nova vai para baixo dele.</p>
+          <p data-i18n="pipe.ag3">Para ver se isso pesa na conta de tokens, contei os tokens das consultas deste post com o tokenizador <code>o200k_base</code>, da biblioteca tiktoken. Com o <code>cl100k_base</code>, as diferenças ficaram a 1 ponto percentual destas:</p>
+          <table data-i18n="pipe.ag.t"><thead><tr><th>Consulta</th><th>Tradicional</th><th>Pipe</th><th>Diferença</th></tr></thead><tbody><tr><td>Uma etapa: clientes frequentes</td><td>43</td><td>48</td><td>pipe 12% maior</td></tr><tr><td>Duas etapas: por região</td><td>101</td><td>87</td><td>pipe 14% menor</td></tr><tr><td>Só o que muda da primeira para a segunda</td><td>56</td><td>45</td><td>pipe 20% menor</td></tr></tbody></table>
+          <p data-i18n="pipe.ag4">A economia é pequena, e na consulta de uma etapa o pipe gastou mais: o <code>|&gt;</code> também custa tokens. A diferença a favor do pipe apareceu na consulta de duas etapas e, principalmente, no que muda de uma pergunta para a outra (linhas novas ou alteradas, sem contar a indentação): é ali que o agente só acrescenta linhas, em vez de reestruturar a consulta.</p>
+          <p data-i18n="pipe.ag5">O Google, que criou a sintaxe, defende a mesma ideia. No anúncio do pipe no BigQuery, afirma que é mais fácil para um LLM gerar consultas com pipe e que um assistente pode sugerir mudanças em um operador, em vez de na consulta inteira. O anúncio não traz números; por isso a contagem acima.</p>
+
+          <h2 data-i18n="pipe.h7">Quando não vale a pena</h2>
+          <ul data-i18n="pipe.glist"><li><strong>Consultas de um passo.</strong> Um <code>SELECT</code> com <code>WHERE</code> não fica mais claro com pipe.</li><li><strong>SQL que roda fora do Databricks.</strong> Muitos bancos e o Spark anterior à versão 4.0 não reconhecem a sintaxe.</li><li><strong>Ferramentas do time.</strong> Formatadores, linters e ferramentas de BI podem não entender <code>|&gt;</code>. Teste as suas antes de adotar.</li></ul>
+
+          <h2 data-i18n="pipe.h8">O que saber antes de adotar</h2>
+          <ul data-i18n="pipe.hlist"><li>Funciona no Databricks SQL e no Databricks Runtime 16.2 ou mais novo. No Apache Spark, a sintaxe chegou na versão 4.0.</li><li>No Databricks Runtime 18.0 ou mais novo, dá para usar <code>|</code> no lugar de <code>|&gt;</code>.</li><li>No 18.0 ou mais novo, o <code>|&gt; SELECT</code> também aceita agregação com <code>GROUP BY</code>. Antes disso, use o <code>|&gt; AGGREGATE</code>.</li><li>Dá para misturar: qualquer consulta, até uma com <code>SELECT</code> tradicional, pode ganhar etapas com pipe no fim. A adoção pode ser aos poucos.</li><li>A sintaxe nasceu no Google, que a descreveu num artigo de 2024 e a levou para o BigQuery.</li><li><strong>Com agentes de AI,</strong> peça esse formato nas instruções do agente e confira o resultado. A sintaxe é recente, e um modelo pode inventar um operador que não existe.</li></ul>
+
+          <h2 data-i18n="pipe.h9">O que você ganha</h2>
+          <p data-i18n="pipe.i1">Uma consulta que se lê de cima para baixo, na ordem em que roda. Para responder a uma pergunta nova, você acrescenta linhas em vez de reescrever a consulta em CTEs. E qualquer etapa pode ser conferida sozinha.</p>
+
+          <h2><span data-i18n="art.sum">Resumo</span> <span class="h-aside">(<abbr class="tip" tabindex="0" data-tip="Do inglês “Too Long; Didn’t Read”: longo demais, não li. É o resumo para quem tem pressa." data-i18n-attr="data-tip:art.sum.tip">TL;DR</abbr>)</span></h2>
+          <div class="tldr">
+            <div data-i18n="pipe.t1"><b>Como funciona</b>A consulta começa pelo <code>FROM</code>, e cada <code>|&gt;</code> recebe o resultado da etapa anterior; um <code>WHERE</code> depois do <code>AGGREGATE</code> substitui o <code>HAVING</code>.</div>
+            <div data-i18n="pipe.t2"><b>Desempenho</b>As duas escritas geram o mesmo plano de execução: o pipe muda a leitura da consulta, não o desempenho.</div>
+            <div data-i18n="pipe.t3"><b>Agentes de AI</b>Na consulta de duas etapas, o pipe usou 14% menos tokens, e cada pergunta nova vira linhas no fim, sem reestruturar a consulta. Na de uma etapa, usou 12% mais.</div>
+          </div>
+
+          <h2 data-i18n="art.h6">Referências</h2>
+          <ul class="refs">
+            <li><a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-pipeline" rel="noopener" target="_blank">Databricks: SQL pipeline syntax</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-pipeop" rel="noopener" target="_blank">Databricks: Piped operation</a></li>
+            <li><a href="https://www.databricks.com/blog/introducing-apache-spark-40" rel="noopener" target="_blank">Databricks: Introducing Apache Spark 4.0</a></li>
+            <li><a href="https://research.google/pubs/sql-has-problems-we-can-fix-them-pipe-syntax-in-sql/" rel="noopener" target="_blank">Google Research: SQL Has Problems. We Can Fix Them: Pipe Syntax In SQL (VLDB 2024)</a></li>
+            <li><a href="https://cloud.google.com/bigquery/docs/reference/standard-sql/pipe-syntax" rel="noopener" target="_blank">Google Cloud: BigQuery pipe syntax</a></li>
+            <li><a href="https://cloud.google.com/blog/products/data-analytics/simplify-your-sql-with-pipe-syntax-in-bigquery-and-cloud-logging" rel="noopener" target="_blank">Google Cloud: Revolutionizing SQL with pipe syntax (2024)</a></li>
+            <li><a href="https://github.com/openai/tiktoken" rel="noopener" target="_blank">tiktoken (o200k_base e cl100k_base)</a></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../assets/js/site.js" defer></script>
+</body>
+</html>

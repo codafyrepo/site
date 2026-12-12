@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blog — CodaFy</title>
+  <meta name="description" content="Notas técnicas sobre Databricks, engenharia de dados e inteligência artificial." data-i18n-attr="content:blog.desc">
+  <meta name="theme-color" content="#F3F2F5">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body>
+
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
+        <a href="index.html" data-i18n="nav.home">Home</a>
+        <a href="sobre.html" data-i18n="nav.about">Sobre</a>
+        <a href="blog.html" aria-current="page">Blog</a>
+      </nav>
+      <div class="lang" data-lang-menu>
+        <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
+          <img class="flag" src="assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+          <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+        </button>
+        <ul class="lang-list" id="lang-list" role="menu" hidden>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+        </ul>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-head">
+      <div class="wrap">
+        <p class="eyebrow reveal"><span class="dash"></span>Blog</p>
+        <h1 class="reveal" data-i18n="blog.h1">Informações Sobre <mark>Data <span class="amp">&amp;</span> AI</mark></h1>
+        <p class="lede reveal" data-i18n="blog.lede">Novidades, análises e experimentos sobre Databricks, engenharia de dados e inteligência artificial, para você acompanhar o que muda.</p>
+      </div>
+    </section>
+
+    <section class="wrap" style="padding-bottom:110px">
+      <div class="blog-filter reveal" role="group" aria-label="Categorias" data-i18n-attr="aria-label:blog.cats">
+        <button class="chip" type="button" data-filter="all" aria-pressed="true" data-i18n="blog.all">Todos</button>
+        <button class="chip" type="button" data-filter="databricks" aria-pressed="false">Databricks</button>
+        <button class="chip" type="button" data-filter="de" aria-pressed="false">Data Engineering</button>
+      </div>
+
+      <a class="featured reveal" href="posts/pipe-sql-databricks.html" data-cat="databricks">
+        <div class="cover cover--pipe" aria-hidden="true"></div>
+        <div class="body">
+          <div class="post-meta"><time datetime="2025-04-06">06 abr 2025</time><span class="sep"></span>8 min<span class="sep"></span>Databricks</div>
+          <h2 data-i18n="post.pipe.t">Pipe SQL: Uma Nova Forma de Escrever Consultas</h2>
+          <p data-i18n="post.pipe.d">Talvez você não queira mudar a forma de escrever SQL, mas seus agentes de AI têm motivo: com pipe, o plano não muda e a consulta maior usou 14% menos tokens.</p>
+          <span class="link-arrow" data-i18n="blog.read">Ler artigo <span>→</span></span>
+        </div>
+      </a>
+
+      <div class="post-grid">
+        <a class="post-card reveal" href="posts/spark-sql-dataframe.html" data-cat="de">
+          <div class="cover cover--sqldf" aria-hidden="true"></div>
+          <div class="body">
+            <div class="post-meta"><time datetime="2025-05-25">25 mai 2025</time><span class="sep"></span>2 min<span class="sep"></span>Data Engineering</div>
+            <h3 data-i18n="post.sqd.t">Menos Temp Views com DataFrame como Argumento</h3>
+            <p data-i18n="post.sqd.d">O DataFrame entra direto como argumento do spark.sql, e o filtro entra como parâmetro. Evitando múltiplas temp views e entrada maliciosa de dados.</p>
+          </div>
+        </a>
+        <a class="post-card reveal" href="posts/threads-spark.html" data-cat="de">
+          <div class="cover cover--threads" aria-hidden="true"></div>
+          <div class="body">
+            <div class="post-meta"><time datetime="2025-04-27">27 abr 2025</time><span class="sep"></span>6 min<span class="sep"></span>Data Engineering</div>
+            <h3 data-i18n="post.thr.t">Threads no Spark: Quando e Por Que Usar</h3>
+            <p data-i18n="post.thr.d">Processamento distribuído e threads não são a mesma coisa. O ThreadPoolExecutor paraleliza a espera no driver: benefícios, quando usar e quando evitar.</p>
+          </div>
+        </a>
+        <a class="post-card reveal" href="posts/scd-auto-cdc.html" data-cat="databricks">
+          <div class="cover cover--scd" aria-hidden="true"></div>
+          <div class="body">
+            <div class="post-meta"><time datetime="2025-04-26">26 abr 2025</time><span class="sep"></span>5 min<span class="sep"></span>Databricks</div>
+            <h3 data-i18n="post.scd.t">SCD Tipo 2 a partir de Snapshot com AUTO CDC</h3>
+            <p data-i18n="post.scd.d">Se a sua fonte só entrega o estado atual, o histórico parece exigir MERGE escrito à mão, mas não exige: o pipeline compara as fotos e fecha cada versão antiga.</p>
+          </div>
+        </a>
+        <a class="post-card reveal" href="posts/custos-databricks.html" data-cat="databricks">
+          <div class="cover cover--costs" aria-hidden="true"></div>
+          <div class="body">
+            <div class="post-meta"><time datetime="2025-04-26">26 abr 2025</time><span class="sep"></span>8 min<span class="sep"></span>Databricks</div>
+            <h3 data-i18n="post.cst.t">Custos no Databricks: 7 Ajustes de Configuração</h3>
+            <p data-i18n="post.cst.d">Se a fatura do Databricks subiu, otimizar código parece o caminho, mas muito do custo vem da configuração: stream ligado 24 horas para um relatório diário.</p>
+          </div>
+        </a>
+        <a class="post-card reveal" href="posts/python-data-source.html" data-cat="de">
+          <div class="cover cover--source" aria-hidden="true"></div>
+          <div class="body">
+            <div class="post-meta"><time datetime="2025-02-20">20 fev 2025</time><span class="sep"></span>7 min<span class="sep"></span>Data Engineering</div>
+            <h3 data-i18n="post.pds.t">Python Data Source: Um Formato Próprio no spark.read</h3>
+            <p data-i18n="post.pds.d">Talvez você nunca precise de um formato próprio no Spark, mas vale saber como ele funciona: duas classes em Python definem o nome, o schema e a leitura.</p>
+          </div>
+        </a>
+        <a class="post-card reveal" href="posts/service-principal-github.html" data-cat="databricks">
+          <div class="cover cover--git" aria-hidden="true"></div>
+          <div class="body">
+            <div class="post-meta"><time datetime="2025-02-11">11 fev 2025</time><span class="sep"></span>5 min<span class="sep"></span>Databricks</div>
+            <h3 data-i18n="post.spg.t">Service Principal e GitHub: Credencial Git para Jobs</h3>
+            <p data-i18n="post.spg.d">Você configurou o GitHub no seu usuário, mas o job roda com service principal: sem credencial própria, o checkout falha com Missing Git provider credentials.</p>
+          </div>
+        </a>
+        <a class="post-card reveal" href="posts/imputer-pyspark.html" data-cat="de">
+          <div class="cover cover--imputer" aria-hidden="true"></div>
+          <div class="body">
+            <div class="post-meta"><time datetime="2023-03-11">11 mar 2023</time><span class="sep"></span>4 min<span class="sep"></span>Data Engineering</div>
+            <h3 data-i18n="post.imp.t">Imputer no PySpark: Nulos pela Média, Mediana ou Moda</h3>
+            <p data-i18n="post.imp.d">Você preenche nulos com fillna(0), mas o zero entra na conta: no teste, a média caiu de 22,4 para 18,7. O Imputer usa a média, a mediana ou a moda da coluna.</p>
+          </div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/js/site.js" defer></script>
+</body>
+</html>

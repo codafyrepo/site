@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="about.title">Sobre — CodaFy</title>
+  <meta name="description" content="A CodaFy é uma iniciativa voltada ao compartilhamento de conhecimento técnico em Data &amp; AI, com Databricks como especialidade." data-i18n-attr="content:about.desc">
+  <meta name="theme-color" content="#F3F2F5">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body>
+
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
+        <a href="index.html" data-i18n="nav.home">Home</a>
+        <a href="sobre.html" aria-current="page" data-i18n="nav.about">Sobre</a>
+        <a href="blog.html">Blog</a>
+      </nav>
+      <div class="lang" data-lang-menu>
+        <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
+          <img class="flag" src="assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+          <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+        </button>
+        <ul class="lang-list" id="lang-list" role="menu" hidden>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+        </ul>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap about about-page">
+      <div class="reveal">
+        <p class="eyebrow"><span class="dash"></span><span data-i18n="nav.about">Sobre</span></p>
+        <h1 class="statement" data-i18n="about.statement"><span class="ln">A CodaFy é uma iniciativa</span> <span class="ln">voltada ao compartilhamento</span> <span class="ln">de conhecimento técnico em</span> <span class="ln"><mark>Data &amp; AI</mark>, com Databricks</span> <span class="ln">como especialidade.</span></h1>
+      </div>
+
+      <figure class="blueprint reveal" style="transition-delay:.1s">
+        <svg class="bp" viewBox="-7 13 108 83" role="img" aria-label="Desenho técnico do C da CodaFy" data-i18n-attr="aria-label:about.fig">
+            <defs>
+              <marker id="bp-ah" viewBox="0 0 8 8" refX="8" refY="4" markerUnits="userSpaceOnUse" markerWidth="2.2" markerHeight="2.2" orient="auto-start-reverse"><path d="M0 1L8 4L0 7Z" fill="#8B8E96"/></marker>
+              <marker id="bp-ah-pink" viewBox="0 0 8 8" refX="8" refY="4" markerUnits="userSpaceOnUse" markerWidth="2.2" markerHeight="2.2" orient="auto-start-reverse"><path d="M0 1L8 4L0 7Z" fill="#F21C78"/></marker>
+              <pattern id="bp-dots" width="1.5" height="1.5" patternUnits="userSpaceOnUse"><circle cx=".75" cy=".75" r=".2" fill="#8B8E96"/></pattern>
+              <radialGradient id="bp-fade"><stop offset=".35" stop-color="#fff" stop-opacity=".15"/><stop offset=".78" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+              <mask id="bp-mask"><circle cx="45.5" cy="55" r="34" fill="url(#bp-fade)"/></mask>
+            </defs>
+            <!-- pontilhado de fundo, centrado no C -->
+            <circle class="bp-dots" cx="45.5" cy="55" r="34" fill="url(#bp-dots)" mask="url(#bp-mask)"/>
+            <!-- linhas de centro e circunferências de construção (centro real do C: 45.5, 55) -->
+            <g class="bp-guide">
+              <path class="bp-axis" d="M10 55H81M45.5 21V89"/>
+              <circle class="bp-con" cx="45.5" cy="55" r="27.5"/>
+              <circle class="bp-con" cx="45.5" cy="55" r="19.5"/>
+              <circle class="bp-mid" cx="45.5" cy="55" r="23.5"/>
+              <circle class="bp-mark" cx="45.5" cy="55" r="1"/>
+            </g>
+            <!-- contorno do C (as três peças do logo) -->
+            <g class="bp-c">
+              <path class="bp-draw" pathLength="1" d="M51.22 28.1A27.5 27.5 0 0 1 63.9 34.56L58.55 40.51A19.5 19.5 0 0 0 49.55 35.93Z"/>
+              <path class="bp-draw" pathLength="1" d="M63.18 76.07A27.5 27.5 0 0 1 25.06 73.4L31.01 68.05A19.5 19.5 0 0 0 58.03 69.94Z"/>
+              <path class="bp-draw is-pink" pathLength="1" d="M21.68 68.75A27.5 27.5 0 0 1 45.5 27.5L45.5 35.5A19.5 19.5 0 0 0 28.61 64.75Z"/>
+            </g>
+            <!-- cortes do C: fatias que saem do centro e mostram as lacunas entre as peças -->
+            <g class="bp-cuts">
+              <path class="bp-slice" pathLength="1" d="M45.5 55L45.5 20A35 35 0 0 1 52.78 20.76Z"/><path class="bp-ray" pathLength="1" d="M49.16 20.19L49.58 16.21H58.58"/><circle class="bp-joint" cx="49.58" cy="16.21" r=".55"/><text x="59.58" y="17.26" text-anchor="start">/ 12° /</text>
+              <path class="bp-slice" pathLength="1" d="M45.5 55L19.49 78.42A35 35 0 0 1 15.19 72.5Z"/><path class="bp-ray" pathLength="1" d="M17.18 75.57L13.95 77.92H8.95"/><circle class="bp-joint" cx="13.95" cy="77.92" r=".55"/><text x="7.95" y="78.97" text-anchor="end">/ 12° /</text>
+            </g>
+            <!-- cotas -->
+            <g class="bp-dim">
+              <path class="bp-arrow" d="M45.5 55L71.34 45.59"/><path d="M71.34 45.59L75.57 44.06H90"/>
+              <text x="91" y="45.16" data-i18n="about.r1">R27,5</text>
+              <path class="bp-arrow" d="M45.5 55L64.24 60.37"/><path d="M64.24 60.37L76.26 63.82H90"/>
+              <text x="91" y="64.92" data-i18n="about.r2">R19,5</text>
+            </g>
+            <g class="bp-dim">
+              <path d="M64.57 33.82L68.92 28.99"/><path class="bp-arrow bp-arrow2" d="M52.36 22.72A33 33 0 0 1 67.58 30.48"/><text x="62.37" y="23.58" text-anchor="start">30°</text>
+              <path d="M63.82 76.83L68 81.81"/><path class="bp-arrow bp-arrow2" d="M66.71 80.28A33 33 0 0 1 20.98 77.08"/><text x="42.92" y="93.51" text-anchor="middle">88°</text>
+            </g>
+            <g class="bp-dim is-pink">
+              <path class="bp-arrow bp-arrow2" d="M16.92 71.5A33 33 0 0 1 45.5 22"/>
+              <text x="12.52" y="37.35" text-anchor="end">120°</text>
+            </g>
+          </svg>
+      </figure>
+    </section>
+  </main>
+
+  <script src="assets/js/site.js" defer></script>
+</body>
+</html>
