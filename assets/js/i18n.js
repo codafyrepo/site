@@ -71,6 +71,8 @@
       'post.pds.d': 'You may never need your own format in Spark, but it’s worth knowing how one works: two Python classes define the name, the schema and the read.',
       'post.cst.t': 'Databricks Costs: 7 Configuration Changes',
       'post.cst.d': 'If your Databricks bill went up, optimizing code looks like the fix, but much of the cost comes from configuration: a stream running 24 hours for a daily report.',
+      'post.vrb.t': 'Verbose Audit Logs: The Text of Every Command',
+      'post.vrb.d': 'You know who ran the notebook, but not what they ran: verbose audit logs record the text of every command, including what shouldn’t be in the code.',
 
       'art.crumbs': 'Breadcrumb',
       'art.h6': 'References',
@@ -146,6 +148,8 @@
       'post.pds.d': 'Quizás nunca necesites un formato propio en Spark, pero vale saber cómo funciona: dos clases en Python definen el nombre, el schema y la lectura.',
       'post.cst.t': 'Costos en Databricks: 7 Ajustes de Configuración',
       'post.cst.d': 'Si la factura de Databricks subió, optimizar el código parece el camino, pero buena parte del costo viene de la configuración: un stream encendido 24 horas para un informe diario.',
+      'post.vrb.t': 'Verbose Audit Logs: El Texto de Cada Comando',
+      'post.vrb.d': 'Sabes quién ejecutó el notebook, pero no qué ejecutó: los verbose audit logs graban el texto de cada comando, incluso lo que no debería estar en el código.',
 
       'art.crumbs': 'Ruta',
       'art.h6': 'Referencias',

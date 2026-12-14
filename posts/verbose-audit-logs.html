@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-post>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="vrb.title">Verbose Audit Logs: O Texto de Cada Comando — CodaFy</title>
+  <meta name="description" content="Você sabe quem rodou o notebook, mas não o que rodou: os verbose audit logs gravam o texto de cada comando, inclusive o que não devia estar no código." data-i18n-attr="content:vrb.desc">
+  <!-- prévia do link: início · gerado por _scripts/preparar-posts.py -->
+  <link rel="canonical" href="https://codafy.com.br/posts/verbose-audit-logs.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CodaFy">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Verbose Audit Logs: O Texto de Cada Comando">
+  <meta property="og:description" content="Você sabe quem rodou o notebook, mas não o que rodou: os verbose audit logs gravam o texto de cada comando, inclusive o que não devia estar no código.">
+  <meta property="og:url" content="https://codafy.com.br/posts/verbose-audit-logs.html">
+  <meta property="og:image" content="https://codafy.com.br/assets/img/capas/verbose-audit-logs.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Verbose Audit Logs: O Texto de Cada Comando">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="article:published_time" content="2026-12-14">
+  <!-- prévia do link: fim -->
+  <meta name="author" content="Jean Martins">
+  <!-- Rascunho: tirar o noindex ao publicar. -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#F3F2F5">
+  <link rel="icon" href="../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <script>
+    // Textos deste post em inglês e espanhol (o português fica no HTML). Ver assets/js/i18n.js.
+    window.CODAFY_I18N = {
+      en: {
+        "vrb.title": "Verbose Audit Logs: The Text of Every Command — CodaFy",
+        "vrb.desc": "You know who ran the notebook, but not what they ran: verbose audit logs record the text of every command, including what shouldn’t be in the code.",
+        "vrb.lede": "By default, the Databricks audit log records that someone ran a cell, but not what was written in it. Verbose audit logs record the text of every command, and everything in the code goes along with it.",
+        "vrb.time": "6 min read",
+        "vrb.p1": "A DELETE without a WHERE emptied the orders table. The Databricks audit log shows who submitted a command in a notebook, on which cluster and in which language. The text of the command isn’t there: to find out what ran, all that’s left is asking whoever ran it.",
+        "vrb.p2": "Verbose audit logs close that gap: with them on, every notebook cell and every query on a SQL warehouse becomes an event with the full text. Below: how to turn them on, how to query them in the <code>system.access.audit</code> table and what lands in the log along with the text.",
+        "vrb.h1": "The default audit log records the command, but not its text",
+        "vrb.p3": "Every time someone runs a cell, Databricks records the <code>submitCommand</code> event, from the <code>notebook</code> service, with the notebook, the cluster, the language and the command ID. The field with the text, <code>commandText</code>, is only filled in with verbose audit logs on.",
+        "vrb.p4": "Without the text, the investigation depends on the notebook itself. But the cell may have been edited or deleted after it ran, and the question “who ran what” has no answer in the log.",
+        "vrb.h2": "Verbose audit logs record the text of every command",
+        "vrb.p5": "With the feature on, Databricks generates events that carry the text of the command or query. The documentation lists four:",
+        "vrb.t1": "<thead><tr><th>Service</th><th>Action</th><th>When</th><th>Text</th></tr></thead><tbody><tr><td><code>notebook</code></td><td><code>runCommand</code></td><td>After a notebook cell, or a query in the new SQL editor, finishes running</td><td>Yes, with the status and the run time</td></tr><tr><td><code>jobs</code></td><td><code>runCommand</code></td><td>After a job runs a notebook cell</td><td>Yes, with the job and the run</td></tr><tr><td><code>databrickssql</code></td><td><code>commandSubmit</code></td><td>When a command is sent to a SQL warehouse</td><td>Yes</td></tr><tr><td><code>databrickssql</code></td><td><code>commandFinish</code></td><td>When the command finishes or is canceled</td><td>No: it links to the submission by <code>commandId</code></td></tr></tbody>",
+        "vrb.p6": "On top of that, the <code>submitCommand</code> event, which already existed, starts carrying <code>commandText</code>. In <code>runCommand</code>, <code>executionTime</code> comes in seconds.",
+        "vrb.h3": "Turning it on is one switch per workspace",
+        "vrb.p7": "Verbose audit logs come turned off. To turn them on, a workspace admin follows three steps:",
+        "vrb.l1": "<li>Open the workspace admin settings.</li><li>Click the <strong>Advanced</strong> tab.</li><li>Turn on <strong>Verbose Audit Logs</strong>.</li>",
+        "vrb.p8": "The switch applies to one workspace: in an account with several, turn it on in each one. Recording starts when the switch is turned on; commands run before that stay without text. And the decision isn’t final: the admin can turn the switch off at any time, the same way.",
+        "vrb.h4": "A query on system.access.audit answers who ran what",
+        "vrb.p9": "The events go to the <code>system.access.audit</code> system table, in Public Preview, which keeps the account’s audit logs. Each event’s parameters are in the <code>request_params</code> field, a map of strings. This query looks, over the last 7 days, for notebook and job commands that mention the <code>pedidos</code> (orders) table:",
+        "vrb.p10": "For queries on a SQL warehouse, change the filter to <code>service_name = 'databrickssql'</code> and <code>action_name = 'commandSubmit'</code>. System tables require Unity Catalog. By default, only users who are both account admin and metastore admin can query them; for everyone else, the admin grants USE CATALOG, USE SCHEMA and SELECT.",
+        "vrb.h5": "Turning the switch off also lands in the log",
+        "vrb.p11": "Turning the switch off stops recording the text in new events. The documentation doesn’t mention deleting what was already recorded: those events follow the table’s retention. Since any workspace admin can turn it off, each change generates an event from the <code>workspace</code> service with the <code>workspaceConfKeys</code> parameter set to <code>enableVerboseAuditLogs</code> and <code>workspaceConfValues</code> set to <code>true</code> or <code>false</code>:",
+        "vrb.p12": "The query filters by the parameter, not by the action name, because the documentation gives two names: <code>workspaceConfKeys</code>, on the verbose audit logs page, and <code>workspaceConfEdit</code>, in the audit log reference.",
+        "vrb.h6": "The command text goes into the log in full",
+        "vrb.p13": "This is the bad part: the log records whatever is written. A password pasted into the code, a token in an API call or a personal ID in a filter end up in the audit table, with more than a year of retention.",
+        "vrb.p14": "Secret redaction doesn’t solve this. Databricks tries to replace values read with <code>dbutils.secrets.get()</code> with <code>[REDACTED]</code>, but in the notebook output, and the documentation warns that it can’t fully prevent someone from seeing a secret. In the log, what shows up is the cell’s text: with a secret, the call <code>dbutils.secrets.get(\"escopo\", \"chave\")</code>; with the password written in the code, the password itself.",
+        "vrb.p15": "And whoever queries <code>system.access.audit</code> can now read everyone’s code. The table hides only a few fields with SQL definitions, such as those of views and functions, from users who aren’t account admins or members of the <code>databricks_pii_access</code> group; <code>commandText</code> isn’t one of them. Before turning it on, review who has SELECT on it and take credentials out of the code.",
+        "vrb.h8": "A powerful feature that calls for evaluation before turning it on",
+        "vrb.p16": "In my view, verbose audit logs are a powerful feature and solve specific security and audit problems, like the DELETE at the start. But their use should be carefully evaluated first, so they don’t create new problems unexpectedly, like the ones in the previous section.",
+        "vrb.p17": "If the feature is mandatory, it should be part of the workspace architecture from provisioning: the switch on from day one, credentials only in secrets and access to <code>system.access.audit</code> defined before the team starts using the workspace.",
+        "vrb.h7": "Limits",
+        "vrb.l2": "<li><strong>Not real time</strong>: system tables aren’t meant for real-time monitoring. In audit log delivery to storage, events typically arrive within 15 minutes.</li><li><strong>Retention</strong>: <code>system.access.audit</code> keeps 395 days at no cost. The account admin can set 30 to 3,650 days, and querying the table is billed as compute.</li><li><strong>Volume</strong>: every cell run, by a person or by a job, becomes an event. Queries on the table need a date filter.</li><li><strong>Size</strong>: in audit log delivery as JSON, <code>requestParams</code> over 100 KB is truncated, with <code>... truncated</code> at the end. A very long command may not arrive in full.</li><li><strong>Public Preview</strong>: <code>system.access.audit</code> is still in Public Preview. On dedicated compute, querying it requires Runtime 15.4 LTS or newer and a workspace enabled for serverless.</li><li><strong>Coverage</strong>: the documentation’s list covers notebook cells (interactive or in jobs), the new SQL editor and SQL warehouses. Job tasks that run a Python file, for example, aren’t on it.</li>",
+        "vrb.tl1": "<b>Problem</b>By default, the audit log records that a cell ran, with the notebook, cluster and language, but not the text of the command.",
+        "vrb.tl2": "<b>Solution</b>With Verbose Audit Logs on (admin settings, Advanced tab, per workspace), notebooks, jobs and SQL warehouses record <code>commandText</code> in <code>system.access.audit</code>.",
+        "vrb.tl3": "<b>Watch out</b>The text goes in full: a password in the code or personal data in a filter stays 395 days in the log. Use secrets and restrict SELECT on the table."
+      },
+      es: {
+        "vrb.title": "Verbose Audit Logs: El Texto de Cada Comando — CodaFy",
+        "vrb.desc": "Sabes quién ejecutó el notebook, pero no qué ejecutó: los verbose audit logs graban el texto de cada comando, incluso lo que no debería estar en el código.",
+        "vrb.lede": "Por defecto, el audit log de Databricks registra que alguien ejecutó una celda, pero no lo que estaba escrito en ella. Los verbose audit logs graban el texto de cada comando, y con él va todo lo que está en el código.",
+        "vrb.time": "6 min de lectura",
+        "vrb.p1": "Un DELETE sin WHERE vació la tabla de pedidos. En el audit log de Databricks aparece quién envió un comando en un notebook, en qué clúster y en qué lenguaje. El texto del comando no aparece: para saber qué se ejecutó, solo queda preguntarle a quien lo ejecutó.",
+        "vrb.p2": "Los verbose audit logs cierran ese hueco: con ellos activados, cada celda de notebook y cada consulta en un SQL warehouse se convierte en un evento con el texto completo. A continuación: cómo activarlos, cómo consultarlos en la tabla <code>system.access.audit</code> y qué entra en el log junto con el texto.",
+        "vrb.h1": "El audit log por defecto registra el comando, pero no su texto",
+        "vrb.p3": "Cada vez que alguien ejecuta una celda, Databricks registra el evento <code>submitCommand</code>, del servicio <code>notebook</code>, con el notebook, el clúster, el lenguaje y el identificador del comando. El campo con el texto, <code>commandText</code>, solo se completa con los verbose audit logs activados.",
+        "vrb.p4": "Sin el texto, la investigación depende del propio notebook. Pero la celda pudo editarse o borrarse después de la ejecución, y la pregunta “quién ejecutó qué” queda sin respuesta en el log.",
+        "vrb.h2": "Los verbose audit logs graban el texto de cada comando",
+        "vrb.p5": "Con la función activada, Databricks genera eventos que traen el texto del comando o de la consulta. La documentación enumera cuatro:",
+        "vrb.t1": "<thead><tr><th>Servicio</th><th>Acción</th><th>Cuándo</th><th>Texto</th></tr></thead><tbody><tr><td><code>notebook</code></td><td><code>runCommand</code></td><td>Después de que una celda de notebook, o una consulta en el nuevo editor de SQL, termina de ejecutarse</td><td>Sí, con el estado y el tiempo de ejecución</td></tr><tr><td><code>jobs</code></td><td><code>runCommand</code></td><td>Después de que un job ejecuta una celda de notebook</td><td>Sí, con el job y la ejecución</td></tr><tr><td><code>databrickssql</code></td><td><code>commandSubmit</code></td><td>Cuando se envía un comando a un SQL warehouse</td><td>Sí</td></tr><tr><td><code>databrickssql</code></td><td><code>commandFinish</code></td><td>Cuando el comando termina o se cancela</td><td>No: se une al envío por el <code>commandId</code></td></tr></tbody>",
+        "vrb.p6": "Además, el evento <code>submitCommand</code>, que ya existía, pasa a traer el <code>commandText</code>. En el <code>runCommand</code>, el <code>executionTime</code> viene en segundos.",
+        "vrb.h3": "Activarlo es un interruptor por workspace",
+        "vrb.p7": "Los verbose audit logs vienen desactivados. Para activarlos, un admin del workspace sigue tres pasos:",
+        "vrb.l1": "<li>Abre la configuración de admin del workspace.</li><li>Haz clic en la pestaña <strong>Advanced</strong>.</li><li>Activa <strong>Verbose Audit Logs</strong>.</li>",
+        "vrb.p8": "El interruptor vale para un workspace: en una cuenta con varios, actívalo en cada uno. El registro empieza cuando se activa; los comandos ejecutados antes siguen sin texto. Y la decisión no es definitiva: el admin puede desactivarlo en cualquier momento, por el mismo camino.",
+        "vrb.h4": "Una consulta en system.access.audit responde quién ejecutó qué",
+        "vrb.p9": "Los eventos van a la tabla de sistema <code>system.access.audit</code>, en Public Preview, que guarda los audit logs de la cuenta. Los parámetros de cada evento están en el campo <code>request_params</code>, un mapa de texto. Esta consulta busca, en los últimos 7 días, los comandos de notebook y de job que mencionan la tabla <code>pedidos</code>:",
+        "vrb.p10": "Para las consultas en SQL warehouse, cambia el filtro por <code>service_name = 'databrickssql'</code> y <code>action_name = 'commandSubmit'</code>. Las tablas de sistema exigen Unity Catalog. Por defecto, solo quien es admin de la cuenta y admin del metastore las consulta; para los demás, el admin concede USE CATALOG, USE SCHEMA y SELECT.",
+        "vrb.h5": "Desactivar el interruptor también queda en el log",
+        "vrb.p11": "Desactivar el interruptor detiene la grabación del texto en los eventos nuevos. La documentación no habla de borrar lo que ya se grabó: esos eventos siguen la retención de la tabla. Como cualquier admin del workspace puede desactivarlo, cada cambio genera un evento del servicio <code>workspace</code> con el parámetro <code>workspaceConfKeys</code> igual a <code>enableVerboseAuditLogs</code> y <code>workspaceConfValues</code> igual a <code>true</code> o <code>false</code>:",
+        "vrb.p12": "La consulta filtra por el parámetro, y no por el nombre de la acción, porque la documentación da dos nombres: <code>workspaceConfKeys</code>, en la página de los verbose audit logs, y <code>workspaceConfEdit</code>, en la referencia de los audit logs.",
+        "vrb.h6": "El texto del comando va entero al log",
+        "vrb.p13": "Es la parte mala: el log graba lo que está escrito, sea lo que sea. Una contraseña pegada en el código, un token en una llamada de API o un documento de identidad en un filtro pasan a quedar en la tabla de auditoría, con más de un año de retención.",
+        "vrb.p14": "La redacción de secrets no lo resuelve. Databricks intenta reemplazar por <code>[REDACTED]</code> los valores leídos con <code>dbutils.secrets.get()</code>, pero en la salida del notebook, y la documentación advierte que no es posible impedir del todo que alguien vea un secret. En el log aparece el texto de la celda: con secret, la llamada <code>dbutils.secrets.get(\"escopo\", \"chave\")</code>; con la contraseña escrita en el código, la propia contraseña.",
+        "vrb.p15": "Y quien consulta <code>system.access.audit</code> pasa a leer el código de todos. La tabla oculta solo algunos campos con definiciones de SQL, como los de vistas y funciones, a quien no es admin de la cuenta ni miembro del grupo <code>databricks_pii_access</code>; el <code>commandText</code> no está entre ellos. Antes de activarlo, revisa quién tiene SELECT en ella y saca las credenciales del código.",
+        "vrb.h8": "Un recurso poderoso, que pide evaluación antes de activarlo",
+        "vrb.p16": "En mi opinión, los verbose audit logs son un recurso poderoso y resuelven problemas específicos de seguridad y auditoría, como el del DELETE del comienzo. Pero su uso debe evaluarse bien antes, para que no cree problemas nuevos de forma inesperada, como los de la sección anterior.",
+        "vrb.p17": "Si el recurso es obligatorio, debe entrar en la arquitectura del workspace ya en el aprovisionamiento: el interruptor activado desde el primer día, credenciales solo en secrets y el acceso a <code>system.access.audit</code> definido antes de que el equipo empiece a usar el workspace.",
+        "vrb.h7": "Límites",
+        "vrb.l2": "<li><strong>No es tiempo real</strong>: las tablas de sistema no sirven para monitoreo en tiempo real. En la entrega de audit logs al storage, los eventos suelen llegar en hasta 15 minutos.</li><li><strong>Retención</strong>: <code>system.access.audit</code> guarda 395 días sin costo. El admin de la cuenta puede configurar de 30 a 3.650 días, y consultar la tabla se cobra como cómputo.</li><li><strong>Volumen</strong>: cada celda ejecutada, por una persona o por un job, se convierte en un evento. Las consultas en la tabla necesitan un filtro de fecha.</li><li><strong>Tamaño</strong>: en la entrega de audit logs en JSON, el <code>requestParams</code> de más de 100 KB se trunca, con <code>... truncated</code> al final. Un comando muy largo puede no llegar entero.</li><li><strong>Public Preview</strong>: <code>system.access.audit</code> aún está en Public Preview. En cómputo dedicado, consultarla exige el Runtime 15.4 LTS o más nuevo y el workspace habilitado para serverless.</li><li><strong>Cobertura</strong>: la lista de la documentación cubre celdas de notebook (interactivas o en jobs), el nuevo editor de SQL y SQL warehouses. Las tareas de job que ejecutan un archivo Python, por ejemplo, no están en ella.</li>",
+        "vrb.tl1": "<b>Problema</b>Por defecto, el audit log registra que una celda se ejecutó, con el notebook, el clúster y el lenguaje, pero no el texto del comando.",
+        "vrb.tl2": "<b>Solución</b>Con Verbose Audit Logs activado (configuración de admin, pestaña Advanced, por workspace), notebooks, jobs y SQL warehouses graban el <code>commandText</code> en <code>system.access.audit</code>.",
+        "vrb.tl3": "<b>Cuidado</b>El texto va entero: una contraseña en el código o un dato personal en un filtro quedan 395 días en el log. Usa secrets y restringe el SELECT en la tabla."
+      }
+    };
+  </script>
+  <script src="../assets/js/i18n.js"></script>
+</head>
+<body>
+
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
+        <a href="../index.html" data-i18n="nav.home">Home</a>
+        <a href="../sobre.html" data-i18n="nav.about">Sobre</a>
+        <a href="../blog.html" aria-current="page">Blog</a>
+      </nav>
+      <div class="lang" data-lang-menu>
+        <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
+          <img class="flag" src="../assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+          <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+        </button>
+        <ul class="lang-list" id="lang-list" role="menu" hidden>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="../assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="../assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="../assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+        </ul>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <article>
+      <header class="article-head">
+        <div class="wrap">
+          <nav class="crumbs reveal" aria-label="Trilha" data-i18n-attr="aria-label:art.crumbs"><a href="../blog.html">← Blog</a></nav>
+          <h1 class="reveal" data-i18n="post.vrb.t">Verbose Audit Logs: O Texto de Cada Comando</h1>
+          <p class="lede reveal" data-i18n="vrb.lede">Por padrão, o audit log do Databricks registra que alguém rodou uma célula, mas não o que estava escrito nela. Os verbose audit logs gravam o texto de cada comando, e com ele vai tudo que está no código.</p>
+          <div class="byline reveal">
+            <img class="avatar" src="../assets/img/editor-96.jpg" alt="" width="42" height="42">
+            <div>
+              <strong>Jean Martins</strong>
+              <span><time datetime="2026-12-14">14 dez 2026</time> · <span data-i18n="vrb.time">6 min de leitura</span></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="wrap prose-wrap">
+        <div class="prose">
+          <p data-i18n="vrb.p1">Um DELETE sem WHERE esvaziou a tabela de pedidos. No audit log do Databricks, aparece quem enviou um comando num notebook, em qual cluster e em que linguagem. O texto do comando não aparece: para saber o que rodou, sobra perguntar a quem rodou.</p>
+
+          <p data-i18n="vrb.p2">Os verbose audit logs fecham essa lacuna: com eles ligados, cada célula de notebook e cada consulta num SQL warehouse vira um evento com o texto completo. A seguir, como ligar, como consultar na tabela <code>system.access.audit</code> e o que entra no log junto com o texto.</p>
+
+          <h2 data-i18n="vrb.h1">O audit log padrão registra o comando, mas não o texto</h2>
+          <p data-i18n="vrb.p3">Toda vez que alguém executa uma célula, o Databricks registra o evento <code>submitCommand</code>, do serviço <code>notebook</code>, com o notebook, o cluster, a linguagem e o identificador do comando. O campo com o texto, <code>commandText</code>, só é preenchido com os verbose audit logs ligados.</p>
+
+          <p data-i18n="vrb.p4">Sem o texto, a investigação depende do próprio notebook. Mas a célula pode ter sido editada ou apagada depois da execução, e a pergunta “quem rodou o quê” fica sem resposta no log.</p>
+
+          <h2 data-i18n="vrb.h2">Os verbose audit logs gravam o texto de cada comando</h2>
+          <p data-i18n="vrb.p5">Com o recurso ligado, o Databricks passa a gerar eventos que trazem o texto do comando ou da consulta. A documentação lista quatro:</p>
+
+          <table data-i18n="vrb.t1"><thead><tr><th>Serviço</th><th>Ação</th><th>Quando</th><th>Texto</th></tr></thead><tbody><tr><td><code>notebook</code></td><td><code>runCommand</code></td><td>Depois que uma célula de notebook, ou uma consulta no novo editor de SQL, termina de rodar</td><td>Sim, com o status e o tempo de execução</td></tr><tr><td><code>jobs</code></td><td><code>runCommand</code></td><td>Depois que um job executa uma célula de notebook</td><td>Sim, com o job e a execução</td></tr><tr><td><code>databrickssql</code></td><td><code>commandSubmit</code></td><td>Quando um comando é enviado a um SQL warehouse</td><td>Sim</td></tr><tr><td><code>databrickssql</code></td><td><code>commandFinish</code></td><td>Quando o comando termina ou é cancelado</td><td>Não: liga ao envio pelo <code>commandId</code></td></tr></tbody></table>
+
+          <p data-i18n="vrb.p6">Além disso, o evento <code>submitCommand</code>, que já existia, passa a trazer o <code>commandText</code>. No <code>runCommand</code>, o <code>executionTime</code> vem em segundos.</p>
+
+          <h2 data-i18n="vrb.h3">Ligar é uma chave por workspace</h2>
+          <p data-i18n="vrb.p7">Os verbose audit logs vêm desligados. Para ligar, um admin do workspace segue três passos:</p>
+          <ol data-i18n="vrb.l1"><li>Abra as configurações de admin do workspace.</li><li>Clique na aba <strong>Advanced</strong>.</li><li>Ative <strong>Verbose Audit Logs</strong>.</li></ol>
+
+          <p data-i18n="vrb.p8">A chave vale para um workspace: numa conta com vários, ligue em cada um. O registro começa quando a chave é ligada; os comandos executados antes continuam sem texto. E a decisão não é definitiva: o admin pode desligar a chave a qualquer momento, pelo mesmo caminho.</p>
+
+          <h2 data-i18n="vrb.h4">Uma consulta em system.access.audit responde quem rodou o quê</h2>
+          <p data-i18n="vrb.p9">Os eventos vão para a tabela de sistema <code>system.access.audit</code>, em Public Preview, que guarda os audit logs da conta. Os parâmetros de cada evento ficam no campo <code>request_params</code>, um mapa de texto. Esta consulta busca, nos últimos 7 dias, os comandos de notebook e de job que mencionam a tabela <code>pedidos</code>:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">SELECT</span> event_time,
+       user_identity.email <span class="tok-k">AS</span> usuario,
+       service_name,
+       request_params.notebookId <span class="tok-k">AS</span> notebook_id,
+       request_params.status <span class="tok-k">AS</span> status,
+       request_params.commandText <span class="tok-k">AS</span> comando
+<span class="tok-k">FROM</span> system.access.audit
+<span class="tok-k">WHERE</span> service_name <span class="tok-k">IN</span> (<span class="tok-s">'notebook'</span>, <span class="tok-s">'jobs'</span>)
+  <span class="tok-k">AND</span> action_name = <span class="tok-s">'runCommand'</span>
+  <span class="tok-k">AND</span> event_date &gt;= current_date() - <span class="tok-k">INTERVAL</span> <span class="tok-f">7</span> DAYS
+  <span class="tok-k">AND</span> lower(request_params.commandText) <span class="tok-k">LIKE</span> <span class="tok-s">'%pedidos%'</span>
+<span class="tok-k">ORDER</span> <span class="tok-k">BY</span> event_time <span class="tok-k">DESC</span>;</code></pre>
+
+          <p data-i18n="vrb.p10">Para as consultas em SQL warehouse, troque o filtro por <code>service_name = 'databrickssql'</code> e <code>action_name = 'commandSubmit'</code>. As tabelas de sistema exigem Unity Catalog. Por padrão, só quem é admin da conta e admin do metastore as consulta; para os outros, o admin concede USE CATALOG, USE SCHEMA e SELECT.</p>
+
+          <h2 data-i18n="vrb.h5">Desligar a chave também fica no log</h2>
+          <p data-i18n="vrb.p11">Desligar a chave para a gravação do texto nos eventos novos. A documentação não fala em apagar o que já foi gravado: esses eventos seguem a retenção da tabela. Como qualquer admin do workspace pode desligar, cada mudança gera um evento do serviço <code>workspace</code> com o parâmetro <code>workspaceConfKeys</code> igual a <code>enableVerboseAuditLogs</code> e <code>workspaceConfValues</code> igual a <code>true</code> ou <code>false</code>:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">SELECT</span> event_time,
+       workspace_id,
+       user_identity.email <span class="tok-k">AS</span> usuario,
+       action_name,
+       request_params.workspaceConfValues <span class="tok-k">AS</span> ligado
+<span class="tok-k">FROM</span> system.access.audit
+<span class="tok-k">WHERE</span> service_name = <span class="tok-s">'workspace'</span>
+  <span class="tok-k">AND</span> request_params.workspaceConfKeys = <span class="tok-s">'enableVerboseAuditLogs'</span>
+<span class="tok-k">ORDER</span> <span class="tok-k">BY</span> event_time <span class="tok-k">DESC</span>;</code></pre>
+
+          <p data-i18n="vrb.p12">A consulta filtra pelo parâmetro, e não pelo nome da ação, porque a documentação dá dois nomes: <code>workspaceConfKeys</code>, na página dos verbose audit logs, e <code>workspaceConfEdit</code>, na referência dos audit logs.</p>
+
+          <h2 data-i18n="vrb.h6">O texto do comando vai inteiro para o log</h2>
+          <p data-i18n="vrb.p13">É a parte ruim: o log grava o que está escrito, seja o que for. Uma senha colada no código, um token numa chamada de API ou um CPF num filtro passam a ficar na tabela de auditoria, com retenção de mais de um ano.</p>
+
+          <p data-i18n="vrb.p14">A redação de secrets não resolve isso. O Databricks tenta trocar por <code>[REDACTED]</code> os valores lidos com <code>dbutils.secrets.get()</code>, mas na saída do notebook, e a documentação avisa que não é possível impedir totalmente que alguém veja um secret. No log, o que aparece é o texto da célula: com secret, a chamada <code>dbutils.secrets.get("escopo", "chave")</code>; com a senha escrita no código, a própria senha.</p>
+
+          <p data-i18n="vrb.p15">E quem consulta a <code>system.access.audit</code> passa a ler o código de todos. A tabela esconde só alguns campos com definições de SQL, como os de views e funções, de quem não é admin da conta nem do grupo <code>databricks_pii_access</code>; o <code>commandText</code> não está entre eles. Antes de ligar, revise quem tem SELECT nela e tire as credenciais do código.</p>
+
+          <h2 data-i18n="vrb.h8">Um recurso poderoso, que pede avaliação antes de ligar</h2>
+          <p data-i18n="vrb.p16">Na minha visão, os verbose audit logs são um recurso poderoso e resolvem problemas específicos de segurança e auditoria, como o do DELETE do começo. Mas o uso deve ser bem avaliado antes, para que não crie problemas novos de forma inesperada, como os da seção anterior.</p>
+
+          <p data-i18n="vrb.p17">Se o recurso for obrigatório, ele deve entrar na arquitetura do workspace já no provisionamento: a chave ligada desde o primeiro dia, credenciais só em secrets e o acesso à <code>system.access.audit</code> definido antes de o time começar a usar o workspace.</p>
+
+          <h2 data-i18n="vrb.h7">Limites</h2>
+          <ul data-i18n="vrb.l2"><li><strong>Não é tempo real</strong>: as tabelas de sistema não servem para monitoramento em tempo real. Na entrega de audit logs para o storage, os eventos costumam chegar em até 15 minutos.</li><li><strong>Retenção</strong>: a <code>system.access.audit</code> guarda 395 dias sem custo. O admin da conta pode configurar de 30 a 3.650 dias, e a consulta à tabela é cobrada como computação.</li><li><strong>Volume</strong>: cada célula executada, por uma pessoa ou por um job, vira um evento. As consultas na tabela precisam de filtro por data.</li><li><strong>Tamanho</strong>: na entrega de audit logs em JSON, o <code>requestParams</code> acima de 100 KB é truncado, com <code>... truncated</code> no fim. Um comando muito longo pode não chegar inteiro.</li><li><strong>Public Preview</strong>: a <code>system.access.audit</code> ainda está em Public Preview. Em computação dedicada, consultá-la exige o Runtime 15.4 LTS ou mais novo e o workspace habilitado para serverless.</li><li><strong>Cobertura</strong>: a lista da documentação cobre células de notebook (interativas ou em jobs), o novo editor de SQL e SQL warehouses. Tarefas de job que rodam um arquivo Python, por exemplo, não estão nela.</li></ul>
+
+          <h2><span data-i18n="art.sum">Resumo</span> <span class="h-aside">(<abbr class="tip" tabindex="0" data-tip="Do inglês “Too Long; Didn’t Read”: longo demais, não li. É o resumo para quem tem pressa." data-i18n-attr="data-tip:art.sum.tip">TL;DR</abbr>)</span></h2>
+          <div class="tldr">
+            <div data-i18n="vrb.tl1"><b>Problema</b>Por padrão, o audit log registra que uma célula rodou, com o notebook, o cluster e a linguagem, mas não o texto do comando.</div>
+            <div data-i18n="vrb.tl2"><b>Solução</b>Com Verbose Audit Logs ligado (configurações de admin, aba Advanced, por workspace), notebooks, jobs e SQL warehouses gravam o <code>commandText</code> em <code>system.access.audit</code>.</div>
+            <div data-i18n="vrb.tl3"><b>Cuidado</b>O texto vai inteiro: senha no código e dado pessoal em filtro ficam 395 dias no log. Use secrets e restrinja o SELECT na tabela.</div>
+          </div>
+
+          <h2 data-i18n="art.h6">Referências</h2>
+          <ul class="refs">
+            <li><a href="https://docs.databricks.com/aws/en/admin/account-settings/verbose-logs" rel="noopener" target="_blank">Databricks: Enable verbose audit logs</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/admin/account-settings/audit-logs" rel="noopener" target="_blank">Databricks: Audit log reference</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/admin/system-tables/audit-logs" rel="noopener" target="_blank">Databricks: Audit log system table reference</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/admin/system-tables/" rel="noopener" target="_blank">Databricks: Monitor account activity with system tables</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/admin/account-settings/audit-log-delivery" rel="noopener" target="_blank">Databricks: Configure audit log delivery</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/security/secrets/workspace-secret-scopes" rel="noopener" target="_blank">Databricks: Workspace secret scopes</a></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../assets/js/site.js" defer></script>
+</body>
+</html>
