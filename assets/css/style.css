@@ -193,7 +193,7 @@ html.i18n-wait body { visibility: hidden; }
   text-wrap: balance;
 }
 .avatar {
-  width: 44px; height: 44px; border-radius: 50%; flex: none;
+  width: 44px; height: 44px; border-radius: 50%; flex: none; object-fit: cover;
   background: #FFF6EA; box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--pink-2);
 }
 
@@ -432,8 +432,8 @@ article > .prose-wrap:last-child { padding-bottom: 110px; }
 .cv { display: grid; grid-template-columns: 300px 1fr; gap: 72px; padding: 140px 0 100px; align-items: start; }
 .cv-side { display: grid; gap: 22px; }
 .cv-photo {
-  width: 165px; height: 165px; border-radius: 50%; background: #FFF6EA;
-  box-shadow: 0 0 0 4px var(--bg), 0 0 0 6px var(--pink-2), 0 24px 40px -20px rgba(35, 37, 41, .4);
+  width: 165px; height: 165px; border-radius: 50%; background: #FFF6EA; object-fit: cover;
+  box-shadow: 0 0 0 4px var(--bg), 0 0 0 7px var(--pink-2), 0 24px 40px -20px rgba(35, 37, 41, .4);
 }
 .cv-side h1 { font-size: 34px; letter-spacing: -.03em; }
 .cv-side .headline { margin: 8px 0 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.5; text-wrap: balance; }
