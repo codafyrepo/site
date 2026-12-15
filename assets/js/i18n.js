@@ -73,6 +73,8 @@
       'post.cst.d': 'If your Databricks bill went up, optimizing code looks like the fix, but much of the cost comes from configuration: a stream running 24 hours for a daily report.',
       'post.vrb.t': 'Verbose Audit Logs: The Text of Every Command',
       'post.vrb.d': 'You know who ran the notebook, but not what they ran: verbose audit logs record the text of every command, including what shouldn’t be in the code.',
+      'post.und.t': 'Recover Dropped Catalogs and Schemas with UNDROP',
+      'post.und.d': 'Now on DBR 19 or higher, Unity Catalog recovers dropped catalogs and schemas. But UNDROP CATALOG returns only the shell: the contents are recovered object by object, and views, functions and models don’t come back.',
 
       'art.crumbs': 'Breadcrumb',
       'art.h6': 'References',
@@ -150,6 +152,8 @@
       'post.cst.d': 'Si la factura de Databricks subió, optimizar el código parece el camino, pero buena parte del costo viene de la configuración: un stream encendido 24 horas para un informe diario.',
       'post.vrb.t': 'Verbose Audit Logs: El Texto de Cada Comando',
       'post.vrb.d': 'Sabes quién ejecutó el notebook, pero no qué ejecutó: los verbose audit logs graban el texto de cada comando, incluso lo que no debería estar en el código.',
+      'post.und.t': 'Recupera Catálogos y Schemas Eliminados con UNDROP',
+      'post.und.d': 'Ahora en DBR 19 o superior, Unity Catalog recupera catálogos y schemas eliminados. Pero UNDROP CATALOG devuelve solo el cascarón: el contenido se recupera objeto por objeto, y las vistas, funciones y modelos no vuelven.',
 
       'art.crumbs': 'Ruta',
       'art.h6': 'Referencias',
