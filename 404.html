@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-5HXSQZ9ZTQ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-5HXSQZ9ZTQ');
+  </script>
+  <!-- Página de erro: o GitHub Pages serve este arquivo para qualquer endereço que não existe, em qualquer
+       pasta. Por isso todos os caminhos começam com / (relativos quebrariam fora da raiz). Fica fora da busca
+       e do sitemap (noindex), sem canônico e sem og:url. -->
+  <title data-i18n="nf.title">Página Não Encontrada | CodaFy</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#F3F2F5">
+  <link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script src="/assets/js/i18n.js"></script>
+</head>
+<body>
+
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
+        <a href="/" data-i18n="nav.home">Home</a>
+        <a href="/sobre.html" data-i18n="nav.about">Sobre</a>
+        <a href="/blog.html">Blog</a>
+      </nav>
+      <div class="lang" data-lang-menu>
+        <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
+          <img class="flag" src="/assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+          <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+        </button>
+        <ul class="lang-list" id="lang-list" role="menu" hidden>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="/assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="/assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="/assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+        </ul>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap nf">
+      <div class="reveal">
+        <p class="eyebrow"><span class="dash"></span><span data-i18n="nf.eyebrow">Erro 404</span></p>
+        <h1 data-i18n="nf.h1">Página <mark>Não Encontrada</mark></h1>
+        <p class="lede" data-i18n="nf.lede">Este endereço não existe ou mudou de lugar. Comece pela página inicial ou veja os artigos do blog.</p>
+        <div class="nf-actions">
+          <a class="btn btn-dark" href="/" data-i18n="nf.home">Página inicial</a>
+          <a class="btn btn-ghost" href="/blog.html" data-i18n="nf.blog">Ver o blog</a>
+        </div>
+      </div>
+
+      <!-- o mapa do site com uma página que falta: o caminho até ela se parte e ela fica só no tracejado rosa -->
+      <figure class="nf-art reveal" style="transition-delay:.1s" aria-hidden="true">
+        <svg viewBox="-55 -27 260 146.25" width="260" height="146">
+          <rect x="62" y="0" width="26" height="26" fill="#3D4046"/>
+          <rect x="72" y="26" width="6" height="40" fill="#3D4046"/>
+          <path d="M10 40H110L106 46H10Z" fill="#3D4046"/>
+          <path d="M115 40H140V46H111Z" fill="#3D4046" opacity=".3"/>
+          <rect x="10" y="46" width="6" height="20" fill="#3D4046"/>
+          <rect x="134" y="46" width="6" height="20" fill="#3D4046" opacity=".3"/>
+          <rect x="0" y="66" width="26" height="26" fill="#3D4046"/>
+          <rect x="64.5" y="68.5" width="21" height="21" fill="none" stroke="#3D4046" stroke-width="5"/>
+          <rect x="126.5" y="68.5" width="21" height="21" fill="none" stroke="#F21C78" stroke-width="5" stroke-dasharray="7 3.5" stroke-dashoffset="3.5"/>
+        </svg>
+      </figure>
+    </section>
+  </main>
+
+  <script src="/assets/js/site.js" defer></script>
+</body>
+</html>

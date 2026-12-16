@@ -49,6 +49,13 @@
       'blog.all': 'All',
       'blog.cats': 'Categories',
 
+      'nf.title': 'Page Not Found | CodaFy',
+      'nf.eyebrow': 'Error 404',
+      'nf.h1': 'Page <mark>Not Found</mark>',
+      'nf.lede': 'This address doesn’t exist or has moved. Start from the home page or browse the blog articles.',
+      'nf.home': 'Home page',
+      'nf.blog': 'Visit the blog',
+
       'post.pipe.t': 'Pipe SQL: A New Way to Write Queries',
       'post.pipe.d': 'You may not want to change how you write SQL, but your AI agents have a reason to: with pipes, the plan is the same and the larger query used 14% fewer tokens.',
       'post.lc.t': 'Liquid Clustering in practice: when to leave Z-ORDER behind',
@@ -74,7 +81,7 @@
       'post.vrb.t': 'Verbose Audit Logs: The Text of Every Command',
       'post.vrb.d': 'You know who ran the notebook, but not what they ran: verbose audit logs record the text of every command, including what shouldn’t be in the code.',
       'post.und.t': 'Recover Dropped Catalogs and Schemas with UNDROP',
-      'post.und.d': 'Now on DBR 19 or higher, Unity Catalog recovers dropped catalogs and schemas. But UNDROP CATALOG returns only the shell: the contents are recovered object by object, and views, functions and models don’t come back.',
+      'post.und.d': 'Since December 2026, on Databricks Runtime 19+, Unity Catalog recovers dropped catalogs and schemas. But only the shell: views, functions and models stay lost.',
 
       'art.crumbs': 'Breadcrumb',
       'art.h6': 'References',
@@ -128,6 +135,13 @@
       'blog.all': 'Todos',
       'blog.cats': 'Categorías',
 
+      'nf.title': 'Página No Encontrada | CodaFy',
+      'nf.eyebrow': 'Error 404',
+      'nf.h1': 'Página <mark>No Encontrada</mark>',
+      'nf.lede': 'Esta dirección no existe o cambió de lugar. Empieza por la página de inicio o mira los artículos del blog.',
+      'nf.home': 'Página de inicio',
+      'nf.blog': 'Ver el blog',
+
       'post.pipe.t': 'Pipe SQL: Una Nueva Forma de Escribir Consultas',
       'post.pipe.d': 'Quizá no quieras cambiar cómo escribes SQL, pero tus agentes de AI tienen motivo: con pipe, el plan no cambia y la consulta mayor usó un 14% menos de tokens.',
       'post.lc.t': 'Liquid Clustering en la práctica: cuándo dejar atrás el Z-ORDER',
@@ -153,7 +167,7 @@
       'post.vrb.t': 'Verbose Audit Logs: El Texto de Cada Comando',
       'post.vrb.d': 'Sabes quién ejecutó el notebook, pero no qué ejecutó: los verbose audit logs graban el texto de cada comando, incluso lo que no debería estar en el código.',
       'post.und.t': 'Recupera Catálogos y Schemas Eliminados con UNDROP',
-      'post.und.d': 'Ahora en DBR 19 o superior, Unity Catalog recupera catálogos y schemas eliminados. Pero UNDROP CATALOG devuelve solo el cascarón: el contenido se recupera objeto por objeto, y las vistas, funciones y modelos no vuelven.',
+      'post.und.d': 'Desde diciembre de 2026, en Databricks Runtime 19+, Unity Catalog recupera catálogos y schemas borrados. Solo el cascarón: sin vistas, funciones ni modelos.',
 
       'art.crumbs': 'Ruta',
       'art.h6': 'Referencias',
@@ -262,7 +276,9 @@
     root.lang = HTML_LANG[l];
     root.classList.remove('i18n-wait');
   }
-  const INTERNAL = /^(?![a-z][a-z0-9+.-]*:|\/\/|#)[^?#]*\.html(?:[?#]|$)/i; // página do site, endereço relativo
+  // página do site: endereço relativo (blog.html, ../blog.html) ou a partir da raiz (/blog.html, /), terminado
+  // em .html ou em / (a pasta, como a home). A página 404 usa só caminhos a partir da raiz.
+  const INTERNAL = /^(?![a-z][a-z0-9+.-]*:|\/\/|#)[^?#]*(?:\.html|\/)(?:[?#]|$)/i;
 
   // Lista de idiomas: abre no botão da bandeira, fecha ao escolher, ao clicar fora ou com Esc
   function setupMenu() {

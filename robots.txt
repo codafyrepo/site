@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /releases/
 
 Sitemap: https://codafy.com.br/sitemap.xml
