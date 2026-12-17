@@ -57,7 +57,7 @@
         "qtg.h4": "Where to Put the Tag in Each Tool",
         "qtg.h5": "BI tool with Initial SQL (Tableau)",
         "qtg.p14": "Initial SQL is a command the BI tool runs once, right after it opens the connection. It’s the right place for the session tag: every query in the dashboard inherits it. In Tableau, the connection’s Initial SQL tab accepts <code>SET QUERY_TAGS</code>, and the documentation says Tableau parameters can go in the key or in the value:",
-        "qtg.p15": "<code>[WorkbookName]</code> is the Tableau parameter with the workbook name. Check in your environment how Tableau inserts the value (with or without quotes). Avoid the parameters with the logged-in user: they would put the person’s identification in the tag.",
+        "qtg.p15": "<code>[WorkbookName]</code> is the Tableau parameter with the workbook name. Avoid the parameters with the logged-in user: they would put the person’s identification in the tag.",
         "qtg.p16": "Changing the Initial SQL and clicking Sign In opens a new session, and the old tags disappear.",
         "qtg.h6": "Driver connections (JDBC and ODBC)",
         "qtg.p17": "A driver is the component the tool uses to talk to the database. JDBC (the Java standard) and ODBC (a standard used by many BI tools and spreadsheets) accept the tag in the connection itself:",
@@ -65,7 +65,7 @@
         "qtg.p18": "This is where the silent drop matters: a typo in the key doesn’t raise an error, it only generates <code>tag_invalid</code> in the history.",
         "qtg.h7": "Python job, with a tag per command",
         "qtg.p19": "A Python job (a task scheduled in Lakeflow Jobs) that uses the Databricks SQL Connector can put session tags on the connection and command tags on each <code>execute</code>. The connector needs version 4.1.3 for session tags and 4.2.6 for per-command tags.",
-        "qtg.p20": "The example repeats the base tags on each command because the documentation doesn’t say whether the command tag adds to the session tag or replaces it. Check in your environment: if they add up, passing <code>etapa</code> is enough.",
+        "qtg.p20": "The example repeats the base tags on each command because the documentation doesn’t say whether the command tag adds to the session tag or replaces it.",
         "qtg.p21": "With <code>execucao</code>, you can link each query to the job run. If the same job runs in a serverless notebook, the path is different: a <code>SET QUERY_TAGS</code> at the start of the notebook, before the queries.",
         "qtg.p22": "Whoever calls the Statement Execution API (the REST API for running SQL on a warehouse) sends the tags in the request body, in the <code>query_tags</code> field, as a list of <code>key</code> and <code>value</code> pairs. They apply only to that command.",
         "qtg.h8": "dbt, with automatic tags",
@@ -78,7 +78,7 @@
         "qtg.p27": "To charge the whole bill, do a chargeback (passing the cost on to the areas that generated it): split the total billed for each warehouse among the teams, in proportion to each one’s active usage. The documentation suggests doing the math per day or per hour to make it fairer. This version does it per day and per team:",
         "qtg.p28": "The <code>dbus_com_ocioso</code> column is the number for the chargeback; <code>dbus_ativos</code> shows what each team actually consumed. The <code>(sem tag)</code> row is the size of the coverage problem: the bigger it is, the less reliable the chargeback. Records usually arrive within 24 hours.",
         "qtg.p29": "For dbt, the same table answers which models cost the most:",
-        "qtg.p30": "An expensive <code>table</code> model that runs every day is a candidate to become <code>incremental</code>. To do this math in your case, check in your environment the volume of data the model actually changes per day.",
+        "qtg.p30": "An expensive <code>table</code> model that runs every day is a candidate to become <code>incremental</code>.",
         "qtg.h10": "DataOps: Who Is Slow, Who Failed and Who Forgot the Tag",
         "qtg.p31": "Cost is only half of it. <code>system.query.history</code> has the duration, queue and status of each query, and with the tags you can look at that by team and project.",
         "qtg.h11": "Slowness, queue and failures by project",
@@ -86,7 +86,7 @@
         "qtg.h12": "Tag coverage by tool",
         "qtg.p33": "<code>client_application</code> is the tool that sent the query, such as the SQL editor or Tableau. A tool with many queries and a low share is the next one to set up.",
         "qtg.h13": "Dropped tags",
-        "qtg.p34": "This query finds the connections that send faulty tags and that, for that reason, never failed. Check in your environment whether the flag tags show up with these key names.",
+        "qtg.p34": "This query finds the connections that send faulty tags and that, for that reason, never failed.",
         "qtg.h14": "Serverless jobs and notebooks",
         "qtg.p35": "Queries from serverless notebooks and jobs also receive tags and show up in the history with <code>compute.type = 'SERVERLESS_COMPUTE'</code>. The attributed cost table, in Beta, only covers SQL warehouses. So, for serverless, the tags work for performance and for counting queries per project, but not for splitting the cost. Serverless cost remains in <code>system.billing.usage</code>.",
         "qtg.see": "What You Should See",
@@ -135,7 +135,7 @@
         "qtg.h4": "Dónde Poner la Tag en Cada Herramienta",
         "qtg.h5": "Herramienta de BI con Initial SQL (Tableau)",
         "qtg.p14": "Initial SQL es un comando que la herramienta de BI ejecuta una vez, apenas abre la conexión. Es el lugar correcto para la tag de sesión: todas las consultas del panel la heredan. En Tableau, la pestaña Initial SQL de la conexión acepta el <code>SET QUERY_TAGS</code>, y la documentación dice que los parámetros de Tableau pueden ir en la clave o en el valor:",
-        "qtg.p15": "<code>[WorkbookName]</code> es el parámetro de Tableau con el nombre del libro de trabajo. Verifica en tu entorno cómo Tableau inserta el valor (con o sin comillas). Evita los parámetros con el usuario conectado: pondrían la identificación de la persona en la tag.",
+        "qtg.p15": "<code>[WorkbookName]</code> es el parámetro de Tableau con el nombre del libro de trabajo. Evita los parámetros con el usuario conectado: pondrían la identificación de la persona en la tag.",
         "qtg.p16": "Cambiar el Initial SQL y hacer clic en Sign In abre una sesión nueva, y las tags antiguas desaparecen.",
         "qtg.h6": "Conexiones por driver (JDBC y ODBC)",
         "qtg.p17": "El driver es el componente que la herramienta usa para hablar con la base de datos. JDBC (estándar de Java) y ODBC (estándar usado por muchas herramientas de BI y hojas de cálculo) aceptan la tag en la propia conexión:",
@@ -143,7 +143,7 @@
         "qtg.p18": "Aquí vale el punto del descarte silencioso: un error de tipeo en la clave no da error, solo genera <code>tag_invalid</code> en el historial.",
         "qtg.h7": "Job en Python, con tag por comando",
         "qtg.p19": "Un job (tarea programada en Lakeflow Jobs) en Python que usa el Databricks SQL Connector puede poner tags de sesión en la conexión y tags de comando en cada <code>execute</code>. El conector necesita la versión 4.1.3 para tags de sesión y la 4.2.6 para tags por comando.",
-        "qtg.p20": "El ejemplo repite las tags base en cada comando porque la documentación no dice si la tag de comando se suma a la de la sesión o la sustituye. Verifica en tu entorno: si se suman, basta con pasar la <code>etapa</code>.",
+        "qtg.p20": "El ejemplo repite las tags base en cada comando porque la documentación no dice si la tag de comando se suma a la de la sesión o la sustituye.",
         "qtg.p21": "Con la <code>execucao</code>, se puede vincular cada consulta a la ejecución del job. Si el mismo job se ejecuta en un notebook serverless, el camino es otro: un <code>SET QUERY_TAGS</code> al comienzo del notebook, antes de las consultas.",
         "qtg.p22": "Quien llama a la Statement Execution API (la API REST para ejecutar SQL en un warehouse) envía las tags en el cuerpo de la solicitud, en el campo <code>query_tags</code>, como una lista de pares <code>key</code> y <code>value</code>. Valen solo para ese comando.",
         "qtg.h8": "dbt, con tags automáticas",
@@ -156,7 +156,7 @@
         "qtg.p27": "Para cobrar la factura entera, haz un chargeback (traslado del costo a las áreas que lo generaron): divide el total cobrado de cada warehouse entre los equipos, en proporción al uso activo de cada uno. La documentación sugiere hacer la cuenta por día o por hora para que sea más justa. Esta versión lo hace por día y por equipo:",
         "qtg.p28": "La columna <code>dbus_com_ocioso</code> es el número para el traslado; la <code>dbus_ativos</code> muestra lo que cada equipo consumió de hecho. La fila <code>(sem tag)</code> es el tamaño del problema de cobertura: cuanto mayor, menos confiable el traslado. Los registros suelen llegar en hasta 24 horas.",
         "qtg.p29": "Para dbt, la misma tabla responde qué modelos cuestan más:",
-        "qtg.p30": "Un modelo <code>table</code> caro que se ejecuta todos los días es candidato a pasar a <code>incremental</code>. Para hacer esa cuenta en tu caso, verifica en tu entorno el volumen de datos que el modelo realmente cambia por día.",
+        "qtg.p30": "Un modelo <code>table</code> caro que se ejecuta todos los días es candidato a pasar a <code>incremental</code>.",
         "qtg.h10": "DataOps: Quién Está Lento, Quién Falló y Quién Olvidó la Tag",
         "qtg.p31": "El costo es solo la mitad. La <code>system.query.history</code> tiene duración, cola y estado de cada consulta, y con las tags se puede mirar eso por equipo y proyecto.",
         "qtg.h11": "Lentitud, cola y fallas por proyecto",
@@ -164,7 +164,7 @@
         "qtg.h12": "Cobertura de las tags por herramienta",
         "qtg.p33": "<code>client_application</code> es la herramienta que envió la consulta, como el editor SQL o Tableau. Una herramienta con muchas consultas y una parte baja es la próxima a configurar.",
         "qtg.h13": "Tags descartadas",
-        "qtg.p34": "Esta consulta encuentra las conexiones que envían tags con error y que, por eso, nunca fallaron. Verifica en tu entorno si las tags de señalización aparecen con esos nombres de clave.",
+        "qtg.p34": "Esta consulta encuentra las conexiones que envían tags con error y que, por eso, nunca fallaron.",
         "qtg.h14": "Jobs y notebooks serverless",
         "qtg.p35": "Las consultas de notebooks y jobs serverless también reciben tags y aparecen en el historial con <code>compute.type = 'SERVERLESS_COMPUTE'</code>. La tabla de costo atribuido, en Beta, solo cubre SQL warehouse. Entonces, para el serverless, las tags sirven para desempeño y para contar consultas por proyecto, pero no para dividir el costo. El costo del serverless sigue en <code>system.billing.usage</code>.",
         "qtg.see": "Lo Que Debes Ver",
@@ -292,7 +292,7 @@
     <span class="tok-k">QUERY_TAGS</span>[<span class="tok-s">'ferramenta'</span>] = <span class="tok-s">'tableau'</span>,
     <span class="tok-k">QUERY_TAGS</span>[<span class="tok-s">'pasta_trabalho'</span>] = [WorkbookName];</code></pre>
 
-          <p data-i18n="qtg.p15"><code>[WorkbookName]</code> é o parâmetro do Tableau com o nome da pasta de trabalho. Confira no seu ambiente como o Tableau insere o valor (com ou sem aspas). Evite os parâmetros com o usuário logado: eles colocariam a identificação da pessoa na tag.</p>
+          <p data-i18n="qtg.p15"><code>[WorkbookName]</code> é o parâmetro do Tableau com o nome da pasta de trabalho. Evite os parâmetros com o usuário logado: eles colocariam a identificação da pessoa na tag.</p>
 
           <p data-i18n="qtg.p16">Trocar o Initial SQL e clicar em Sign In abre uma sessão nova, e as tags antigas somem.</p>
 
@@ -344,7 +344,7 @@ TAGS_BASE = {
             query_tags={**TAGS_BASE, <span class="tok-s">"etapa"</span>: <span class="tok-s">"manutencao"</span>},
         )</code></pre>
 
-          <p data-i18n="qtg.p20">O exemplo repete as tags base em cada comando porque a documentação não diz se a tag de comando se soma à da sessão ou a substitui. Confira no seu ambiente: se elas se somarem, basta passar a <code>etapa</code>.</p>
+          <p data-i18n="qtg.p20">O exemplo repete as tags base em cada comando porque a documentação não diz se a tag de comando se soma à da sessão ou a substitui.</p>
 
           <p data-i18n="qtg.p21">Com a <code>execucao</code>, dá para ligar cada consulta à execução do job. Se o mesmo job roda em notebook serverless, o caminho é outro: um <code>SET QUERY_TAGS</code> no começo do notebook, antes das consultas.</p>
 
@@ -436,7 +436,7 @@ uso_total <span class="tok-k">AS</span> (
 <span class="tok-k">ORDER</span> <span class="tok-k">BY</span> dbus <span class="tok-k">DESC</span>
 <span class="tok-k">LIMIT</span> <span class="tok-f">20</span>;</code></pre>
 
-          <p data-i18n="qtg.p30">Um modelo <code>table</code> caro que roda todo dia é candidato a virar <code>incremental</code>. Para fazer essa conta no seu caso, confira no seu ambiente o volume de dados que o modelo realmente muda por dia.</p>
+          <p data-i18n="qtg.p30">Um modelo <code>table</code> caro que roda todo dia é candidato a virar <code>incremental</code>.</p>
 
           <h2 data-i18n="qtg.h10">DataOps: Quem Está Lento, Quem Falhou e Quem Esqueceu a Tag</h2>
 
@@ -489,7 +489,7 @@ uso_total <span class="tok-k">AS</span> (
 <span class="tok-k">GROUP</span> <span class="tok-k">BY</span> <span class="tok-f">1</span>, <span class="tok-f">2</span>
 <span class="tok-k">ORDER</span> <span class="tok-k">BY</span> consultas <span class="tok-k">DESC</span>;</code></pre>
 
-          <p data-i18n="qtg.p34">Esta consulta acha as conexões que mandam tags com erro e que, por isso, nunca falharam. Confira no seu ambiente se as tags de sinalização aparecem com esses nomes de chave.</p>
+          <p data-i18n="qtg.p34">Esta consulta acha as conexões que mandam tags com erro e que, por isso, nunca falharam.</p>
 
           <h3 data-i18n="qtg.h14">Jobs e notebooks serverless</h3>
 
