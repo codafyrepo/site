@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <style>
+    .rel-card { position: relative; }
+    .rel-abrir::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+    .rel-abrir:focus-visible { outline: none; }
+    .rel-card:has(.rel-abrir:focus-visible) { outline: 2px solid var(--pink); outline-offset: 3px; }
+    .rel-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--f-mono); font-size: 11.5px; letter-spacing: .04em; }
+    .rel-num { padding: 2px 8px; border-radius: 6px; background: var(--pink); color: #fff; font-weight: 500; }
+    .rel-sit { padding: 1px 8px; border-radius: 6px; border: 1px dashed var(--line-2); color: var(--ink-3); }
+    .rel-sit.is-pronto { border-style: solid; border-color: var(--ink-3); color: var(--ink-2); }
+    .rel-sit.is-bloqueado { border-color: var(--pink); color: var(--pink); }
+    .rel-card .post-meta { flex-wrap: wrap; }
+    .featured p.rel-motivo, .post-card p.rel-motivo { font-size: 13px; color: var(--ink-3); }
+    .rel-acoes { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; pointer-events: none; }
+    .rel-acoes .btn { pointer-events: auto; cursor: pointer; font: inherit; font-size: 14px; }
+    .post-card .rel-acoes { margin-top: auto; padding-top: 6px; }
+    .rel-copiado, .rel-falhou { font-family: var(--f-mono); font-size: 12px; color: var(--pink); pointer-events: auto; }
+    .rel-vazio { color: var(--ink-2); }
+  </style>
+  <!-- prévia: fim -->
+  <title data-i18n="rel.title">Prévias — CodaFy</title>
+  <meta name="description" content="Posts da CodaFy que ainda não saíram no blog." data-i18n-attr="content:rel.desc">
+  <meta name="theme-color" content="#F3F2F5">
+  <link rel="icon" href="../../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script>
+    // Textos desta página em inglês e espanhol (o português fica no HTML), gerados por
+    // _scripts/gerar-releases.py a partir do releases/releases.json. Não vão para o assets/js/i18n.js.
+    window.CODAFY_I18N = {
+      en: {
+        "rel.title": "Previews — CodaFy",
+        "rel.desc": "CodaFy posts not yet published on the blog.",
+        "rel.eyebrow": "Previews",
+        "rel.h1": "<mark>Unpublished<\/mark> Posts",
+        "rel.lede": "Posts not yet on the blog, with the release number, the status and the planned date. Click a card to open the preview.",
+        "rel.prev": "Planned for",
+        "rel.semdata": "No planned date",
+        "rel.motivo": "Reason:",
+        "rel.abrir": "Open preview <span>→<\/span>",
+        "rel.copiar": "Copy request",
+        "rel.copiado": "Copied",
+        "rel.falhou": "Could not copy. Copy it by hand:",
+        "rel.vazio": "No posts waiting to be published.",
+        "rel.sit.rascunho": "Draft",
+        "rel.sit.revisao": "In review",
+        "rel.sit.pronto": "Ready",
+        "rel.sit.bloqueado": "Blocked",
+        "rel.r1.t": "ABAC on Views with Tag-Based Governance",
+        "rel.r1.d": "In December 2026, views got their own ABAC policies on Databricks Runtime 19+. See the requirements, a test with a fictitious CPF and two points of attention.",
+        "rel.r2.t": "Fuzzy Matching Brazilian Names in Spark: Soundex and Levenshtein",
+        "rel.r2.d": "Plain Soundex recognized 6 of 12 variations of Brazilian names. With 8 normalization rules for Portuguese, 11 became the same text, with no false positives."
+      },
+      es: {
+        "rel.title": "Vistas previas — CodaFy",
+        "rel.desc": "Posts de CodaFy que aún no salieron en el blog.",
+        "rel.eyebrow": "Vistas previas",
+        "rel.h1": "Posts <mark>No Publicados<\/mark>",
+        "rel.lede": "Los posts que aún no salieron en el blog, con el número de la release, el estado y la fecha prevista. Haz clic en la tarjeta para abrir la vista previa.",
+        "rel.prev": "Previsto para",
+        "rel.semdata": "Sin fecha prevista",
+        "rel.motivo": "Motivo:",
+        "rel.abrir": "Abrir vista previa <span>→<\/span>",
+        "rel.copiar": "Copiar pedido",
+        "rel.copiado": "Copiado",
+        "rel.falhou": "No se pudo copiar. Cópialo a mano:",
+        "rel.vazio": "Ningún post esperando publicación.",
+        "rel.sit.rascunho": "Borrador",
+        "rel.sit.revisao": "En revisión",
+        "rel.sit.pronto": "Listo",
+        "rel.sit.bloqueado": "Bloqueado",
+        "rel.r1.t": "ABAC en las Vistas con Gobernanza por Tag",
+        "rel.r1.d": "En diciembre de 2026, la vista ganó política ABAC propia en Databricks Runtime 19+. Mira los requisitos, una prueba con CPF ficticio y dos puntos de atención.",
+        "rel.r2.t": "Fuzzy en Spark con Nombres Brasileños: Soundex y Levenshtein",
+        "rel.r2.d": "El Soundex puro reconoció 6 de 12 variaciones de nombres brasileños. Con 8 reglas de normalización para el portugués, 11 quedaron como el mismo texto."
+      }
+    };
+  </script>
+  <script src="../../assets/js/i18n.js"></script>
+</head>
+<body>
+
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
+        <a href="../../index.html" data-i18n="nav.home">Home</a>
+        <a href="../../sobre.html" data-i18n="nav.about">Sobre</a>
+        <a href="../../blog.html" aria-current="page">Blog</a>
+      </nav>
+      <div class="lang" data-lang-menu>
+        <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
+          <img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+          <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+        </button>
+        <ul class="lang-list" id="lang-list" role="menu" hidden>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="../../assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="../../assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+        </ul>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-head">
+      <div class="wrap">
+        <p class="eyebrow reveal"><span class="dash"></span><span data-i18n="rel.eyebrow">Prévias</span></p>
+        <h1 class="reveal" data-i18n="rel.h1">Posts <mark>Não Publicados</mark></h1>
+        <p class="lede reveal" data-i18n="rel.lede">Os posts que ainda não saíram no blog, com o número da release, a situação e a data prevista. Clique no cartão para abrir a prévia.</p>
+      </div>
+    </section>
+
+    <section class="wrap" style="padding-bottom:110px">
+      <div class="blog-filter reveal" role="group" aria-label="Categorias" data-i18n-attr="aria-label:blog.cats">
+        <button class="chip" type="button" data-filter="all" aria-pressed="true" data-i18n="blog.all">Todos</button>
+        <button class="chip" type="button" data-filter="databricks" aria-pressed="false">Databricks</button>
+        <button class="chip" type="button" data-filter="de" aria-pressed="false">Data Engineering</button>
+      </div>
+
+      <article class="featured reveal rel-card" data-cat="databricks" data-release="R1">
+        <div class="cover cover--abac" aria-hidden="true"></div>
+        <div class="body">
+          <div class="rel-tags"><span class="rel-num">R1</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span></div>
+          <div class="post-meta"><span data-i18n="rel.semdata">Sem data prevista</span><span class="sep"></span>6 min<span class="sep"></span>Databricks</div>
+          <h2><a class="rel-abrir" href="r1.html" data-i18n="rel.r1.t">ABAC nas Views com Governança por Tag</a></h2>
+          <p data-i18n="rel.r1.d">Em dezembro de 2026, a view ganhou política ABAC própria, no Databricks Runtime 19+. Veja os requisitos, um teste com CPF fictício e dois pontos de atenção.</p>
+          <div class="rel-acoes">
+            <span class="link-arrow" data-i18n="rel.abrir">Abrir prévia <span>→</span></span>
+            <button class="btn btn-sm btn-ghost" type="button" data-pedido="publique a R1 amanhã às 9h" data-i18n="rel.copiar">Copiar pedido</button>
+            <span class="rel-copiado" role="status" data-i18n="rel.copiado" hidden>Copiado</span>
+            <span class="rel-falhou" role="status" hidden><span data-i18n="rel.falhou">Não deu para copiar. Copie à mão:</span> <code>publique a R1 amanhã às 9h</code></span>
+          </div>
+        </div>
+      </article>
+
+      <div class="post-grid">
+        <article class="post-card reveal rel-card" data-cat="de" data-release="R2">
+          <div class="cover cover--fuzzy" aria-hidden="true"></div>
+          <div class="body">
+            <div class="rel-tags"><span class="rel-num">R2</span><span class="rel-sit is-rascunho" data-i18n="rel.sit.rascunho">Rascunho</span></div>
+            <div class="post-meta"><span data-i18n="rel.semdata">Sem data prevista</span><span class="sep"></span>5 min<span class="sep"></span>Data Engineering</div>
+            <h3><a class="rel-abrir" href="r2.html" data-i18n="rel.r2.t">Fuzzy no Spark com Nomes Brasileiros: Soundex e Levenshtein</a></h3>
+            <p data-i18n="rel.r2.d">O Soundex puro reconheceu 6 de 12 variações de nomes brasileiros. Com 8 regras de normalização para o português, 11 viraram o mesmo texto.</p>
+            <div class="rel-acoes">
+              <button class="btn btn-sm btn-ghost" type="button" data-pedido="publique a R2 amanhã às 9h" data-i18n="rel.copiar">Copiar pedido</button>
+              <span class="rel-copiado" role="status" data-i18n="rel.copiado" hidden>Copiado</span>
+              <span class="rel-falhou" role="status" hidden><span data-i18n="rel.falhou">Não deu para copiar. Copie à mão:</span> <code>publique a R2 amanhã às 9h</code></span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script src="../../assets/js/site.js" defer></script>
+  <script>
+    // "Copiar pedido": copia o pedido de publicação (ex.: "publique a R1 amanhã às 9h").
+    // Sem navigator.clipboard (ou fora de https/localhost), usa o execCommand('copy').
+    (function () {
+      function semApi(texto) {
+        var area = document.createElement('textarea');
+        area.value = texto;
+        area.setAttribute('readonly', '');
+        area.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;';
+        document.body.appendChild(area);
+        area.focus();
+        area.select();
+        area.setSelectionRange(0, texto.length);
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(area);
+        return ok;
+      }
+      function copiar(texto) {
+        if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+          return navigator.clipboard.writeText(texto).then(function () { return true; }, function () { return semApi(texto); });
+        }
+        return Promise.resolve(semApi(texto));
+      }
+      document.querySelectorAll('[data-pedido]').forEach(function (botao) {
+        var caixa = botao.parentNode;
+        var feito = caixa.querySelector('.rel-copiado');
+        var falhou = caixa.querySelector('.rel-falhou');
+        var tempo;
+        botao.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          copiar(botao.getAttribute('data-pedido')).then(function (ok) {
+            botao.focus();
+            clearTimeout(tempo);
+            feito.hidden = !ok;
+            falhou.hidden = ok;
+            if (ok) tempo = setTimeout(function () { feito.hidden = true; }, 2500);
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-previa>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <style>
+    .previa-faixa { display: flex; flex-wrap: wrap; gap: 4px 12px; width: fit-content; max-width: 100%; margin: 0 0 22px; border-color: var(--pink); color: var(--ink-2); }
+    .previa-faixa a { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; }
+  </style>
+  <!-- prévia: fim -->
+  <title data-i18n="fz.title">Fuzzy no Spark com Nomes Brasileiros: Soundex e Levenshtein — CodaFy</title>
+  <meta name="description" content="O Soundex puro reconheceu 6 de 12 variações de nomes brasileiros. Com 8 regras de normalização para o português, 11 viraram o mesmo texto." data-i18n-attr="content:fz.desc">
+  <meta name="author" content="Jean Martins">
+  <meta name="theme-color" content="#F3F2F5">
+  <link rel="icon" href="../../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script>
+    // Textos deste post em inglês e espanhol (o português fica no HTML). Ver assets/js/i18n.js.
+    window.CODAFY_I18N = {
+      en: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Preview R2, not published",
+        "previa.lista": "All previews",
+        "post.fz.t": "Fuzzy Matching Brazilian Names in Spark: Soundex and Levenshtein",
+        // prévia: fim
+        "fz.title": "Fuzzy Matching Brazilian Names in Spark: Soundex and Levenshtein — CodaFy",
+        "fz.desc": "Plain Soundex recognized 6 of 12 variations of Brazilian names. With 8 normalization rules for Portuguese, 11 became the same text, with no false positives.",
+        "fz.lede": "Plain Soundex recognized 6 of 12 variations of Brazilian names. With 8 normalization rules for Portuguese, 11 became the same text.",
+        "fz.time": "5 min read",
+        "fz.p1": "Soundex was created for English pronunciation and keeps the name’s first letter. In a Brazilian customer base, that separates Walter from Valter, Kátia from Cátia and Hélio from Elio. Those are exactly the most common variations in Brazil.",
+        "fz.p2": "I tested 14 pairs of names in Spark, with the native <code>soundex</code> and <code>levenshtein</code> functions. Plain Soundex recognized 6 of the 12 real variations and also matched Mariana with Marina. With an 8-rule normalization before the comparison, 11 of the 12 variations became exactly the same text, with no false positives.",
+        "fz.h1": "The test data: 12 variations and 2 different names",
+        "fz.p3": "The pairs cover the variations that show up in Brazilian records: a silent letter (Hélio, Elio), letters with the same sound (Walter, Valter; Kátia, Cátia; Ximenes, Chimenes), old spellings (Thiago, Raphael, Philipe), accents and the cedilla. The last two pairs are different names and should not match.",
+        "fz.h2": "Plain Soundex misses half of the variations",
+        "fz.p4": "Soundex turns the name into a code made of one letter and three digits. The letter is the name’s first letter, unchanged.",
+        "fz.t1": "<thead><tr><th>nome1</th><th>nome2</th><th>soundex1</th><th>soundex2</th><th>Same code?</th><th>levenshtein</th></tr></thead><tbody><tr><td>Luiz</td><td>Luis</td><td>L200</td><td>L200</td><td>yes</td><td>1</td></tr><tr><td>Sousa</td><td>Souza</td><td>S200</td><td>S200</td><td>yes</td><td>1</td></tr><tr><td>Thiago</td><td>Tiago</td><td>T200</td><td>T200</td><td>yes</td><td>1</td></tr><tr><td>Rafael</td><td>Raphael</td><td>R140</td><td>R140</td><td>yes</td><td>2</td></tr><tr><td>Felipe</td><td>Philipe</td><td>F410</td><td>P410</td><td>no</td><td>3</td></tr><tr><td>Walter</td><td>Valter</td><td>W436</td><td>V436</td><td>no</td><td>1</td></tr><tr><td>Kátia</td><td>Cátia</td><td>K300</td><td>C300</td><td>no</td><td>1</td></tr><tr><td>Hélio</td><td>Elio</td><td>H400</td><td>E400</td><td>no</td><td>2</td></tr><tr><td>Ximenes</td><td>Chimenes</td><td>X552</td><td>C552</td><td>no</td><td>2</td></tr><tr><td>Gonçalves</td><td>Goncalves</td><td>G541</td><td>G524</td><td>no</td><td>1</td></tr><tr><td>João</td><td>Joao</td><td>J000</td><td>J000</td><td>yes</td><td>1</td></tr><tr><td>Márcia</td><td>Marcia</td><td>M620</td><td>M620</td><td>yes</td><td>1</td></tr><tr><td>Mariana</td><td>Marina</td><td>M650</td><td>M650</td><td><strong>yes</strong></td><td>1</td></tr><tr><td>Paulo</td><td>Pablo</td><td>P400</td><td>P140</td><td>no</td><td>1</td></tr></tbody>",
+        "fz.p5": "Three problems show up:",
+        "fz.l1": "<li><strong>The first letter decides.</strong> In Walter and Valter, the digits are the same (436); only the letter changes, and the code ends up different. The same happens with Kátia, Hélio, Ximenes and Philipe.</li><li><strong>The ç isn’t handled.</strong> Gonçalves and Goncalves get different codes (G541 and G524), even though the only difference is the cedilla.</li><li><strong>Different names can get the same code.</strong> Mariana and Marina both get M650. Soundex ignores vowels after the first letter, and the difference between the two names is a vowel.</li>",
+        "fz.p6": "Levenshtein distance counts how many letters you have to insert, delete or replace to go from one text to the other. With a limit of 1, it accepted 8 of the 12 variations, but also both wrong pairs: Mariana and Marina, Paulo and Pablo.",
+        "fz.h3": "Normalizing before comparing solves almost everything",
+        "fz.p7": "Most variations are not typos. They are the same pronunciation spelled another way. So, before computing any distance, I normalize the text: lowercase, no accents and 8 Portuguese spelling rules.",
+        "fz.t2": "<thead><tr><th>n1</th><th>n2</th><th>levenshtein</th></tr></thead><tbody><tr><td>luis</td><td>luis</td><td>0</td></tr><tr><td>sousa</td><td>sousa</td><td>0</td></tr><tr><td>tiago</td><td>tiago</td><td>0</td></tr><tr><td>rafael</td><td>rafael</td><td>0</td></tr><tr><td>felipe</td><td>filipe</td><td>1</td></tr><tr><td>valter</td><td>valter</td><td>0</td></tr><tr><td>catia</td><td>catia</td><td>0</td></tr><tr><td>elio</td><td>elio</td><td>0</td></tr><tr><td>ximenes</td><td>ximenes</td><td>0</td></tr><tr><td>goncalves</td><td>goncalves</td><td>0</td></tr><tr><td>joao</td><td>joao</td><td>0</td></tr><tr><td>marcia</td><td>marcia</td><td>0</td></tr><tr><td>mariana</td><td>marina</td><td>1</td></tr><tr><td>paulo</td><td>pablo</td><td>1</td></tr></tbody>",
+        "fz.p8": "With normalization, 11 of the 12 variations became identical (distance 0). Comparing by equality after normalizing already gets those 11 right, with no false positives.",
+        "fz.h4": "Distance 1 doesn’t separate a variation from a different name",
+        "fz.p9": "Felipe and Filipe were left, with distance 1. The problem is that Mariana and Marina, and Paulo and Pablo, also have distance 1. No distance threshold separates these cases: with 0, Felipe is left out; with 1, the two different names get in.",
+        "fz.p10": "That is why I use the distance only to generate candidates, never as the decision. A pair with distance 1 only counts as the same record if another field confirms it, such as the date of birth or the email.",
+        "fz.p11": "In the test, with three records on each side, the join matched Felipe with Philipe (distance 1 and same date) and Walter with Valter (same normalized name). Mariana and Marina were left out: distance 1, but different dates of birth.",
+        "fz.p12": "The third argument of <code>levenshtein</code> (since Spark 3.5) is a threshold: above it, the function returns -1 and stops computing. That saves processing when the texts are very different.",
+        "fz.h5": "Limits",
+        "fz.l2": "<li><strong>A join with <code>levenshtein</code> compares everything with everything.</strong> On large tables, that becomes a Cartesian product. Join first on an exact field (date of birth, city, the first letters of the normalized name) and compute the distance only within each group.</li><li><strong>The 8 rules are a starting point.</strong> They don’t handle, for example, \"ss\" and \"ç\" (Assis, Açis) or \"s\" and \"c\" before e/i (Cecília, Secília). Each new rule can match names that are different: test with your own data.</li><li><strong>The test has 14 pairs.</strong> It shows how the functions behave, not the hit rate on a real customer base.</li><li><strong>Soundex didn’t help after normalization.</strong> It gave the same code to all 12 variations, but it kept matching Mariana and Marina. Equality of the normalized text did the same job without that false positive.</li>",
+        "fz.tl1": "<b>Soundex</b>Plain Soundex recognized 6 of 12 variations of Brazilian names, because it keeps the first letter and doesn’t handle the ç.",
+        "fz.tl2": "<b>Normalize</b>Lowercase, no accents and 8 spelling rules made 11 of the 12 variations identical, with no false positives.",
+        "fz.tl3": "<b>Distance</b>Levenshtein distance 1 also accepts different names (Mariana and Marina): use it to generate candidates and confirm with another field."
+      },
+      es: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Vista previa R2, no publicado",
+        "previa.lista": "Todas las vistas previas",
+        "post.fz.t": "Fuzzy en Spark con Nombres Brasileños: Soundex y Levenshtein",
+        // prévia: fim
+        "fz.title": "Fuzzy en Spark con Nombres Brasileños: Soundex y Levenshtein — CodaFy",
+        "fz.desc": "El Soundex puro reconoció 6 de 12 variaciones de nombres brasileños. Con 8 reglas de normalización para el portugués, 11 quedaron como el mismo texto.",
+        "fz.lede": "El Soundex puro reconoció 6 de 12 variaciones de nombres brasileños. Con 8 reglas de normalización para el portugués, 11 quedaron como el mismo texto.",
+        "fz.time": "5 min de lectura",
+        "fz.p1": "El Soundex se creó para la pronunciación del inglés y mantiene la primera letra del nombre. En un registro brasileño, eso separa Walter de Valter, Kátia de Cátia y Hélio de Elio. Son justamente las variaciones más comunes en Brasil.",
+        "fz.p2": "Probé 14 pares de nombres en Spark, con las funciones nativas <code>soundex</code> y <code>levenshtein</code>. El Soundex puro reconoció 6 de las 12 variaciones reales y además juntó Mariana con Marina. Con una normalización de 8 reglas antes de la comparación, 11 de las 12 variaciones quedaron exactamente como el mismo texto, sin ningún falso positivo.",
+        "fz.h1": "Los datos de la prueba: 12 variaciones y 2 nombres distintos",
+        "fz.p3": "Los pares cubren las variaciones que aparecen en registros brasileños: letra muda (Hélio, Elio), letras con el mismo sonido (Walter, Valter; Kátia, Cátia; Ximenes, Chimenes), grafías antiguas (Thiago, Raphael, Philipe), tildes y cedilla. Los dos últimos pares son nombres distintos y no deberían coincidir.",
+        "fz.h2": "El Soundex puro falla en la mitad de las variaciones",
+        "fz.p4": "El Soundex transforma el nombre en un código de una letra y tres números. La letra es la primera del nombre, sin cambios.",
+        "fz.t1": "<thead><tr><th>nome1</th><th>nome2</th><th>soundex1</th><th>soundex2</th><th>¿Mismo código?</th><th>levenshtein</th></tr></thead><tbody><tr><td>Luiz</td><td>Luis</td><td>L200</td><td>L200</td><td>sí</td><td>1</td></tr><tr><td>Sousa</td><td>Souza</td><td>S200</td><td>S200</td><td>sí</td><td>1</td></tr><tr><td>Thiago</td><td>Tiago</td><td>T200</td><td>T200</td><td>sí</td><td>1</td></tr><tr><td>Rafael</td><td>Raphael</td><td>R140</td><td>R140</td><td>sí</td><td>2</td></tr><tr><td>Felipe</td><td>Philipe</td><td>F410</td><td>P410</td><td>no</td><td>3</td></tr><tr><td>Walter</td><td>Valter</td><td>W436</td><td>V436</td><td>no</td><td>1</td></tr><tr><td>Kátia</td><td>Cátia</td><td>K300</td><td>C300</td><td>no</td><td>1</td></tr><tr><td>Hélio</td><td>Elio</td><td>H400</td><td>E400</td><td>no</td><td>2</td></tr><tr><td>Ximenes</td><td>Chimenes</td><td>X552</td><td>C552</td><td>no</td><td>2</td></tr><tr><td>Gonçalves</td><td>Goncalves</td><td>G541</td><td>G524</td><td>no</td><td>1</td></tr><tr><td>João</td><td>Joao</td><td>J000</td><td>J000</td><td>sí</td><td>1</td></tr><tr><td>Márcia</td><td>Marcia</td><td>M620</td><td>M620</td><td>sí</td><td>1</td></tr><tr><td>Mariana</td><td>Marina</td><td>M650</td><td>M650</td><td><strong>sí</strong></td><td>1</td></tr><tr><td>Paulo</td><td>Pablo</td><td>P400</td><td>P140</td><td>no</td><td>1</td></tr></tbody>",
+        "fz.p5": "Aparecen tres problemas:",
+        "fz.l1": "<li><strong>La primera letra decide.</strong> En Walter y Valter, los números son iguales (436); solo cambia la letra, y el código queda distinto. Lo mismo pasa con Kátia, Hélio, Ximenes y Philipe.</li><li><strong>La ç no se trata.</strong> Gonçalves y Goncalves reciben códigos distintos (G541 y G524), aunque la diferencia sea solo la cedilla.</li><li><strong>Nombres distintos pueden tener el mismo código.</strong> Mariana y Marina reciben M650. El Soundex ignora las vocales después de la primera letra, y la diferencia entre los dos nombres es una vocal.</li>",
+        "fz.p6": "La distancia de Levenshtein cuenta cuántas letras hay que insertar, borrar o cambiar para pasar de un texto al otro. Con límite 1, aceptó 8 de las 12 variaciones, pero también los dos pares incorrectos: Mariana y Marina, Paulo y Pablo.",
+        "fz.h3": "Normalizar antes de comparar resuelve casi todo",
+        "fz.p7": "La mayoría de las variaciones no son errores de tipeo. Son la misma pronunciación escrita de otra forma. Por eso, antes de calcular cualquier distancia, normalizo el texto: minúsculas, sin tildes y con 8 reglas de grafía del portugués.",
+        "fz.t2": "<thead><tr><th>n1</th><th>n2</th><th>levenshtein</th></tr></thead><tbody><tr><td>luis</td><td>luis</td><td>0</td></tr><tr><td>sousa</td><td>sousa</td><td>0</td></tr><tr><td>tiago</td><td>tiago</td><td>0</td></tr><tr><td>rafael</td><td>rafael</td><td>0</td></tr><tr><td>felipe</td><td>filipe</td><td>1</td></tr><tr><td>valter</td><td>valter</td><td>0</td></tr><tr><td>catia</td><td>catia</td><td>0</td></tr><tr><td>elio</td><td>elio</td><td>0</td></tr><tr><td>ximenes</td><td>ximenes</td><td>0</td></tr><tr><td>goncalves</td><td>goncalves</td><td>0</td></tr><tr><td>joao</td><td>joao</td><td>0</td></tr><tr><td>marcia</td><td>marcia</td><td>0</td></tr><tr><td>mariana</td><td>marina</td><td>1</td></tr><tr><td>paulo</td><td>pablo</td><td>1</td></tr></tbody>",
+        "fz.p8": "Con la normalización, 11 de las 12 variaciones quedaron idénticas (distancia 0). Comparar por igualdad después de normalizar ya acierta esas 11, sin ningún falso positivo.",
+        "fz.h4": "La distancia 1 no separa una variación de un nombre distinto",
+        "fz.p9": "Quedaron Felipe y Filipe, con distancia 1. El problema es que Mariana y Marina, y Paulo y Pablo, también tienen distancia 1. Ningún límite de distancia separa estos casos: con 0, Felipe queda fuera; con 1, entran los dos nombres distintos.",
+        "fz.p10": "Por eso, uso la distancia solo para generar candidatos, nunca como decisión. Un par con distancia 1 solo se considera el mismo registro si otro campo lo confirma, como la fecha de nacimiento o el correo.",
+        "fz.p11": "En la prueba, con tres registros de cada lado, el join juntó Felipe con Philipe (distancia 1 y misma fecha) y Walter con Valter (nombre normalizado igual). Mariana y Marina quedaron fuera: distancia 1, pero fechas de nacimiento distintas.",
+        "fz.p12": "El tercer argumento de <code>levenshtein</code> (desde Spark 3.5) es un límite: por encima de él, la función devuelve -1 y deja de calcular. Eso ahorra procesamiento cuando los textos son muy distintos.",
+        "fz.h5": "Límites",
+        "fz.l2": "<li><strong>El join con <code>levenshtein</code> compara todos con todos.</strong> En tablas grandes, eso se convierte en un producto cartesiano. Une antes por un campo exacto (fecha de nacimiento, ciudad, las primeras letras del nombre normalizado) y calcula la distancia solo dentro de cada grupo.</li><li><strong>Las 8 reglas son un punto de partida.</strong> No tratan, por ejemplo, \"ss\" y \"ç\" (Assis, Açis) ni \"s\" y \"c\" antes de e/i (Cecília, Secília). Cada regla nueva puede juntar nombres que son distintos: prueba con tus datos.</li><li><strong>La prueba tiene 14 pares.</strong> Sirve para mostrar el comportamiento de las funciones, no para medir la tasa de acierto en un registro real.</li><li><strong>El Soundex no ayudó después de la normalización.</strong> Dio el mismo código a las 12 variaciones, pero siguió juntando Mariana y Marina. La igualdad del texto normalizado hizo el mismo trabajo sin ese falso positivo.</li>",
+        "fz.tl1": "<b>Soundex</b>El Soundex puro reconoció 6 de 12 variaciones de nombres brasileños, porque mantiene la primera letra y no trata la ç.",
+        "fz.tl2": "<b>Normalizar</b>Minúsculas, sin tildes y 8 reglas de grafía dejaron 11 de las 12 variaciones idénticas, sin falsos positivos.",
+        "fz.tl3": "<b>Distancia</b>La distancia de Levenshtein 1 también acepta nombres distintos (Mariana y Marina): úsala para generar candidatos y confirma con otro campo."
+      }
+    };
+  </script>
+  <script src="../../assets/js/i18n.js"></script>
+</head>
+<body>
+
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
+        <a href="../../index.html" data-i18n="nav.home">Home</a>
+        <a href="../../sobre.html" data-i18n="nav.about">Sobre</a>
+        <a href="../../blog.html" aria-current="page">Blog</a>
+      </nav>
+      <div class="lang" data-lang-menu>
+        <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
+          <img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+          <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+        </button>
+        <ul class="lang-list" id="lang-list" role="menu" hidden>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="../../assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="../../assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+        </ul>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <article>
+      <header class="article-head">
+        <div class="wrap">
+          <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+          <p class="notice previa-faixa" role="note"><span data-i18n="previa.faixa">Prévia R2, não publicado</span><a href="index.html" data-i18n="previa.lista">Todas as prévias</a></p>
+          <!-- prévia: fim -->
+          <nav class="crumbs reveal" aria-label="Trilha" data-i18n-attr="aria-label:art.crumbs"><a href="../../blog.html">← Blog</a></nav>
+          <h1 class="reveal" data-i18n="post.fz.t">Fuzzy no Spark com Nomes Brasileiros: Soundex e Levenshtein</h1>
+          <p class="lede reveal" data-i18n="fz.lede">O Soundex puro reconheceu 6 de 12 variações de nomes brasileiros. Com 8 regras de normalização para o português, 11 viraram o mesmo texto.</p>
+          <div class="byline reveal">
+            <img class="avatar" src="../../assets/img/editor-96.jpg" alt="" width="42" height="42">
+            <div>
+              <strong>Jean Martins</strong>
+              <span><time datetime="2025-05-02">02 mai 2025</time> · <span data-i18n="fz.time">5 min de leitura</span></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="wrap prose-wrap">
+        <div class="prose">
+          <p data-i18n="fz.p1">O Soundex foi criado para a pronúncia do inglês e mantém a primeira letra do nome. Num cadastro brasileiro, isso separa Walter de Valter, Kátia de Cátia e Hélio de Elio. São justamente as variações mais comuns por aqui.</p>
+
+          <p data-i18n="fz.p2">Testei 14 pares de nomes no Spark, com as funções nativas <code>soundex</code> e <code>levenshtein</code>. O Soundex puro reconheceu 6 das 12 variações reais e ainda juntou Mariana com Marina. Com uma normalização de 8 regras antes da comparação, 11 das 12 variações viraram exatamente o mesmo texto, sem nenhum falso positivo.</p>
+
+          <h2 data-i18n="fz.h1">Os dados do teste: 12 variações e 2 nomes diferentes</h2>
+          <p data-i18n="fz.p3">Os pares cobrem as variações que aparecem em cadastros brasileiros: letra muda (Hélio, Elio), letras com o mesmo som (Walter, Valter; Kátia, Cátia; Ximenes, Chimenes), grafias antigas (Thiago, Raphael, Philipe), acento e cedilha. Os dois últimos pares são nomes diferentes e não deveriam casar.</p>
+
+          <div class="code-label"><span>Python</span><span>PySpark</span></div>
+<pre><code><span class="tok-k">from</span> pyspark.sql <span class="tok-k">import</span> functions <span class="tok-k">as</span> F
+
+pares = spark.sql(<span class="tok-s">"""
+SELECT * FROM VALUES
+  ('Luiz','Luis'), ('Sousa','Souza'), ('Thiago','Tiago'), ('Rafael','Raphael'),
+  ('Felipe','Philipe'), ('Walter','Valter'), ('Kátia','Cátia'), ('Hélio','Elio'),
+  ('Ximenes','Chimenes'), ('Gonçalves','Goncalves'), ('João','Joao'), ('Márcia','Marcia'),
+  ('Mariana','Marina'), ('Paulo','Pablo')
+AS t(nome1, nome2)"""</span>)</code></pre>
+
+          <h2 data-i18n="fz.h2">O Soundex puro erra metade das variações</h2>
+          <p data-i18n="fz.p4">O Soundex transforma o nome num código de uma letra e três números. A letra é a primeira do nome, sem mudança.</p>
+
+          <div class="code-label"><span>Python</span><span>PySpark</span></div>
+<pre><code>(pares
+ .withColumn(<span class="tok-s">"soundex1"</span>, F.soundex(<span class="tok-s">"nome1"</span>))
+ .withColumn(<span class="tok-s">"soundex2"</span>, F.soundex(<span class="tok-s">"nome2"</span>))
+ .withColumn(<span class="tok-s">"levenshtein"</span>, F.levenshtein(<span class="tok-s">"nome1"</span>, <span class="tok-s">"nome2"</span>))
+ .show(truncate=<span class="tok-k">False</span>))</code></pre>
+
+          <table data-i18n="fz.t1"><thead><tr><th>nome1</th><th>nome2</th><th>soundex1</th><th>soundex2</th><th>Mesmo código?</th><th>levenshtein</th></tr></thead><tbody><tr><td>Luiz</td><td>Luis</td><td>L200</td><td>L200</td><td>sim</td><td>1</td></tr><tr><td>Sousa</td><td>Souza</td><td>S200</td><td>S200</td><td>sim</td><td>1</td></tr><tr><td>Thiago</td><td>Tiago</td><td>T200</td><td>T200</td><td>sim</td><td>1</td></tr><tr><td>Rafael</td><td>Raphael</td><td>R140</td><td>R140</td><td>sim</td><td>2</td></tr><tr><td>Felipe</td><td>Philipe</td><td>F410</td><td>P410</td><td>não</td><td>3</td></tr><tr><td>Walter</td><td>Valter</td><td>W436</td><td>V436</td><td>não</td><td>1</td></tr><tr><td>Kátia</td><td>Cátia</td><td>K300</td><td>C300</td><td>não</td><td>1</td></tr><tr><td>Hélio</td><td>Elio</td><td>H400</td><td>E400</td><td>não</td><td>2</td></tr><tr><td>Ximenes</td><td>Chimenes</td><td>X552</td><td>C552</td><td>não</td><td>2</td></tr><tr><td>Gonçalves</td><td>Goncalves</td><td>G541</td><td>G524</td><td>não</td><td>1</td></tr><tr><td>João</td><td>Joao</td><td>J000</td><td>J000</td><td>sim</td><td>1</td></tr><tr><td>Márcia</td><td>Marcia</td><td>M620</td><td>M620</td><td>sim</td><td>1</td></tr><tr><td>Mariana</td><td>Marina</td><td>M650</td><td>M650</td><td><strong>sim</strong></td><td>1</td></tr><tr><td>Paulo</td><td>Pablo</td><td>P400</td><td>P140</td><td>não</td><td>1</td></tr></tbody></table>
+
+          <p data-i18n="fz.p5">Três problemas aparecem:</p>
+
+          <ul data-i18n="fz.l1"><li><strong>A primeira letra decide.</strong> Em Walter e Valter, os números são iguais (436); só a letra muda, e o código fica diferente. O mesmo acontece com Kátia, Hélio, Ximenes e Philipe.</li><li><strong>O ç não é tratado.</strong> Gonçalves e Goncalves recebem códigos diferentes (G541 e G524), embora a diferença seja só a cedilha.</li><li><strong>Nomes diferentes podem ter o mesmo código.</strong> Mariana e Marina recebem M650. O Soundex ignora vogais depois da primeira letra, e a diferença entre os dois nomes é uma vogal.</li></ul>
+
+          <p data-i18n="fz.p6">A distância de Levenshtein conta quantas letras é preciso inserir, apagar ou trocar para ir de um texto ao outro. Com limite de 1, ela aceitou 8 das 12 variações, mas também os dois pares errados: Mariana e Marina, Paulo e Pablo.</p>
+
+          <h2 data-i18n="fz.h3">Normalizar antes de comparar resolve quase tudo</h2>
+          <p data-i18n="fz.p7">A maior parte das variações não é erro de digitação. É a mesma pronúncia escrita de outro jeito. Por isso, antes de calcular qualquer distância, normalizo o texto: minúsculas, sem acento e com 8 regras de grafia do português.</p>
+
+          <div class="code-label"><span>Python</span><span>PySpark</span></div>
+<pre><code>ACENTOS, SEM = <span class="tok-s">"áàâãäéèêëíìîïóòôõöúùûüçñ"</span>, <span class="tok-s">"aaaaaeeeeiiiiooooouuuucn"</span>
+
+<span class="tok-k">def</span> normalizar(coluna):
+    c = F.translate(F.lower(F.trim(coluna)), ACENTOS, SEM)
+    <span class="tok-k">for</span> padrao, troca <span class="tok-k">in</span> [(<span class="tok-s">"^h"</span>, <span class="tok-s">""</span>),   <span class="tok-c"># h mudo no início: Hélio → elio</span>
+                          (<span class="tok-s">"ph"</span>, <span class="tok-s">"f"</span>),  <span class="tok-c"># Raphael → rafael</span>
+                          (<span class="tok-s">"th"</span>, <span class="tok-s">"t"</span>),  <span class="tok-c"># Thiago → tiago</span>
+                          (<span class="tok-s">"ch"</span>, <span class="tok-s">"x"</span>),  <span class="tok-c"># Chimenes → ximenes</span>
+                          (<span class="tok-s">"w"</span>, <span class="tok-s">"v"</span>),   <span class="tok-c"># Walter → valter</span>
+                          (<span class="tok-s">"k"</span>, <span class="tok-s">"c"</span>),   <span class="tok-c"># Kátia → catia</span>
+                          (<span class="tok-s">"y"</span>, <span class="tok-s">"i"</span>),   <span class="tok-c"># Sylvia → silvia</span>
+                          (<span class="tok-s">"z"</span>, <span class="tok-s">"s"</span>)]:  <span class="tok-c"># Souza → sousa</span>
+        c = F.regexp_replace(c, padrao, troca)
+    <span class="tok-k">return</span> c
+
+normalizados = (pares
+    .withColumn(<span class="tok-s">"n1"</span>, normalizar(F.col(<span class="tok-s">"nome1"</span>)))
+    .withColumn(<span class="tok-s">"n2"</span>, normalizar(F.col(<span class="tok-s">"nome2"</span>)))
+    .withColumn(<span class="tok-s">"levenshtein"</span>, F.levenshtein(<span class="tok-s">"n1"</span>, <span class="tok-s">"n2"</span>)))</code></pre>
+
+          <table data-i18n="fz.t2"><thead><tr><th>n1</th><th>n2</th><th>levenshtein</th></tr></thead><tbody><tr><td>luis</td><td>luis</td><td>0</td></tr><tr><td>sousa</td><td>sousa</td><td>0</td></tr><tr><td>tiago</td><td>tiago</td><td>0</td></tr><tr><td>rafael</td><td>rafael</td><td>0</td></tr><tr><td>felipe</td><td>filipe</td><td>1</td></tr><tr><td>valter</td><td>valter</td><td>0</td></tr><tr><td>catia</td><td>catia</td><td>0</td></tr><tr><td>elio</td><td>elio</td><td>0</td></tr><tr><td>ximenes</td><td>ximenes</td><td>0</td></tr><tr><td>goncalves</td><td>goncalves</td><td>0</td></tr><tr><td>joao</td><td>joao</td><td>0</td></tr><tr><td>marcia</td><td>marcia</td><td>0</td></tr><tr><td>mariana</td><td>marina</td><td>1</td></tr><tr><td>paulo</td><td>pablo</td><td>1</td></tr></tbody></table>
+
+          <p data-i18n="fz.p8">Com a normalização, 11 das 12 variações ficaram idênticas (distância 0). Comparar por igualdade depois de normalizar já acerta essas 11, sem nenhum falso positivo.</p>
+
+          <h2 data-i18n="fz.h4">A distância 1 não separa variação de nome diferente</h2>
+          <p data-i18n="fz.p9">Sobrou Felipe e Filipe, com distância 1. O problema é que Mariana e Marina, e Paulo e Pablo, também têm distância 1. Nenhum limite de distância separa esses casos: com 0, Felipe fica de fora; com 1, os dois nomes diferentes entram.</p>
+
+          <p data-i18n="fz.p10">Por isso, uso a distância só para gerar candidatos, nunca como decisão. Um par com distância 1 só é considerado o mesmo cadastro se outro campo confirmar, como a data de nascimento ou o e-mail.</p>
+
+          <div class="code-label"><span>Python</span><span>PySpark</span></div>
+<pre><code>candidatos = (cadastro_a.alias(<span class="tok-s">"a"</span>)
+    .join(cadastro_b.alias(<span class="tok-s">"b"</span>),
+          (F.col(<span class="tok-s">"a.nome_norm"</span>) == F.col(<span class="tok-s">"b.nome_norm"</span>)) |
+          ((F.levenshtein(<span class="tok-s">"a.nome_norm"</span>, <span class="tok-s">"b.nome_norm"</span>, <span class="tok-f">1</span>) &gt;= <span class="tok-f">0</span>) &amp;
+           (F.col(<span class="tok-s">"a.data_nascimento"</span>) == F.col(<span class="tok-s">"b.data_nascimento"</span>)))))</code></pre>
+
+          <p data-i18n="fz.p11">No teste, com três registros de cada lado, o join juntou Felipe com Philipe (distância 1 e mesma data) e Walter com Valter (nome normalizado igual). Mariana e Marina ficaram de fora: distância 1, mas datas de nascimento diferentes.</p>
+
+          <p data-i18n="fz.p12">O terceiro argumento do <code>levenshtein</code> (desde o Spark 3.5) é um limite: acima dele, a função devolve -1 e para de calcular. Isso economiza processamento quando os textos são muito diferentes.</p>
+
+          <h2 data-i18n="fz.h5">Limites</h2>
+          <ul data-i18n="fz.l2"><li><strong>O join com <code>levenshtein</code> compara todos com todos.</strong> Em tabelas grandes, isso vira um produto cartesiano. Junte antes por um campo exato (data de nascimento, cidade, as primeiras letras do nome normalizado) e calcule a distância só dentro de cada grupo.</li><li><strong>As 8 regras são um ponto de partida.</strong> Elas não tratam, por exemplo, "ss" e "ç" (Assis, Açis) nem "s" e "c" antes de e/i (Cecília, Secília). Cada regra nova pode juntar nomes que são diferentes: teste com os seus dados.</li><li><strong>O teste tem 14 pares.</strong> Serve para mostrar o comportamento das funções, não para medir a taxa de acerto num cadastro real.</li><li><strong>O Soundex não ajudou depois da normalização.</strong> Ele deu o mesmo código para as 12 variações, mas continuou juntando Mariana e Marina. A igualdade do texto normalizado fez o mesmo trabalho sem esse falso positivo.</li></ul>
+
+          <h2><span data-i18n="art.sum">Resumo</span> <span class="h-aside">(<abbr class="tip" tabindex="0" data-tip="Do inglês “Too Long; Didn’t Read”: longo demais, não li. É o resumo para quem tem pressa." data-i18n-attr="data-tip:art.sum.tip">TL;DR</abbr>)</span></h2>
+          <div class="tldr">
+            <div data-i18n="fz.tl1"><b>Soundex</b>O Soundex puro reconheceu 6 de 12 variações de nomes brasileiros, porque mantém a primeira letra e não trata o ç.</div>
+            <div data-i18n="fz.tl2"><b>Normalizar</b>Minúsculas, sem acento e 8 regras de grafia deixaram 11 das 12 variações idênticas, sem falso positivo.</div>
+            <div data-i18n="fz.tl3"><b>Distância</b>Distância de Levenshtein 1 também aceita nomes diferentes (Mariana e Marina): use para gerar candidatos e confirme com outro campo.</div>
+          </div>
+
+          <h2 data-i18n="art.h6">Referências</h2>
+          <ul class="refs">
+            <li><a href="https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.functions.soundex.html" rel="noopener" target="_blank">PySpark: soundex</a></li>
+            <li><a href="https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.functions.levenshtein.html" rel="noopener" target="_blank">PySpark: levenshtein</a></li>
+            <li><a href="https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.functions.translate.html" rel="noopener" target="_blank">PySpark: translate</a></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

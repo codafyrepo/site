@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-previa>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <style>
+    .previa-faixa { display: flex; flex-wrap: wrap; gap: 4px 12px; width: fit-content; max-width: 100%; margin: 0 0 22px; border-color: var(--pink); color: var(--ink-2); }
+    .previa-faixa a { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; }
+  </style>
+  <!-- prévia: fim -->
+  <title data-i18n="abac.title">ABAC nas Views com Governança por Tag — CodaFy</title>
+  <meta name="description" content="Em dezembro de 2026, a view ganhou política ABAC própria, no Databricks Runtime 19+. Veja os requisitos, um teste com CPF fictício e dois pontos de atenção." data-i18n-attr="content:abac.desc">
+  <meta name="author" content="Jean Martins">
+  <meta name="theme-color" content="#F3F2F5">
+  <link rel="icon" href="../../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script>
+    // Textos deste post em inglês e espanhol (o português fica no HTML). Ver assets/js/i18n.js.
+    window.CODAFY_I18N = {
+      en: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Preview R1, not published",
+        "previa.lista": "All previews",
+        "post.abac.t": "ABAC on Views with Tag-Based Governance",
+        // prévia: fim
+        "abac.title": "ABAC on Views with Tag-Based Governance — CodaFy",
+        "abac.desc": "In December 2026, views got their own ABAC policies on Databricks Runtime 19+. See the requirements, a test with a fictitious CPF and two points of attention.",
+        "abac.lede": "In December 2026, Unity Catalog’s tag-based access policies started applying to views too, on Databricks Runtime 19+. See what it requires, a test with a fictitious CPF and the two points of attention before turning it on in production.",
+        "abac.time": "6 min read",
+        "abac.p1": "Almost every company has a customer table with sensitive data, such as the CPF (Brazil’s individual taxpayer ID), email and phone, and several views on top of it: one for customer service, another for BI, another for a partner.",
+        "abac.p2": "ABAC (<a href=\"https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/core-concepts\" rel=\"noopener\" target=\"_blank\">attribute-based access control</a>: you tag columns, such as <code>pii = cpf</code>, and a policy decides who sees the real value) <a href=\"https://docs.databricks.com/aws/en/release-notes/product/2026/april#attribute-based-access-control-abac-is-now-generally-available\" rel=\"noopener\" target=\"_blank\">became generally available in April 2026</a> for tables, materialized views and streaming tables. Since then, a view over a protected table already returns the data with the table’s policy applied.",
+        "abac.h1": "What was missing was a rule on the view itself",
+        "abac.p3": "Whoever wanted a rule on the view different from the table’s used a dynamic view: the rule written in the view’s SQL, with <code>current_user()</code> or <code>is_account_group_member()</code>.",
+        "abac.p4": "It works, but it has a cost:",
+        "abac.l1": "<li>Each view carries its own rule, and changing the rule means editing several views.</li><li>According to the <a href=\"https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/abac-vs-rls-cm\" rel=\"noopener\" target=\"_blank\">Databricks documentation</a>, dynamic views have no tags or policy definitions in system tables, which makes them harder to audit at scale.</li><li>They are also more exposed to “probing” (inferring the hidden data with clever queries), without the policies’ “secure view” barrier.</li>",
+        "abac.h2": "Since December 2026, the policy can live on the view",
+        "abac.p5": "After a <a href=\"https://docs.databricks.com/aws/en/release-notes/product/2026/september#abac-on-views-is-in-beta\" rel=\"noopener\" target=\"_blank\">Beta that started in September 2026</a>, ABAC row filters and column masks on views became generally available in <a href=\"https://docs.databricks.com/aws/en/release-notes/product/2026/december#abac-on-views-is-generally-available\" rel=\"noopener\" target=\"_blank\">December 2026</a>, on Databricks Runtime 19+. The table’s policy still applies through the view, and the view can now have its own: the two coexist.",
+        "abac.p6": "In practice:",
+        "abac.l2": "<li>You tag the view’s column with a governed tag, controlled at the account level.</li><li>A policy on the catalog or the schema decides what each group sees.</li><li>To protect a new view, tagging its column is enough, with no SQL rewrite. Column tags aren’t inherited on their own: tag by hand or use tag propagation, which is in Beta, asynchronous and can take a while.</li>",
+        "abac.p7": "Who gets checked: policies (the <code>TO</code> and the <code>EXCEPT</code>) are <a href=\"https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/policy-evaluation#policy-enforcement\" rel=\"noopener\" target=\"_blank\">evaluated</a> against whoever runs the query, and access to the base tables, against the view owner. Whoever queries only needs <code>SELECT</code> on the view.",
+        "abac.h3": "What you need to use it",
+        "abac.p8": "According to the <a href=\"https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/requirements#views\" rel=\"noopener\" target=\"_blank\">requirements</a> page and the <a href=\"https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-alter-view-manage-column\" rel=\"noopener\" target=\"_blank\">ALTER VIEW ... ALTER COLUMN</a> reference:",
+        "abac.t1": "<thead><tr><th>Requirement</th><th>Detail</th></tr></thead><tbody><tr><td>Runtime</td><td>Databricks Runtime 19+. For the <code>ALTER VIEW</code> that tags the column, Databricks SQL 2026.47+ also works</td></tr><tr><td>Enablement</td><td>On by default in most workspaces; if it isn’t, the admin turns on the <strong>ABAC on Views</strong> preview. With the compliance security profile, it currently has to be turned on; <a href=\"https://docs.databricks.com/aws/en/release-notes/whats-coming#abac-on-views-csp-default\" rel=\"noopener\" target=\"_blank\">starting January 2027</a>, it will be on by default</td></tr><tr><td>Tags</td><td>Governed tags only, with the value used (e.g. <code>cpf</code>) among the allowed ones. A regular tag won’t do</td></tr><tr><td>Permission to tag the view</td><td><code>APPLY TAG</code> on the view (or being the owner), <code>USE CATALOG</code>, <code>USE SCHEMA</code> and <code>ASSIGN</code> on the governed tag. Being the owner doesn’t exempt you from <code>ASSIGN</code></td></tr><tr><td>Permission to create the policy</td><td><code>MANAGE</code> (or being the owner) where the policy lives: catalog, schema or the view itself; and <code>EXECUTE</code> on the function</td></tr><tr><td>Permission to read</td><td><code>SELECT</code> granted directly. Filters and masks don’t grant access, they only restrict it</td></tr><tr><td>Out of scope</td><td>Metric views don’t accept their own policy; the source tables’ policies still apply</td></tr></tbody>",
+        "abac.h4": "Test: masking the CPF in a view (fictitious data)",
+        "abac.p9": "Scenario: a <code>clientes</code> (customers) table with a fictitious CPF and a view for customer service. Anyone outside the <code>dpo</code> group sees only the last 2 digits. Run it in a test workspace, never in production. Step 0 uses <a href=\"https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-create-governed-tag\" rel=\"noopener\" target=\"_blank\">CREATE GOVERNED TAG</a>; if the <code>pii</code> tag already exists with the <code>cpf</code> value, skip it.",
+        "abac.p10": "Why <code>FOR TABLES</code> if the target is a view? In the <a href=\"https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/policies\" rel=\"noopener\" target=\"_blank\">ABAC syntax</a>, “tables” includes views, materialized views and streaming tables. There is no <code>ON VIEW</code> or <code>FOR VIEWS</code>: the view goes in as <code>ON TABLE</code>, as the <a href=\"https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-create-policy\" rel=\"noopener\" target=\"_blank\">CREATE POLICY</a> reference shows.",
+        "abac.p11": "Another route: a policy <code>ON SCHEMA demo.crm</code> with <code>FOR TABLES</code> and the same tag condition covers both the table and the view, as long as each one’s column has the tag.",
+        "abac.p12": "<a href=\"https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-aux-show-policies\" rel=\"noopener\" target=\"_blank\">SHOW EFFECTIVE POLICIES</a> lists the policies attached to the view and the ones inherited from the schema and the catalog:",
+        "abac.see": "What you should see",
+        "abac.see.p": "According to the documentation, this is the expected result of step 5 once the tag takes effect, which takes a few minutes. The values come from the <code>INSERT</code> in step 1, and the mask, from the function in step 3.",
+        "abac.see.t": "<thead><tr><th>Who runs the SELECT on the view</th><th><code>nome</code></th><th><code>cpf</code></th><th><code>cidade</code></th></tr></thead><tbody><tr><td>User outside the <code>dpo</code> group</td><td>Cliente Teste</td><td><code>***.***.***-91</code></td><td>Curitiba</td></tr><tr><td>Member of the <code>dpo</code> group</td><td>Cliente Teste</td><td><code>000.000.001-91</code></td><td>Curitiba</td></tr></tbody>",
+        "abac.see.p2": "And <code>SHOW EFFECTIVE POLICIES</code> lists the <code>mascara_cpf_vw</code> policy, attached directly to the view (plus the ones inherited from the schema and the catalog, if any).",
+        "abac.p13": "Mind the scenario: only the view has a tag and a policy. Anyone with direct <code>SELECT</code> on the <code>clientes</code> table still sees the real CPF. In production, protect the table too, with a tag on the column and a policy that reaches it, such as the schema one; it still applies when reading through the view.",
+        "abac.note": "<strong>Materialized views</strong><p>The refresh runs with the identity of the pipeline owner or run-as. If that identity falls under the mask, the materialized view <a href=\"https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/requirements#materialized-views-and-streaming-tables\" rel=\"noopener\" target=\"_blank\">stores data that is already masked</a>. Add that identity to the <code>EXCEPT</code> of the policies on the tables the refresh reads.</p>",
+        "abac.h5": "Point of attention 1: at most 5 policies per query",
+        "abac.p14": "The table and each view on top of it can have their own policy, and a query through the view applies those of every layer. If more than 5 apply, the query fails.",
+        "abac.p15": "An example of how this breaks without anyone noticing:",
+        "abac.lab": "Query layers",
+        "abac.pre1": "clientes (CPF policy)\n  └─ vw_clientes (region policy)\n       └─ vw_clientes_sp (email policy)\n            └─ vw_atendimento_sp (phone policy)\n                 └─ vw_painel (income policy)\n                      └─ vw_painel_resumo (+1 policy) → fails",
+        "abac.p16": "Our recommendation: few policies, on the catalog or the schema (Databricks recommends the highest applicable level), without stacking view on view just to restrict access.",
+        "abac.h6": "Point of attention 2: <code>CREATE OR REPLACE VIEW</code> can wipe tags and policies",
+        "abac.p17": "Without the <strong>CREATE OR REPLACE VIEW preserves grants, tags and comments</strong> preview, recreating the view with <code>CREATE OR REPLACE VIEW</code> <a href=\"https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/requirements#views\" rel=\"noopener\" target=\"_blank\">removes the governed tags and the policies attached directly to it</a>.",
+        "abac.p18": "Teams with dbt or automated deploys recreate views all the time: the view’s mask can disappear on the next deploy.",
+        "abac.p19": "What to do:",
+        "abac.l3": "<li>Ask the admin to turn on that preview before using ABAC on views.</li><li>Protect the base table too: <code>REPLACE</code> only wipes what belongs to the view.</li><li>Prefer tag-based policies on the schema or the catalog, and reapply the view’s tags in the deploy pipeline.</li><li>After each deploy, check that the tags are still there.</li>",
+        "abac.p20": "Another precaution: a view column with a governed tag can’t be dropped before the tag is removed.",
+        "abac.h7": "Limits",
+        "abac.l4": "<li><strong>View types</strong>: temporary views, global temporary views and <code>hive_metastore</code> views don’t accept column tags.</li><li><strong>Beta</strong>: tag propagation and policies on views shared through OpenSharing.</li>",
+        "abac.h8": "Our take: when to use it",
+        "abac.l5": "<li><strong>Use</strong> ABAC on views when the same sensitive-data rule needs to apply across several views, or when the view is the access point of an internal team with its own rule.</li><li><strong>Be careful with partners via OpenSharing</strong>: the provider’s policy doesn’t apply to whoever receives the share. The share owner must be in the <code>EXCEPT</code>, and the recipient sees the data unmasked unless they create their own policies (see <a href=\"https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/opensharing\" rel=\"noopener\" target=\"_blank\">OpenSharing and ABAC</a>).</li><li><strong>Keep</strong> the dynamic view when the rule joins several tables or reshapes the data for sharing. According to the documentation, dynamic views can perform better.</li>",
+        "abac.tl1": "<b>What’s new</b>Since December 2026, an ABAC policy can be attached to the view itself, with a governed tag on the column. The table’s policy already applied through the view since April 2026.",
+        "abac.tl2": "<b>How to use it</b>Runtime 19+, a governed tag with <code>ASSIGN</code> and an <code>ON TABLE</code> policy on the view, or on the schema, always with <code>FOR TABLES</code>.",
+        "abac.tl3": "<b>Watch out</b>More than 5 policies in one query make it fail, and <code>CREATE OR REPLACE VIEW</code> without the preservation preview wipes the view’s tags and policies."
+      },
+      es: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Vista previa R1, no publicado",
+        "previa.lista": "Todas las vistas previas",
+        "post.abac.t": "ABAC en las Vistas con Gobernanza por Tag",
+        // prévia: fim
+        "abac.title": "ABAC en las Vistas con Gobernanza por Tag — CodaFy",
+        "abac.desc": "En diciembre de 2026, la vista ganó política ABAC propia en Databricks Runtime 19+. Mira los requisitos, una prueba con CPF ficticio y dos puntos de atención.",
+        "abac.lede": "En diciembre de 2026, las políticas de acceso por tag de Unity Catalog pasaron a valer también en las vistas, en Databricks Runtime 19+. Mira lo que exige, una prueba con un CPF ficticio y los dos puntos de atención antes de activarlo en producción.",
+        "abac.time": "6 min de lectura",
+        "abac.p1": "Casi toda empresa tiene una tabla de clientes con datos sensibles, como el CPF (el número de contribuyente de Brasil), el e-mail y el teléfono, y varias vistas encima: una para la atención al cliente, otra para BI, otra para un socio.",
+        "abac.p2": "ABAC (<a href=\"https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/core-concepts\" rel=\"noopener\" target=\"_blank\">control de acceso basado en atributos</a>: marcas columnas con una tag, como <code>pii = cpf</code>, y una política decide quién ve el valor real) <a href=\"https://docs.databricks.com/aws/en/release-notes/product/2026/april#attribute-based-access-control-abac-is-now-generally-available\" rel=\"noopener\" target=\"_blank\">pasó a GA en abril de 2026</a> para tablas, materialized views y streaming tables. Desde entonces, la vista sobre una tabla protegida ya entrega el dato con la política de la tabla aplicada.",
+        "abac.h1": "Lo que faltaba era la regla en la propia vista",
+        "abac.p3": "Quien quería en la vista una regla distinta de la de la tabla usaba la vista dinámica: la regla escrita en el SQL de la vista, con <code>current_user()</code> o <code>is_account_group_member()</code>.",
+        "abac.p4": "Funciona, pero tiene un costo:",
+        "abac.l1": "<li>Cada vista lleva su propia regla, y cambiar la regla significa editar varias vistas.</li><li>Según la <a href=\"https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/abac-vs-rls-cm\" rel=\"noopener\" target=\"_blank\">documentación de Databricks</a>, las vistas dinámicas no tienen tags ni definición de política en las tablas de sistema, lo que dificulta auditar a escala.</li><li>También quedan más expuestas al “probing” (deducir el dato oculto con consultas ingeniosas), sin la barrera de “secure view” de las políticas.</li>",
+        "abac.h2": "Desde diciembre de 2026, la política puede vivir en la vista",
+        "abac.p5": "Después de una <a href=\"https://docs.databricks.com/aws/en/release-notes/product/2026/september#abac-on-views-is-in-beta\" rel=\"noopener\" target=\"_blank\">Beta iniciada en septiembre de 2026</a>, los filtros de fila y las máscaras de columna de ABAC en vistas pasaron a GA en <a href=\"https://docs.databricks.com/aws/en/release-notes/product/2026/december#abac-on-views-is-generally-available\" rel=\"noopener\" target=\"_blank\">diciembre de 2026</a>, en Databricks Runtime 19+. La política de la tabla sigue valiendo a través de la vista, y ahora la vista puede tener la suya: las dos conviven.",
+        "abac.p6": "En la práctica:",
+        "abac.l2": "<li>Marcas la columna de la vista con una tag gobernada, controlada a nivel de la cuenta.</li><li>Una política en el catálogo o en el schema decide qué ve cada grupo.</li><li>Para proteger una vista nueva, basta con marcar su columna, sin reescribir SQL. La tag de columna no se hereda sola: márcala a mano o usa la propagación de tags, que está en Beta, es asíncrona y puede tardar.</li>",
+        "abac.p7": "Quién se verifica: las políticas (el <code>TO</code> y el <code>EXCEPT</code>) se <a href=\"https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/policy-evaluation#policy-enforcement\" rel=\"noopener\" target=\"_blank\">evalúan</a> contra quien ejecuta la consulta, y el acceso a las tablas base, contra el dueño de la vista. Quien consulta solo necesita <code>SELECT</code> en la vista.",
+        "abac.h3": "Qué se necesita para usarlo",
+        "abac.p8": "Según la página de <a href=\"https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/requirements#views\" rel=\"noopener\" target=\"_blank\">requisitos</a> y la referencia de <a href=\"https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-alter-view-manage-column\" rel=\"noopener\" target=\"_blank\">ALTER VIEW ... ALTER COLUMN</a>:",
+        "abac.t1": "<thead><tr><th>Requisito</th><th>Detalle</th></tr></thead><tbody><tr><td>Runtime</td><td>Databricks Runtime 19+. Para el <code>ALTER VIEW</code> que marca la columna, también sirve Databricks SQL 2026.47+</td></tr><tr><td>Activación</td><td>Activado por defecto en la mayoría de los workspaces; si no lo está, el admin activa el preview <strong>ABAC on Views</strong>. Con compliance security profile, hoy hay que activarlo; <a href=\"https://docs.databricks.com/aws/en/release-notes/whats-coming#abac-on-views-csp-default\" rel=\"noopener\" target=\"_blank\">a partir de enero de 2027</a>, vendrá activado</td></tr><tr><td>Tags</td><td>Solo tags gobernadas, con el valor usado (p. ej., <code>cpf</code>) entre los permitidos. Una tag común no sirve</td></tr><tr><td>Permiso para marcar la vista</td><td><code>APPLY TAG</code> en la vista (o ser el dueño), <code>USE CATALOG</code>, <code>USE SCHEMA</code> y <code>ASSIGN</code> en la tag gobernada. Ser dueño no exime del <code>ASSIGN</code></td></tr><tr><td>Permiso para crear la política</td><td><code>MANAGE</code> (o ser el dueño) donde queda la política: catálogo, schema o la propia vista; y <code>EXECUTE</code> en la función</td></tr><tr><td>Permiso para leer</td><td><code>SELECT</code> concedido directamente. El filtro y la máscara no dan acceso, solo restringen</td></tr><tr><td>Fuera del alcance</td><td>Las metric views no aceptan política propia; las de las tablas de origen siguen valiendo</td></tr></tbody>",
+        "abac.h4": "Prueba: enmascarar el CPF en una vista (datos ficticios)",
+        "abac.p9": "Escenario: una tabla <code>clientes</code> con un CPF ficticio y una vista para la atención al cliente. Quien no sea del grupo <code>dpo</code> ve solo los 2 últimos dígitos. Ejecútalo en un workspace de prueba, nunca en producción. El paso 0 usa <a href=\"https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-create-governed-tag\" rel=\"noopener\" target=\"_blank\">CREATE GOVERNED TAG</a>; si la tag <code>pii</code> ya existe con el valor <code>cpf</code>, sáltalo.",
+        "abac.p10": "¿Por qué <code>FOR TABLES</code> si el objetivo es una vista? En la <a href=\"https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/policies\" rel=\"noopener\" target=\"_blank\">sintaxis de ABAC</a>, “tables” incluye vistas, materialized views y streaming tables. No existe <code>ON VIEW</code> ni <code>FOR VIEWS</code>: la vista entra como <code>ON TABLE</code>, como muestra la referencia de <a href=\"https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-create-policy\" rel=\"noopener\" target=\"_blank\">CREATE POLICY</a>.",
+        "abac.p11": "Otro camino: una política <code>ON SCHEMA demo.crm</code> con <code>FOR TABLES</code> y la misma condición de tag cubre la tabla y la vista, siempre que la columna de cada una tenga la tag.",
+        "abac.p12": "<a href=\"https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-aux-show-policies\" rel=\"noopener\" target=\"_blank\">SHOW EFFECTIVE POLICIES</a> lista las políticas adjuntas a la vista y las heredadas del schema y del catálogo:",
+        "abac.see": "Lo que debes ver",
+        "abac.see.p": "Según la documentación, este es el resultado esperado del paso 5 cuando la tag empiece a valer, lo que tarda unos minutos. Los valores vienen del <code>INSERT</code> del paso 1, y la máscara, de la función del paso 3.",
+        "abac.see.t": "<thead><tr><th>Quién ejecuta el SELECT en la vista</th><th><code>nome</code></th><th><code>cpf</code></th><th><code>cidade</code></th></tr></thead><tbody><tr><td>Usuario fuera del grupo <code>dpo</code></td><td>Cliente Teste</td><td><code>***.***.***-91</code></td><td>Curitiba</td></tr><tr><td>Miembro del grupo <code>dpo</code></td><td>Cliente Teste</td><td><code>000.000.001-91</code></td><td>Curitiba</td></tr></tbody>",
+        "abac.see.p2": "Y <code>SHOW EFFECTIVE POLICIES</code> lista la política <code>mascara_cpf_vw</code>, adjunta directamente a la vista (más las heredadas del schema y del catálogo, si las hay).",
+        "abac.p13": "Atención al escenario: solo la vista tiene tag y política. Quien tenga <code>SELECT</code> directo en la tabla <code>clientes</code> todavía ve el CPF real. En producción, protege también la tabla, con tag en la columna y una política que la alcance, como la del schema; esa política sigue valiendo en la lectura a través de la vista.",
+        "abac.note": "<strong>Materialized views</strong><p>El refresh se ejecuta con la identidad del dueño o del run-as del pipeline. Si esa identidad cae en la máscara, la materialized view <a href=\"https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/requirements#materialized-views-and-streaming-tables\" rel=\"noopener\" target=\"_blank\">guarda el dato ya enmascarado</a>. Pon esa identidad en el <code>EXCEPT</code> de las políticas de las tablas que lee el refresh.</p>",
+        "abac.h5": "Punto de atención 1: como máximo 5 políticas por consulta",
+        "abac.p14": "La tabla y cada vista encima de ella pueden tener su política, y la consulta por la vista aplica las de todas las capas. Si se aplican más de 5, la consulta falla.",
+        "abac.p15": "Un ejemplo de cómo esto revienta sin que nadie lo note:",
+        "abac.lab": "Capas de la consulta",
+        "abac.pre1": "clientes (política de CPF)\n  └─ vw_clientes (política de región)\n       └─ vw_clientes_sp (política de e-mail)\n            └─ vw_atendimento_sp (política de teléfono)\n                 └─ vw_painel (política de ingresos)\n                      └─ vw_painel_resumo (+1 política) → falla",
+        "abac.p16": "Nuestra recomendación: pocas políticas, en el catálogo o en el schema (Databricks recomienda el nivel más alto que sirva), sin apilar vista sobre vista solo para restringir el acceso.",
+        "abac.h6": "Punto de atención 2: <code>CREATE OR REPLACE VIEW</code> puede borrar tags y políticas",
+        "abac.p17": "Sin el preview <strong>CREATE OR REPLACE VIEW preserves grants, tags and comments</strong>, recrear la vista con <code>CREATE OR REPLACE VIEW</code> <a href=\"https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/requirements#views\" rel=\"noopener\" target=\"_blank\">elimina las tags gobernadas y las políticas adjuntas directamente a ella</a>.",
+        "abac.p18": "Los equipos con dbt o deploy automático recrean vistas todo el tiempo: la máscara de la vista puede desaparecer en el próximo deploy.",
+        "abac.p19": "Qué hacer:",
+        "abac.l3": "<li>Pide al admin que active ese preview antes de usar ABAC en vistas.</li><li>Protege también la tabla base: el <code>REPLACE</code> solo borra lo que es de la vista.</li><li>Prefiere políticas por tag en el schema o en el catálogo, y vuelve a aplicar las tags de la vista en el pipeline de deploy.</li><li>Después de cada deploy, revisa que las tags sigan ahí.</li>",
+        "abac.p20": "Otro cuidado: una columna de vista con tag gobernada no se puede eliminar antes de quitar la tag.",
+        "abac.h7": "Límites",
+        "abac.l4": "<li><strong>Tipos de vista</strong>: las vistas temporales, temporales globales y del <code>hive_metastore</code> no aceptan tag de columna.</li><li><strong>Beta</strong>: la propagación de tags y la política en vista compartida por OpenSharing.</li>",
+        "abac.h8": "Nuestra opinión: cuándo usarlo",
+        "abac.l5": "<li><strong>Usa</strong> ABAC en vistas cuando la misma regla de dato sensible tiene que valer en varias vistas, o cuando la vista es el punto de acceso de un equipo interno con regla propia.</li><li><strong>Cuidado con socios vía OpenSharing</strong>: la política del proveedor no vale para quien recibe el share. El dueño del share tiene que estar en el <code>EXCEPT</code>, y el destinatario ve el dato sin máscara, a menos que cree sus propias políticas (ver <a href=\"https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/opensharing\" rel=\"noopener\" target=\"_blank\">OpenSharing y ABAC</a>).</li><li><strong>Mantén</strong> la vista dinámica cuando la regla une varias tablas o remodela el dato para compartirlo. Según la documentación, las vistas dinámicas pueden tener mejor rendimiento.</li>",
+        "abac.tl1": "<b>Novedad</b>Desde diciembre de 2026, una política de ABAC se puede adjuntar a la propia vista, con una tag gobernada en la columna. La de la tabla ya valía a través de la vista desde abril de 2026.",
+        "abac.tl2": "<b>Cómo usarlo</b>Runtime 19+, tag gobernada con <code>ASSIGN</code> y una política <code>ON TABLE</code> en la vista, o en el schema, siempre con <code>FOR TABLES</code>.",
+        "abac.tl3": "<b>Cuidado</b>Más de 5 políticas en una consulta hacen que falle, y <code>CREATE OR REPLACE VIEW</code> sin el preview de preservación borra las tags y las políticas de la vista."
+      }
+    };
+  </script>
+  <script src="../../assets/js/i18n.js"></script>
+</head>
+<body>
+
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
+        <a href="../../index.html" data-i18n="nav.home">Home</a>
+        <a href="../../sobre.html" data-i18n="nav.about">Sobre</a>
+        <a href="../../blog.html" aria-current="page">Blog</a>
+      </nav>
+      <div class="lang" data-lang-menu>
+        <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
+          <img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+          <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+        </button>
+        <ul class="lang-list" id="lang-list" role="menu" hidden>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="../../assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="../../assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+        </ul>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <article>
+      <header class="article-head">
+        <div class="wrap">
+          <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+          <p class="notice previa-faixa" role="note"><span data-i18n="previa.faixa">Prévia R1, não publicado</span><a href="index.html" data-i18n="previa.lista">Todas as prévias</a></p>
+          <!-- prévia: fim -->
+          <nav class="crumbs reveal" aria-label="Trilha" data-i18n-attr="aria-label:art.crumbs"><a href="../../blog.html">← Blog</a></nav>
+          <h1 class="reveal" data-i18n="post.abac.t">ABAC nas Views com Governança por Tag</h1>
+          <p class="lede reveal" data-i18n="abac.lede">Em dezembro de 2026, as políticas de acesso por tag do Unity Catalog passaram a valer também nas views, no Databricks Runtime 19+. Veja o que exige, um teste com CPF fictício e os dois pontos de atenção antes de ligar em produção.</p>
+          <div class="byline reveal">
+            <img class="avatar" src="../../assets/img/editor-96.jpg" alt="" width="42" height="42">
+            <div>
+              <strong>Jean Martins</strong>
+              <span><time datetime="2026-12-16">16 dez 2026</time> · <span data-i18n="abac.time">6 min de leitura</span></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="wrap prose-wrap">
+        <div class="prose">
+          <p data-i18n="abac.p1">Quase toda empresa tem uma tabela de clientes com dado sensível, como CPF, e-mail e telefone, e várias views em cima dela: uma para o atendimento, outra para o BI, outra para um parceiro.</p>
+
+          <p data-i18n="abac.p2">O ABAC (<a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/core-concepts" rel="noopener" target="_blank">controle de acesso por atributo</a>: você marca colunas com uma tag, como <code>pii = cpf</code>, e uma política decide quem vê o valor real) <a href="https://docs.databricks.com/aws/en/release-notes/product/2026/april#attribute-based-access-control-abac-is-now-generally-available" rel="noopener" target="_blank">ficou GA em abril de 2026</a> para tabelas, materialized views e streaming tables. Desde então, a view sobre tabela protegida já entrega o dado com a política da tabela.</p>
+
+          <h2 data-i18n="abac.h1">O que faltava era a regra na própria view</h2>
+          <p data-i18n="abac.p3">Quem queria na view uma regra diferente da tabela usava a view dinâmica: a regra escrita no SQL da view, com <code>current_user()</code> ou <code>is_account_group_member()</code>.</p>
+
+          <p data-i18n="abac.p4">Funciona, mas tem custo:</p>
+          <ul data-i18n="abac.l1"><li>Cada view carrega a própria regra, e mudar a regra significa editar várias views.</li><li>Segundo a <a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/abac-vs-rls-cm" rel="noopener" target="_blank">documentação da Databricks</a>, views dinâmicas não têm tags nem definição de política nas tabelas de sistema, o que dificulta auditar em escala.</li><li>Também ficam mais expostas a “probing” (deduzir o dado escondido com consultas espertas), sem a barreira de “secure view” das políticas.</li></ul>
+
+          <h2 data-i18n="abac.h2">Desde dezembro de 2026, a política pode morar na view</h2>
+          <p data-i18n="abac.p5">Depois de um <a href="https://docs.databricks.com/aws/en/release-notes/product/2026/september#abac-on-views-is-in-beta" rel="noopener" target="_blank">Beta iniciado em setembro de 2026</a>, filtros de linha e máscaras de coluna do ABAC em views ficaram disponíveis para todos (GA) em <a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december#abac-on-views-is-generally-available" rel="noopener" target="_blank">dezembro de 2026</a>, no Databricks Runtime 19+. A política da tabela continua valendo pela view, e a view agora pode ter a sua: as duas convivem.</p>
+
+          <p data-i18n="abac.p6">Na prática:</p>
+          <ul data-i18n="abac.l2"><li>Você marca a coluna da view com uma tag governada, controlada no nível da conta.</li><li>Uma política no catálogo ou no schema decide o que cada grupo vê.</li><li>Para proteger uma view nova, basta marcar a coluna dela, sem reescrever SQL. A tag de coluna não é herdada sozinha: marque à mão ou use a propagação de tags, que está em Beta, é assíncrona e pode demorar.</li></ul>
+
+          <p data-i18n="abac.p7">Quem é checado: as políticas (o <code>TO</code> e o <code>EXCEPT</code>) são <a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/policy-evaluation#policy-enforcement" rel="noopener" target="_blank">avaliadas</a> contra quem roda a consulta, e o acesso às tabelas de base, contra o dono da view. Quem consulta só precisa de <code>SELECT</code> na view.</p>
+
+          <h2 data-i18n="abac.h3">O que precisa para usar</h2>
+          <p data-i18n="abac.p8">Segundo a página de <a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/requirements#views" rel="noopener" target="_blank">requisitos</a> e a referência do <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-alter-view-manage-column" rel="noopener" target="_blank">ALTER VIEW ... ALTER COLUMN</a>:</p>
+
+          <div class="table-scroll"><table data-i18n="abac.t1"><thead><tr><th>Requisito</th><th>Detalhe</th></tr></thead><tbody><tr><td>Runtime</td><td>Databricks Runtime 19+. Para o <code>ALTER VIEW</code> que marca a coluna, também serve o Databricks SQL 2026.47+</td></tr><tr><td>Ativação</td><td>Ligado por padrão na maioria dos workspaces; senão, o admin liga o preview <strong>ABAC on Views</strong>. Com compliance security profile, hoje é preciso ligar; <a href="https://docs.databricks.com/aws/en/release-notes/whats-coming#abac-on-views-csp-default" rel="noopener" target="_blank">a partir de janeiro de 2027</a>, passa a vir ligado</td></tr><tr><td>Tags</td><td>Só tags governadas, com o valor usado (ex.: <code>cpf</code>) entre os permitidos. Tag comum não serve</td></tr><tr><td>Permissão para marcar a view</td><td><code>APPLY TAG</code> na view (ou ser dono), <code>USE CATALOG</code>, <code>USE SCHEMA</code> e <code>ASSIGN</code> na tag governada. Ser dono não dispensa o <code>ASSIGN</code></td></tr><tr><td>Permissão para criar a política</td><td><code>MANAGE</code> (ou ser dono) onde a política fica: catálogo, schema ou a própria view; e <code>EXECUTE</code> na função</td></tr><tr><td>Permissão para ler</td><td><code>SELECT</code> concedido diretamente. Filtro e máscara não dão acesso, só restringem</td></tr><tr><td>Fora do escopo</td><td>Metric views não aceitam política própria; as das tabelas de origem continuam valendo</td></tr></tbody></table></div>
+
+          <h2 data-i18n="abac.h4">Teste: mascarar CPF numa view (dados fictícios)</h2>
+          <p data-i18n="abac.p9">Cenário: tabela <code>clientes</code> com um CPF fictício e uma view para o atendimento. Quem não for do grupo <code>dpo</code> vê só os 2 últimos dígitos. Rode num workspace de teste, nunca em produção. O passo 0 é o <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-create-governed-tag" rel="noopener" target="_blank">CREATE GOVERNED TAG</a>; se a tag <code>pii</code> já existir com o valor <code>cpf</code>, pule-o.</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-c">-- 0. Tag governada (admin da conta ou do workspace; DBSQL ou DBR 18.1+)</span>
+<span class="tok-k">CREATE</span> <span class="tok-k">GOVERNED</span> <span class="tok-k">TAG</span> pii <span class="tok-k">DESCRIPTION</span> <span class="tok-s">'Dado pessoal'</span> <span class="tok-k">VALUES</span> (<span class="tok-s">'cpf'</span>);
+
+<span class="tok-c">-- 1. Tabela e view com CPF fictício</span>
+<span class="tok-k">CREATE</span> <span class="tok-k">TABLE</span> demo.crm.clientes (nome <span class="tok-k">STRING</span>, cpf <span class="tok-k">STRING</span>, cidade <span class="tok-k">STRING</span>);
+<span class="tok-k">INSERT</span> <span class="tok-k">INTO</span> demo.crm.clientes <span class="tok-k">VALUES</span> (<span class="tok-s">'Cliente Teste'</span>, <span class="tok-s">'000.000.001-91'</span>, <span class="tok-s">'Curitiba'</span>);
+<span class="tok-k">CREATE</span> <span class="tok-k">VIEW</span> demo.crm.vw_clientes_atendimento <span class="tok-k">AS</span>
+  <span class="tok-k">SELECT</span> nome, cpf, cidade <span class="tok-k">FROM</span> demo.crm.clientes;
+
+<span class="tok-c">-- 2. Marcar a coluna da VIEW (DBSQL 2026.47+ ou DBR 19+; precisa de ASSIGN na tag)</span>
+<span class="tok-k">ALTER</span> <span class="tok-k">VIEW</span> demo.crm.vw_clientes_atendimento <span class="tok-k">ALTER</span> <span class="tok-k">COLUMN</span> cpf <span class="tok-k">SET</span> <span class="tok-k">TAGS</span> (<span class="tok-s">'pii'</span> = <span class="tok-s">'cpf'</span>);
+
+<span class="tok-c">-- 3. Função de máscara simples e determinística</span>
+<span class="tok-k">CREATE</span> <span class="tok-k">FUNCTION</span> demo.crm.mascara_cpf(cpf <span class="tok-k">STRING</span>) <span class="tok-k">RETURNS</span> <span class="tok-k">STRING</span>
+  <span class="tok-k">RETURN</span> <span class="tok-k">CONCAT</span>(<span class="tok-s">'***.***.***-'</span>, <span class="tok-k">RIGHT</span>(cpf, <span class="tok-f">2</span>));
+
+<span class="tok-c">-- 4a. Política ligada direto na view</span>
+<span class="tok-k">CREATE</span> <span class="tok-k">POLICY</span> mascara_cpf_vw <span class="tok-k">ON</span> <span class="tok-k">TABLE</span> demo.crm.vw_clientes_atendimento
+  <span class="tok-k">COLUMN</span> <span class="tok-k">MASK</span> demo.crm.mascara_cpf
+  <span class="tok-k">TO</span> `account users` <span class="tok-k">EXCEPT</span> `dpo`
+  <span class="tok-k">FOR</span> <span class="tok-k">TABLES</span>
+  <span class="tok-k">MATCH</span> <span class="tok-k">COLUMNS</span> <span class="tok-k">has_tag_value</span>(<span class="tok-s">'pii'</span>, <span class="tok-s">'cpf'</span>) <span class="tok-k">AS</span> c <span class="tok-k">ON</span> <span class="tok-k">COLUMN</span> c;</code></pre>
+
+          <p data-i18n="abac.p10">Por que <code>FOR TABLES</code> se o alvo é uma view? Na <a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/policies" rel="noopener" target="_blank">sintaxe do ABAC</a>, “tables” inclui views, materialized views e streaming tables. Não existe <code>ON VIEW</code> nem <code>FOR VIEWS</code>: a view entra como <code>ON TABLE</code>, como mostra a referência do <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-create-policy" rel="noopener" target="_blank">CREATE POLICY</a>.</p>
+
+          <p data-i18n="abac.p11">Outro caminho: uma política <code>ON SCHEMA demo.crm</code> com <code>FOR TABLES</code> e a mesma condição de tag cobre a tabela e a view, desde que a coluna de cada uma tenha a tag.</p>
+
+          <p data-i18n="abac.p12">O <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-aux-show-policies" rel="noopener" target="_blank">SHOW EFFECTIVE POLICIES</a> lista as políticas ligadas na view e as herdadas do schema e do catálogo:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-c">-- 5. Conferir (a tag leva alguns minutos para valer)</span>
+<span class="tok-k">SHOW</span> <span class="tok-k">EFFECTIVE</span> <span class="tok-k">POLICIES</span> <span class="tok-k">ON</span> <span class="tok-k">TABLE</span> demo.crm.vw_clientes_atendimento;
+<span class="tok-c">-- esperado, para quem está fora do EXCEPT: ***.***.***-91</span>
+<span class="tok-k">SELECT</span> * <span class="tok-k">FROM</span> demo.crm.vw_clientes_atendimento;</code></pre>
+
+          <h3 data-i18n="abac.see">O que você deve ver</h3>
+          <p data-i18n="abac.see.p">Segundo a documentação, este é o resultado esperado do passo 5 depois que a tag passar a valer, o que leva alguns minutos. Os valores vêm do <code>INSERT</code> do passo 1, e a máscara, da função do passo 3.</p>
+
+          <div class="table-scroll"><table data-i18n="abac.see.t"><thead><tr><th>Quem roda o SELECT na view</th><th><code>nome</code></th><th><code>cpf</code></th><th><code>cidade</code></th></tr></thead><tbody><tr><td>Usuário fora do grupo <code>dpo</code></td><td>Cliente Teste</td><td><code>***.***.***-91</code></td><td>Curitiba</td></tr><tr><td>Membro do grupo <code>dpo</code></td><td>Cliente Teste</td><td><code>000.000.001-91</code></td><td>Curitiba</td></tr></tbody></table></div>
+
+          <p data-i18n="abac.see.p2">E o <code>SHOW EFFECTIVE POLICIES</code> lista a política <code>mascara_cpf_vw</code>, ligada direto na view (mais as herdadas do schema e do catálogo, se houver).</p>
+
+          <p data-i18n="abac.p13">Atenção ao cenário: só a view tem tag e política. Quem tiver <code>SELECT</code> direto na tabela <code>clientes</code> ainda vê o CPF real. Em produção, proteja também a tabela, com tag na coluna e uma política que a alcance, como a do schema; ela continua valendo na leitura pela view.</p>
+
+          <div class="callout" data-i18n="abac.note"><strong>Materialized views</strong><p>O refresh roda com a identidade do dono ou do run-as do pipeline. Se ela cair na máscara, a materialized view <a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/requirements#materialized-views-and-streaming-tables" rel="noopener" target="_blank">guarda o dado já mascarado</a>. Ponha essa identidade no <code>EXCEPT</code> das políticas das tabelas que o refresh lê.</p></div>
+
+          <h2 data-i18n="abac.h5">Ponto de atenção 1: no máximo 5 políticas por consulta</h2>
+          <p data-i18n="abac.p14">A tabela e cada view em cima dela podem ter a sua política, e a consulta pela view aplica as de todas as camadas. Se mais de 5 se aplicarem, a consulta falha.</p>
+
+          <p data-i18n="abac.p15">Um exemplo de como isso estoura sem ninguém perceber:</p>
+
+          <div class="code-label"><span data-i18n="abac.lab">Camadas da consulta</span><span></span></div>
+<pre><code data-i18n="abac.pre1">clientes (política de CPF)
+  └─ vw_clientes (política de região)
+       └─ vw_clientes_sp (política de e-mail)
+            └─ vw_atendimento_sp (política de telefone)
+                 └─ vw_painel (política de renda)
+                      └─ vw_painel_resumo (+1 política) → falha</code></pre>
+
+          <p data-i18n="abac.p16">Recomendação nossa: poucas políticas, no catálogo ou no schema (a Databricks recomenda o nível mais alto que servir), sem empilhar view sobre view só para restringir acesso.</p>
+
+          <h2 data-i18n="abac.h6">Ponto de atenção 2: <code>CREATE OR REPLACE VIEW</code> pode apagar tags e políticas</h2>
+          <p data-i18n="abac.p17">Sem o preview <strong>CREATE OR REPLACE VIEW preserves grants, tags and comments</strong>, recriar a view com <code>CREATE OR REPLACE VIEW</code> <a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/requirements#views" rel="noopener" target="_blank">remove as tags governadas e as políticas ligadas diretamente nela</a>.</p>
+
+          <p data-i18n="abac.p18">Times com dbt ou deploy automático recriam views o tempo todo: a máscara da view pode sumir no próximo deploy.</p>
+
+          <p data-i18n="abac.p19">O que fazer:</p>
+          <ol data-i18n="abac.l3"><li>Peça ao admin para ligar esse preview antes de usar ABAC em views.</li><li>Proteja também a tabela de base: o <code>REPLACE</code> só apaga o que é da view.</li><li>Prefira políticas por tag no schema ou no catálogo, e reaplique as tags da view no pipeline de deploy.</li><li>Depois de cada deploy, confira se as tags continuam lá.</li></ol>
+
+          <p data-i18n="abac.p20">Outro cuidado: coluna de view com tag governada não pode ser removida antes de tirar a tag.</p>
+
+          <h2 data-i18n="abac.h7">Limites</h2>
+          <ul data-i18n="abac.l4"><li><strong>Tipos de view</strong>: views temporárias, temporárias globais e do <code>hive_metastore</code> não aceitam tag de coluna.</li><li><strong>Beta</strong>: propagação de tags e política em view compartilhada por OpenSharing.</li></ul>
+
+          <h2 data-i18n="abac.h8">Nossa opinião: quando usar</h2>
+          <ul data-i18n="abac.l5"><li><strong>Use</strong> ABAC em views quando a mesma regra de dado sensível precisa valer em várias views, ou quando a view é o ponto de acesso de um time interno com regra própria.</li><li><strong>Cuidado com parceiros via OpenSharing</strong>: a política do provedor não vale para quem recebe o compartilhamento. O dono do share precisa estar no <code>EXCEPT</code>, e o destinatário vê o dado sem máscara, a menos que crie as próprias políticas (veja <a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/opensharing" rel="noopener" target="_blank">OpenSharing e ABAC</a>).</li><li><strong>Mantenha</strong> a view dinâmica quando a regra junta várias tabelas ou remodela o dado para compartilhamento. Segundo a documentação, views dinâmicas podem ter desempenho melhor.</li></ul>
+
+          <h2><span data-i18n="art.sum">Resumo</span> <span class="h-aside">(<abbr class="tip" tabindex="0" data-tip="Do inglês “Too Long; Didn’t Read”: longo demais, não li. É o resumo para quem tem pressa." data-i18n-attr="data-tip:art.sum.tip">TL;DR</abbr>)</span></h2>
+          <div class="tldr">
+            <div data-i18n="abac.tl1"><b>Novidade</b>Desde dezembro de 2026, a política do ABAC pode ficar na própria view, com tag governada na coluna. A da tabela já valia pela view desde abril de 2026.</div>
+            <div data-i18n="abac.tl2"><b>Como usar</b>Runtime 19+, tag governada com <code>ASSIGN</code> e política <code>ON TABLE</code> na view, ou no schema, sempre com <code>FOR TABLES</code>.</div>
+            <div data-i18n="abac.tl3"><b>Cuidado</b>Mais de 5 políticas numa consulta a fazem falhar, e o <code>CREATE OR REPLACE VIEW</code> sem o preview de preservação apaga tags e políticas da view.</div>
+          </div>
+
+          <h2 data-i18n="art.h6">Referências</h2>
+          <ul class="refs">
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december#abac-on-views-is-generally-available" rel="noopener" target="_blank">Databricks release notes, December 2026: ABAC on views is generally available</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/september#abac-on-views-is-in-beta" rel="noopener" target="_blank">Databricks release notes, September 2026: ABAC on views is in Beta</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/april#attribute-based-access-control-abac-is-now-generally-available" rel="noopener" target="_blank">Databricks release notes, April 2026: Attribute-based access control (ABAC) is now generally available</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/whats-coming#abac-on-views-csp-default" rel="noopener" target="_blank">Databricks: What’s coming? ABAC on views will soon be enabled by default for workspaces with the compliance security profile enabled</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/requirements" rel="noopener" target="_blank">Databricks: Requirements, quotas, and limitations for row filter and column mask policies</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/policies" rel="noopener" target="_blank">Databricks: Create and manage row filter and column mask policies</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-create-policy" rel="noopener" target="_blank">Databricks: CREATE POLICY</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/policy-evaluation" rel="noopener" target="_blank">Databricks: Row filter and column mask policy evaluation and runtime behavior</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/core-concepts" rel="noopener" target="_blank">Databricks: Core concepts for attribute-based access control (ABAC)</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/opensharing" rel="noopener" target="_blank">Databricks: OpenSharing and ABAC</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/abac-vs-rls-cm" rel="noopener" target="_blank">Databricks: When to use ABAC vs table-level row filters and column masks</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-alter-view-manage-column" rel="noopener" target="_blank">Databricks: ALTER VIEW ... COLUMN clause</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-create-governed-tag" rel="noopener" target="_blank">Databricks: CREATE GOVERNED TAG</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-aux-show-policies" rel="noopener" target="_blank">Databricks: SHOW POLICIES</a></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../../assets/js/site.js" defer></script>
+</body>
+</html>
