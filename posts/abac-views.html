@@ -1,36 +1,46 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-previa>
+<html lang="pt-BR" data-post>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
-  <meta name="robots" content="noindex, nofollow, noarchive">
-  <meta name="referrer" content="no-referrer">
-  <style>
-    .previa-faixa { display: flex; flex-wrap: wrap; gap: 4px 12px; width: fit-content; max-width: 100%; margin: 0 0 22px; border-color: var(--pink); color: var(--ink-2); }
-    .previa-faixa a { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; }
-  </style>
-  <!-- prévia: fim -->
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-5HXSQZ9ZTQ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-5HXSQZ9ZTQ');
+  </script>
   <title data-i18n="abac.title">ABAC nas Views com Governança por Tag — CodaFy</title>
   <meta name="description" content="Em dezembro de 2026, a view ganhou política ABAC própria, no Databricks Runtime 19+. Veja os requisitos, um teste com CPF fictício e dois pontos de atenção." data-i18n-attr="content:abac.desc">
+  <!-- prévia do link: início · gerado por _scripts/preparar-posts.py -->
+  <link rel="canonical" href="https://codafy.com.br/posts/abac-views.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CodaFy">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="ABAC nas Views com Governança por Tag">
+  <meta property="og:description" content="Em dezembro de 2026, a view ganhou política ABAC própria, no Databricks Runtime 19+. Veja os requisitos, um teste com CPF fictício e dois pontos de atenção.">
+  <meta property="og:url" content="https://codafy.com.br/posts/abac-views.html">
+  <meta property="og:image" content="https://codafy.com.br/assets/img/capas/abac-views.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="ABAC nas Views com Governança por Tag">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="article:published_time" content="2026-12-16">
+  <!-- prévia do link: fim -->
   <meta name="author" content="Jean Martins">
   <meta name="theme-color" content="#F3F2F5">
-  <link rel="icon" href="../../assets/img/favicon-32.png" sizes="32x32" type="image/png">
-  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="icon" href="../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
   <script>
     // Textos deste post em inglês e espanhol (o português fica no HTML). Ver assets/js/i18n.js.
     window.CODAFY_I18N = {
       en: {
-        // prévia: início · gerado por _scripts/gerar-releases.py
-        "previa.faixa": "Preview R1, not published",
-        "previa.lista": "All previews",
-        "post.abac.t": "ABAC on Views with Tag-Based Governance",
-        // prévia: fim
         "abac.title": "ABAC on Views with Tag-Based Governance — CodaFy",
         "abac.desc": "In December 2026, views got their own ABAC policies on Databricks Runtime 19+. See the requirements, a test with a fictitious CPF and two points of attention.",
         "abac.lede": "In December 2026, Unity Catalog’s tag-based access policies started applying to views too, on Databricks Runtime 19+. See what it requires, a test with a fictitious CPF and the two points of attention before turning it on in production.",
@@ -60,13 +70,13 @@
         "abac.see.p2": "And <code>SHOW EFFECTIVE POLICIES</code> lists the <code>mascara_cpf_vw</code> policy, attached directly to the view (plus the ones inherited from the schema and the catalog, if any).",
         "abac.p13": "Mind the scenario: only the view has a tag and a policy. Anyone with direct <code>SELECT</code> on the <code>clientes</code> table still sees the real CPF. In production, protect the table too, with a tag on the column and a policy that reaches it, such as the schema one; it still applies when reading through the view.",
         "abac.note": "<strong>Materialized views</strong><p>The refresh runs with the identity of the pipeline owner or run-as. If that identity falls under the mask, the materialized view <a href=\"https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/requirements#materialized-views-and-streaming-tables\" rel=\"noopener\" target=\"_blank\">stores data that is already masked</a>. Add that identity to the <code>EXCEPT</code> of the policies on the tables the refresh reads.</p>",
-        "abac.h5": "Point of attention 1: at most 5 policies per query",
+        "abac.h5": "At most 5 policies per query",
         "abac.p14": "The table and each view on top of it can have their own policy, and a query through the view applies those of every layer. If more than 5 apply, the query fails.",
         "abac.p15": "An example of how this breaks without anyone noticing:",
         "abac.lab": "Query layers",
         "abac.pre1": "clientes (CPF policy)\n  └─ vw_clientes (region policy)\n       └─ vw_clientes_sp (email policy)\n            └─ vw_atendimento_sp (phone policy)\n                 └─ vw_painel (income policy)\n                      └─ vw_painel_resumo (+1 policy) → fails",
         "abac.p16": "Our recommendation: few policies, on the catalog or the schema (Databricks recommends the highest applicable level), without stacking view on view just to restrict access.",
-        "abac.h6": "Point of attention 2: <code>CREATE OR REPLACE VIEW</code> can wipe tags and policies",
+        "abac.h6": "<code>CREATE OR REPLACE VIEW</code> can wipe tags and policies",
         "abac.p17": "Without the <strong>CREATE OR REPLACE VIEW preserves grants, tags and comments</strong> preview, recreating the view with <code>CREATE OR REPLACE VIEW</code> <a href=\"https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/requirements#views\" rel=\"noopener\" target=\"_blank\">removes the governed tags and the policies attached directly to it</a>.",
         "abac.p18": "Teams with dbt or automated deploys recreate views all the time: the view’s mask can disappear on the next deploy.",
         "abac.p19": "What to do:",
@@ -81,11 +91,6 @@
         "abac.tl3": "<b>Watch out</b>More than 5 policies in one query make it fail, and <code>CREATE OR REPLACE VIEW</code> without the preservation preview wipes the view’s tags and policies."
       },
       es: {
-        // prévia: início · gerado por _scripts/gerar-releases.py
-        "previa.faixa": "Vista previa R1, no publicado",
-        "previa.lista": "Todas las vistas previas",
-        "post.abac.t": "ABAC en las Vistas con Gobernanza por Tag",
-        // prévia: fim
         "abac.title": "ABAC en las Vistas con Gobernanza por Tag — CodaFy",
         "abac.desc": "En diciembre de 2026, la vista ganó política ABAC propia en Databricks Runtime 19+. Mira los requisitos, una prueba con CPF ficticio y dos puntos de atención.",
         "abac.lede": "En diciembre de 2026, las políticas de acceso por tag de Unity Catalog pasaron a valer también en las vistas, en Databricks Runtime 19+. Mira lo que exige, una prueba con un CPF ficticio y los dos puntos de atención antes de activarlo en producción.",
@@ -115,13 +120,13 @@
         "abac.see.p2": "Y <code>SHOW EFFECTIVE POLICIES</code> lista la política <code>mascara_cpf_vw</code>, adjunta directamente a la vista (más las heredadas del schema y del catálogo, si las hay).",
         "abac.p13": "Atención al escenario: solo la vista tiene tag y política. Quien tenga <code>SELECT</code> directo en la tabla <code>clientes</code> todavía ve el CPF real. En producción, protege también la tabla, con tag en la columna y una política que la alcance, como la del schema; esa política sigue valiendo en la lectura a través de la vista.",
         "abac.note": "<strong>Materialized views</strong><p>El refresh se ejecuta con la identidad del dueño o del run-as del pipeline. Si esa identidad cae en la máscara, la materialized view <a href=\"https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/requirements#materialized-views-and-streaming-tables\" rel=\"noopener\" target=\"_blank\">guarda el dato ya enmascarado</a>. Pon esa identidad en el <code>EXCEPT</code> de las políticas de las tablas que lee el refresh.</p>",
-        "abac.h5": "Punto de atención 1: como máximo 5 políticas por consulta",
+        "abac.h5": "Como máximo 5 políticas por consulta",
         "abac.p14": "La tabla y cada vista encima de ella pueden tener su política, y la consulta por la vista aplica las de todas las capas. Si se aplican más de 5, la consulta falla.",
         "abac.p15": "Un ejemplo de cómo esto revienta sin que nadie lo note:",
         "abac.lab": "Capas de la consulta",
         "abac.pre1": "clientes (política de CPF)\n  └─ vw_clientes (política de región)\n       └─ vw_clientes_sp (política de e-mail)\n            └─ vw_atendimento_sp (política de teléfono)\n                 └─ vw_painel (política de ingresos)\n                      └─ vw_painel_resumo (+1 política) → falla",
         "abac.p16": "Nuestra recomendación: pocas políticas, en el catálogo o en el schema (Databricks recomienda el nivel más alto que sirva), sin apilar vista sobre vista solo para restringir el acceso.",
-        "abac.h6": "Punto de atención 2: <code>CREATE OR REPLACE VIEW</code> puede borrar tags y políticas",
+        "abac.h6": "<code>CREATE OR REPLACE VIEW</code> puede borrar tags y políticas",
         "abac.p17": "Sin el preview <strong>CREATE OR REPLACE VIEW preserves grants, tags and comments</strong>, recrear la vista con <code>CREATE OR REPLACE VIEW</code> <a href=\"https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/requirements#views\" rel=\"noopener\" target=\"_blank\">elimina las tags gobernadas y las políticas adjuntas directamente a ella</a>.",
         "abac.p18": "Los equipos con dbt o deploy automático recrean vistas todo el tiempo: la máscara de la vista puede desaparecer en el próximo deploy.",
         "abac.p19": "Qué hacer:",
@@ -137,26 +142,26 @@
       }
     };
   </script>
-  <script src="../../assets/js/i18n.js"></script>
+  <script src="../assets/js/i18n.js"></script>
 </head>
 <body>
 
   <header class="site-header" data-header>
     <div class="header-inner">
       <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
-        <a href="../../index.html" data-i18n="nav.home">Home</a>
-        <a href="../../sobre.html" data-i18n="nav.about">Sobre</a>
-        <a href="../../blog.html" aria-current="page">Blog</a>
+        <a href="../index.html" data-i18n="nav.home">Home</a>
+        <a href="../sobre.html" data-i18n="nav.about">Sobre</a>
+        <a href="../blog.html" aria-current="page">Blog</a>
       </nav>
       <div class="lang" data-lang-menu>
         <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
-          <img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+          <img class="flag" src="../assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
           <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
         </button>
         <ul class="lang-list" id="lang-list" role="menu" hidden>
-          <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
-          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="../../assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
-          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="../../assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="../assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="../assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="../assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
         </ul>
       </div>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span></button>
@@ -167,14 +172,11 @@
     <article>
       <header class="article-head">
         <div class="wrap">
-          <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
-          <p class="notice previa-faixa" role="note"><span data-i18n="previa.faixa">Prévia R1, não publicado</span><a href="index.html" data-i18n="previa.lista">Todas as prévias</a></p>
-          <!-- prévia: fim -->
-          <nav class="crumbs reveal" aria-label="Trilha" data-i18n-attr="aria-label:art.crumbs"><a href="../../blog.html">← Blog</a></nav>
+          <nav class="crumbs reveal" aria-label="Trilha" data-i18n-attr="aria-label:art.crumbs"><a href="../blog.html">← Blog</a></nav>
           <h1 class="reveal" data-i18n="post.abac.t">ABAC nas Views com Governança por Tag</h1>
           <p class="lede reveal" data-i18n="abac.lede">Em dezembro de 2026, as políticas de acesso por tag do Unity Catalog passaram a valer também nas views, no Databricks Runtime 19+. Veja o que exige, um teste com CPF fictício e os dois pontos de atenção antes de ligar em produção.</p>
           <div class="byline reveal">
-            <img class="avatar" src="../../assets/img/editor-96.jpg" alt="" width="42" height="42">
+            <img class="avatar" src="../assets/img/editor-96.jpg" alt="" width="42" height="42">
             <div>
               <strong>Jean Martins</strong>
               <span><time datetime="2026-12-16">16 dez 2026</time> · <span data-i18n="abac.time">6 min de leitura</span></span>
@@ -258,7 +260,7 @@
 
           <div class="callout" data-i18n="abac.note"><strong>Materialized views</strong><p>O refresh roda com a identidade do dono ou do run-as do pipeline. Se ela cair na máscara, a materialized view <a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/requirements#materialized-views-and-streaming-tables" rel="noopener" target="_blank">guarda o dado já mascarado</a>. Ponha essa identidade no <code>EXCEPT</code> das políticas das tabelas que o refresh lê.</p></div>
 
-          <h2 data-i18n="abac.h5">Ponto de atenção 1: no máximo 5 políticas por consulta</h2>
+          <h2 data-i18n="abac.h5">No máximo 5 políticas por consulta</h2>
           <p data-i18n="abac.p14">A tabela e cada view em cima dela podem ter a sua política, e a consulta pela view aplica as de todas as camadas. Se mais de 5 se aplicarem, a consulta falha.</p>
 
           <p data-i18n="abac.p15">Um exemplo de como isso estoura sem ninguém perceber:</p>
@@ -273,7 +275,7 @@
 
           <p data-i18n="abac.p16">Recomendação nossa: poucas políticas, no catálogo ou no schema (a Databricks recomenda o nível mais alto que servir), sem empilhar view sobre view só para restringir acesso.</p>
 
-          <h2 data-i18n="abac.h6">Ponto de atenção 2: <code>CREATE OR REPLACE VIEW</code> pode apagar tags e políticas</h2>
+          <h2 data-i18n="abac.h6"><code>CREATE OR REPLACE VIEW</code> pode apagar tags e políticas</h2>
           <p data-i18n="abac.p17">Sem o preview <strong>CREATE OR REPLACE VIEW preserves grants, tags and comments</strong>, recriar a view com <code>CREATE OR REPLACE VIEW</code> <a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/requirements#views" rel="noopener" target="_blank">remove as tags governadas e as políticas ligadas diretamente nela</a>.</p>
 
           <p data-i18n="abac.p18">Times com dbt ou deploy automático recriam views o tempo todo: a máscara da view pode sumir no próximo deploy.</p>
@@ -318,6 +320,6 @@
     </article>
   </main>
 
-  <script src="../../assets/js/site.js" defer></script>
+  <script src="../assets/js/site.js" defer></script>
 </body>
 </html>

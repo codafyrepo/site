@@ -82,6 +82,8 @@
       'post.vrb.d': 'You know who ran the notebook, but not what they ran: verbose audit logs record the text of every command, including what shouldn’t be in the code.',
       'post.und.t': 'Recover Dropped Catalogs and Schemas with UNDROP',
       'post.und.d': 'Since December 2026, on Databricks Runtime 19+, Unity Catalog recovers dropped catalogs and schemas. But only the shell: views, functions and models stay lost.',
+      'post.abac.t': 'ABAC on Views with Tag-Based Governance',
+      'post.abac.d': 'In December 2026, views got their own ABAC policies on Databricks Runtime 19+. See the requirements, a test with a fictitious CPF and two points of attention.',
 
       'art.crumbs': 'Breadcrumb',
       'art.h6': 'References',
@@ -168,6 +170,8 @@
       'post.vrb.d': 'Sabes quién ejecutó el notebook, pero no qué ejecutó: los verbose audit logs graban el texto de cada comando, incluso lo que no debería estar en el código.',
       'post.und.t': 'Recupera Catálogos y Schemas Eliminados con UNDROP',
       'post.und.d': 'Desde diciembre de 2026, en Databricks Runtime 19+, Unity Catalog recupera catálogos y schemas borrados. Solo el cascarón: sin vistas, funciones ni modelos.',
+      'post.abac.t': 'ABAC en las Vistas con Gobernanza por Tag',
+      'post.abac.d': 'En diciembre de 2026, la vista ganó política ABAC propia en Databricks Runtime 19+. Mira los requisitos, una prueba con CPF ficticio y dos puntos de atención.',
 
       'art.crumbs': 'Ruta',
       'art.h6': 'Referencias',
