@@ -1,5 +1,5 @@
 {
-  "proximo_numero": 6,
+  "proximo_numero": 7,
   "releases": [
     {
       "numero": 1,
@@ -109,6 +109,34 @@
       "situacao": "em revisão",
       "data_prevista": null,
       "leitura_min": 5,
+      "bloqueado": false,
+      "motivo_bloqueio": null
+    },
+    {
+      "numero": 6,
+      "slug": "scim-para-aim-migracao",
+      "chave": "aim",
+      "previa": "posts/r6.html",
+      "titulo": {
+        "pt": "Do SCIM ao AIM: Como Migrar as Identidades da Databricks Antes de Maio de 2027",
+        "en": "From SCIM to AIM: How to Migrate Databricks Identities Before May 2027",
+        "es": "Del SCIM al AIM: Cómo Migrar las Identidades de Databricks Antes de Mayo de 2027"
+      },
+      "descricao": {
+        "pt": "Sua conta Databricks provisiona usuários com SCIM a partir do Entra ID ou do Okta? Veja o prazo, a diferença para o AIM e como migrar sem perder acesso.",
+        "en": "Does your Databricks account provision users with SCIM from Entra ID or Okta? See the deadline, the difference from AIM and how to migrate without losing access.",
+        "es": "¿Tu cuenta de Databricks aprovisiona usuarios con SCIM desde Entra ID u Okta? Mira el plazo, la diferencia con el AIM y cómo migrar sin perder acceso."
+      },
+      "categoria": "databricks",
+      "capa": "cover--scim-aim",
+      "idiomas": [
+        "pt",
+        "en",
+        "es"
+      ],
+      "situacao": "em revisão",
+      "data_prevista": null,
+      "leitura_min": 11,
       "bloqueado": false,
       "motivo_bloqueio": null
     }
