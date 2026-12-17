@@ -33,7 +33,7 @@
         // prévia: fim
         "pev.title": "Pipeline Events: DataOps for All Lakeflow Pipelines — CodaFy",
         "pev.desc": "You open the event log pipeline by pipeline, but the pipeline_events table brings them all into one, with 395 days of history and a ready-made dashboard.",
-        "pev.time": "5 min read",
+        "pev.time": "6 min read",
         "pev.p1": "Anyone who looks after many Lakeflow pipelines knows the routine: a pipeline fails, you open its page, read the event log, find the error and repeat the path for the next one. To know which pipelines failed during the week, or which table has a backlog, you had to put the event logs together one by one.",
         "pev.p2": "In December 2026, the <code>system.lakeflow.pipeline_events</code> system table became GA. It brings together the events of all Lakeflow pipelines from all workspaces in the region in a single table.",
         "pev.p3": "Below: what the table stores, how to read the <code>details</code> column, a ready-made dashboard to import, four monitoring queries and three alerts.",
@@ -48,9 +48,18 @@
         "pev.p7": "The <code>details</code> column changes with the event type, and the path starts with the type name. There are two ways to read it:",
         "pev.p8": "When summing metrics by flow, exclude the <code>pipelines.flowTimeMetrics.missingFlowName</code> flow. It gathers executor time that belongs to no flow and skews the numbers.",
         "pev.h4": "A ready-made dashboard to import",
-        "pev.p9": "Databricks publishes an AI/BI dashboard built on the table. It shows the state of the pipelines with error and warning counts, rows changed per hour, expectation failures (the pipeline’s data quality rules) and backlog bytes per target table. Every page has filters for pipeline, table, tag and period.",
+        "pev.p9": "The dashboard was published by Databricks itself, on the official page <a href=\"https://docs.databricks.com/aws/en/ldp/monitor-and-query-events#example-dashboard\" rel=\"noopener\" target=\"_blank\">Monitor and query pipeline events</a>, in the \"Example dashboard\" section. It’s an AI/BI dashboard built on the table. It shows the state of the pipelines with error and warning counts, rows changed per hour, expectation failures (the pipeline’s data quality rules) and backlog bytes per target table. Every page has filters for pipeline, table, tag and period.",
+        "pev.f1": "You can expect a dashboard like this one, with the state of the pipelines and the error and warning counts. Image: <a href=\"https://docs.databricks.com/aws/en/ldp/monitor-and-query-events#example-dashboard\" rel=\"noopener\" target=\"_blank\">official Databricks documentation</a>.",
+        "pev.f1a": "You can expect a dashboard like this one, with the state of the pipelines and the error and warning counts. Image: official Databricks documentation.",
+        "pev.p9b": "The other pages of the dashboard follow the same format:",
+        "pev.f2": "Expectation failures: failed rows and highest failure percentage over time. Image: <a href=\"https://docs.databricks.com/aws/en/ldp/monitor-and-query-events#example-dashboard\" rel=\"noopener\" target=\"_blank\">official Databricks documentation</a>.",
+        "pev.f2a": "Expectation failures: failed rows and highest failure percentage over time. Image: official Databricks documentation.",
+        "pev.f3": "Backlog bytes per hour, per target table. Image: <a href=\"https://docs.databricks.com/aws/en/ldp/monitor-and-query-events#example-dashboard\" rel=\"noopener\" target=\"_blank\">official Databricks documentation</a>.",
+        "pev.f3a": "Backlog bytes per hour, per target table. Image: official Databricks documentation.",
+        "pev.p9c": "<strong><a href=\"https://docs.databricks.com/aws/en/examples/pipeline_events_system_tables_dashboard.lvdash.json\" rel=\"noopener\" target=\"_blank\">Download here</a></strong> the dashboard file (<code>pipeline_events_system_tables_dashboard.lvdash.json</code>).",
         "pev.p10": "To import it:",
-        "pev.l2": "<li>Download the <code>pipeline_events_system_tables_dashboard.lvdash.json</code> file (link in the sources).</li><li>In the workspace’s dashboard list, open the blue arrow menu next to <strong>Create dashboard</strong> and choose <strong>Import dashboard from file</strong>.</li><li>Select the file and confirm with <strong>Import dashboard</strong>.</li>",
+        "pev.l2": "<li>In the workspace’s dashboard list, open the blue arrow menu next to <strong>Create dashboard</strong> and choose <strong>Import dashboard from file</strong>.</li><li>Select the downloaded file and confirm with <strong>Import dashboard</strong>.</li>",
+        "pev.p10b": "The full step-by-step guide is on the official page <a href=\"https://docs.databricks.com/aws/en/dashboards/automate/import-export#import\" rel=\"noopener\" target=\"_blank\">Import a dashboard file</a>.",
         "pev.p11": "The dashboard goes into your user folder. If one with the same name already exists, the new one gets a number in parentheses.",
         "pev.h5": "Four queries for day-to-day work",
         "pev.p12": "<strong>Each pipeline’s last error of the week.</strong> The exception list comes with the root cause last; in many errors, only the first item carries the error class.",
@@ -64,13 +73,14 @@
         "pev.p18": "Example of alert 3:",
         "pev.see": "What you should see",
         "pev.p19": "The result below is what the documentation describes:",
-        "pev.l4": "<li>Events from all Lakeflow pipelines in the region, with <code>level</code> among <code>INFO</code>, <code>WARN</code>, <code>ERROR</code> and <code>METRICS</code>.</li><li>New events showing up in about 5 minutes.</li><li>In the error query, one row per pipeline with an error during the week, with the message and the error class when there is one.</li><li>In the imported dashboard, the pages for pipeline state, rows changed per hour, expectation failures and backlog per table, with the pipeline, table, tag and period filters.</li>",
+        "pev.l4": "<li>Events from all Lakeflow pipelines in the region, with <code>level</code> among <code>INFO</code>, <code>WARN</code>, <code>ERROR</code> and <code>METRICS</code>.</li><li>New events showing up in about 5 minutes.</li><li>In the error query, one row per pipeline with an error during the week, with the message and the error class when there is one.</li><li>In the imported dashboard, the pages for pipeline state, rows changed per hour, expectation failures and backlog per table, with the pipeline, table, tag and period filters. The images in this post are the ones from the official Databricks documentation, not from a test of ours; in your workspace, the numbers and names will be those of your pipelines.</li>",
         "pev.h7": "Points of attention",
-        "pev.l5": "<li><strong>Point of attention 1: access.</strong> Metastore and account admins can read the table, as can anyone granted <code>USE</code> and <code>SELECT</code> on the system schemas.</li><li><strong>Point of attention 2: data by region.</strong> The table shows the pipelines in the region of the workspace you query from.</li><li><strong>Point of attention 3: times in UTC.</strong> Convert <code>event_time</code> to the local time zone in reports.</li><li><strong>Point of attention 4: large events shortened.</strong> When an event is too large, the table keeps a smaller copy of <code>details</code>, with the <code>$.truncation</code> field listing what was cut (for example, up to 1,000 expectations per event).</li><li><strong>Point of attention 5: not every source reports every metric.</strong> Backlog in bytes, for example, only exists for sources that report it.</li><li><strong>Point of attention 6: alerts cost money too.</strong> Alerts run on a SQL warehouse; frequency and filters weigh on the cost.</li>",
+        "pev.l5": "<li><strong>Access.</strong> Metastore and account admins can read the table, as can anyone granted <code>USE</code> and <code>SELECT</code> on the system schemas.</li><li><strong>Data by region.</strong> The table shows the pipelines in the region of the workspace you query from.</li><li><strong>Times in UTC.</strong> Convert <code>event_time</code> to the local time zone in reports.</li><li><strong>Large events shortened.</strong> When an event is too large, the table keeps a smaller copy of <code>details</code>, with the <code>$.truncation</code> field listing what was cut (for example, up to 1,000 expectations per event).</li><li><strong>Not every source reports every metric.</strong> Backlog in bytes, for example, only exists for sources that report it.</li><li><strong>Alerts cost money too.</strong> Alerts run on a SQL warehouse; frequency and filters weigh on the cost.</li>",
         "pev.tl1": "<code>system.lakeflow.pipeline_events</code>, GA since December 2026, brings together the event log of all Lakeflow pipelines in the region, with 395 days of free retention, even for deleted pipelines.",
         "pev.tl2": "Each event’s content lives in <code>details</code> (VARIANT), read with <code>variant_get</code> or <code>details:caminho::TIPO</code>.",
         "pev.tl3": "Databricks publishes a ready-made dashboard, and any query on the table can become a Databricks SQL alert.",
         "pev.src": "Official sources",
+        "pev.ref2": "Monitor and query pipeline events, Example dashboard section (dashboard text and images)",
         "pev.ref3": "Ready-made dashboard (.lvdash.json file)",
         "pev.ref6": "December 2026 release notes"
       },
@@ -82,7 +92,7 @@
         // prévia: fim
         "pev.title": "Pipeline Events: DataOps para Todos los Pipelines Lakeflow — CodaFy",
         "pev.desc": "Abres el event log pipeline por pipeline, pero la tabla pipeline_events los junta todos en una sola, con 395 días de historial y un dashboard listo.",
-        "pev.time": "5 min de lectura",
+        "pev.time": "6 min de lectura",
         "pev.p1": "Quien cuida muchos pipelines Lakeflow conoce la rutina: un pipeline falla, abres su página, lees el event log, descubres el error y repites el camino en el siguiente. Para saber qué pipelines fallaron en la semana, o qué tabla tiene backlog, había que juntar los event logs uno a uno.",
         "pev.p2": "En diciembre de 2026, la tabla de sistema <code>system.lakeflow.pipeline_events</code> pasó a GA. Junta los eventos de todos los pipelines Lakeflow de todos los workspaces de la región en una sola tabla.",
         "pev.p3": "A continuación: qué guarda la tabla, cómo leer la columna <code>details</code>, un dashboard listo para importar, cuatro consultas de seguimiento y tres alertas.",
@@ -97,9 +107,18 @@
         "pev.p7": "La columna <code>details</code> cambia según el tipo del evento, y la ruta empieza por el nombre del tipo. Hay dos formas de leerla:",
         "pev.p8": "Al sumar métricas por flow, excluye el flow <code>pipelines.flowTimeMetrics.missingFlowName</code>. Reúne tiempo de executor que no pertenece a ningún flow y distorsiona las cuentas.",
         "pev.h4": "Un dashboard listo para importar",
-        "pev.p9": "Databricks publica un dashboard AI/BI montado sobre la tabla. Muestra el estado de los pipelines con conteo de errores y avisos, filas modificadas por hora, fallas de expectations (las reglas de calidad de datos del pipeline) y bytes en backlog por tabla de destino. Todas las páginas tienen filtro de pipeline, tabla, tag y período.",
+        "pev.p9": "El dashboard lo divulgó la propia Databricks, en la página oficial <a href=\"https://docs.databricks.com/aws/en/ldp/monitor-and-query-events#example-dashboard\" rel=\"noopener\" target=\"_blank\">Monitor and query pipeline events</a>, en la sección \"Example dashboard\". Es un dashboard AI/BI montado sobre la tabla. Muestra el estado de los pipelines con conteo de errores y avisos, filas modificadas por hora, fallas de expectations (las reglas de calidad de datos del pipeline) y bytes en backlog por tabla de destino. Todas las páginas tienen filtro de pipeline, tabla, tag y período.",
+        "pev.f1": "Se espera un dashboard como este, con el estado de los pipelines y el conteo de errores y avisos. Imagen: <a href=\"https://docs.databricks.com/aws/en/ldp/monitor-and-query-events#example-dashboard\" rel=\"noopener\" target=\"_blank\">documentación oficial de Databricks</a>.",
+        "pev.f1a": "Se espera un dashboard como este, con el estado de los pipelines y el conteo de errores y avisos. Imagen: documentación oficial de Databricks.",
+        "pev.p9b": "Las otras páginas del dashboard siguen el mismo formato:",
+        "pev.f2": "Fallas de expectations: filas reprobadas y mayor porcentaje de falla a lo largo del tiempo. Imagen: <a href=\"https://docs.databricks.com/aws/en/ldp/monitor-and-query-events#example-dashboard\" rel=\"noopener\" target=\"_blank\">documentación oficial de Databricks</a>.",
+        "pev.f2a": "Fallas de expectations: filas reprobadas y mayor porcentaje de falla a lo largo del tiempo. Imagen: documentación oficial de Databricks.",
+        "pev.f3": "Bytes en backlog por hora, por tabla de destino. Imagen: <a href=\"https://docs.databricks.com/aws/en/ldp/monitor-and-query-events#example-dashboard\" rel=\"noopener\" target=\"_blank\">documentación oficial de Databricks</a>.",
+        "pev.f3a": "Bytes en backlog por hora, por tabla de destino. Imagen: documentación oficial de Databricks.",
+        "pev.p9c": "<strong><a href=\"https://docs.databricks.com/aws/en/examples/pipeline_events_system_tables_dashboard.lvdash.json\" rel=\"noopener\" target=\"_blank\">Descarga aquí</a></strong> el archivo del dashboard (<code>pipeline_events_system_tables_dashboard.lvdash.json</code>).",
         "pev.p10": "Para importarlo:",
-        "pev.l2": "<li>Descarga el archivo <code>pipeline_events_system_tables_dashboard.lvdash.json</code> (enlace en las fuentes).</li><li>En la lista de dashboards del workspace, abre el menú de la flecha azul al lado de <strong>Create dashboard</strong> y elige <strong>Import dashboard from file</strong>.</li><li>Selecciona el archivo y confirma en <strong>Import dashboard</strong>.</li>",
+        "pev.l2": "<li>En la lista de dashboards del workspace, abre el menú de la flecha azul al lado de <strong>Create dashboard</strong> y elige <strong>Import dashboard from file</strong>.</li><li>Selecciona el archivo descargado y confirma en <strong>Import dashboard</strong>.</li>",
+        "pev.p10b": "El paso a paso completo está en la página oficial <a href=\"https://docs.databricks.com/aws/en/dashboards/automate/import-export#import\" rel=\"noopener\" target=\"_blank\">Import a dashboard file</a>.",
         "pev.p11": "El dashboard queda en tu carpeta de usuario. Si ya existe uno con el mismo nombre, el nuevo recibe un número entre paréntesis.",
         "pev.h5": "Cuatro consultas para el día a día",
         "pev.p12": "<strong>Último error de cada pipeline en la semana.</strong> La lista de excepciones viene con la causa raíz al final; en muchos errores, solo el primer elemento trae la clase del error.",
@@ -113,13 +132,14 @@
         "pev.p18": "Ejemplo de la alerta 3:",
         "pev.see": "Lo que debes ver",
         "pev.p19": "El resultado de abajo es lo que describe la documentación:",
-        "pev.l4": "<li>Eventos de todos los pipelines Lakeflow de la región, con <code>level</code> entre <code>INFO</code>, <code>WARN</code>, <code>ERROR</code> y <code>METRICS</code>.</li><li>Eventos nuevos que aparecen en unos 5 minutos.</li><li>En la consulta de errores, una fila por pipeline con error en la semana, con el mensaje y la clase del error cuando la haya.</li><li>En el dashboard importado, las páginas de estado de los pipelines, filas modificadas por hora, fallas de expectations y backlog por tabla, con los filtros de pipeline, tabla, tag y período.</li>",
+        "pev.l4": "<li>Eventos de todos los pipelines Lakeflow de la región, con <code>level</code> entre <code>INFO</code>, <code>WARN</code>, <code>ERROR</code> y <code>METRICS</code>.</li><li>Eventos nuevos que aparecen en unos 5 minutos.</li><li>En la consulta de errores, una fila por pipeline con error en la semana, con el mensaje y la clase del error cuando la haya.</li><li>En el dashboard importado, las páginas de estado de los pipelines, filas modificadas por hora, fallas de expectations y backlog por tabla, con los filtros de pipeline, tabla, tag y período. Las imágenes de este post son las de la documentación oficial de Databricks, no de una prueba nuestra; en tu workspace, los números y los nombres serán los de tus pipelines.</li>",
         "pev.h7": "Puntos de atención",
-        "pev.l5": "<li><strong>Punto de atención 1: acceso.</strong> Leen la tabla los admins del metastore y de la cuenta, o quien recibió <code>USE</code> y <code>SELECT</code> en los schemas de sistema.</li><li><strong>Punto de atención 2: datos por región.</strong> La tabla muestra los pipelines de la región del workspace desde donde consultas.</li><li><strong>Punto de atención 3: horario en UTC.</strong> Convierte el <code>event_time</code> a la zona horaria local en los informes.</li><li><strong>Punto de atención 4: eventos grandes acortados.</strong> Cuando un evento es demasiado grande, la tabla guarda una copia menor de <code>details</code>, con el campo <code>$.truncation</code> que lista lo que se cortó (por ejemplo, hasta 1.000 expectations por evento).</li><li><strong>Punto de atención 5: no toda fuente informa toda métrica.</strong> El backlog en bytes, por ejemplo, solo existe en las fuentes que lo reportan.</li><li><strong>Punto de atención 6: las alertas también gastan.</strong> Las alertas se ejecutan en un SQL warehouse; la frecuencia y el filtro pesan en el costo.</li>",
+        "pev.l5": "<li><strong>Acceso.</strong> Leen la tabla los admins del metastore y de la cuenta, o quien recibió <code>USE</code> y <code>SELECT</code> en los schemas de sistema.</li><li><strong>Datos por región.</strong> La tabla muestra los pipelines de la región del workspace desde donde consultas.</li><li><strong>Horario en UTC.</strong> Convierte el <code>event_time</code> a la zona horaria local en los informes.</li><li><strong>Eventos grandes acortados.</strong> Cuando un evento es demasiado grande, la tabla guarda una copia menor de <code>details</code>, con el campo <code>$.truncation</code> que lista lo que se cortó (por ejemplo, hasta 1.000 expectations por evento).</li><li><strong>No toda fuente informa toda métrica.</strong> El backlog en bytes, por ejemplo, solo existe en las fuentes que lo reportan.</li><li><strong>Las alertas también gastan.</strong> Las alertas se ejecutan en un SQL warehouse; la frecuencia y el filtro pesan en el costo.</li>",
         "pev.tl1": "La <code>system.lakeflow.pipeline_events</code>, GA desde diciembre de 2026, junta el event log de todos los pipelines Lakeflow de la región, con 395 días de retención gratuita, incluso para pipelines borrados.",
         "pev.tl2": "El contenido de cada evento está en <code>details</code> (VARIANT), que se lee con <code>variant_get</code> o <code>details:caminho::TIPO</code>.",
         "pev.tl3": "Databricks publica un dashboard listo, y cualquier consulta sobre la tabla puede convertirse en alerta de Databricks SQL.",
         "pev.src": "Fuentes oficiales",
+        "pev.ref2": "Monitor and query pipeline events, sección Example dashboard (texto e imágenes del dashboard)",
         "pev.ref3": "Dashboard listo (archivo .lvdash.json)",
         "pev.ref6": "Release notes de diciembre de 2026"
       }
@@ -164,7 +184,7 @@
             <img class="avatar" src="../../assets/img/editor-96.jpg" alt="" width="42" height="42">
             <div>
               <strong>Jean Martins</strong>
-              <span><time datetime="2026-12-16">16 dez 2026</time> · <span data-i18n="pev.time">5 min de leitura</span></span>
+              <span><time datetime="2026-12-16">16 dez 2026</time> · <span data-i18n="pev.time">6 min de leitura</span></span>
             </div>
           </div>
         </div>
@@ -203,11 +223,32 @@ details:flow_progress.status::<span class="tok-k">STRING</span></code></pre>
           <p data-i18n="pev.p8">Ao somar métricas por flow, exclua o flow <code>pipelines.flowTimeMetrics.missingFlowName</code>. Ele reúne tempo de executor que não pertence a nenhum flow e distorce as contas.</p>
 
           <h2 data-i18n="pev.h4">Um dashboard pronto para importar</h2>
-          <p data-i18n="pev.p9">A Databricks publica um dashboard AI/BI montado sobre a tabela. Ele mostra o estado dos pipelines com contagem de erros e avisos, linhas alteradas por hora, falhas de expectations (as regras de qualidade de dados do pipeline) e bytes em backlog por tabela de destino. Todas as páginas têm filtro de pipeline, tabela, tag e período.</p>
+          <p data-i18n="pev.p9">O dashboard foi divulgado pela própria Databricks, na página oficial <a href="https://docs.databricks.com/aws/en/ldp/monitor-and-query-events#example-dashboard" rel="noopener" target="_blank">Monitor and query pipeline events</a>, na seção "Example dashboard". É um dashboard AI/BI montado sobre a tabela. Ele mostra o estado dos pipelines com contagem de erros e avisos, linhas alteradas por hora, falhas de expectations (as regras de qualidade de dados do pipeline) e bytes em backlog por tabela de destino. Todas as páginas têm filtro de pipeline, tabela, tag e período.</p>
+
+          <figure>
+            <a href="https://docs.databricks.com/aws/en/images/administration-guide/pipeline-events-monitoring-pipelines-health.png"><img src="https://docs.databricks.com/aws/en/images/administration-guide/pipeline-events-monitoring-pipelines-health.png" alt="É esperado um dashboard como este, com o estado dos pipelines e a contagem de erros e avisos. Imagem: documentação oficial da Databricks." width="1880" height="814" loading="lazy" data-i18n-attr="alt:pev.f1a"></a>
+          </figure>
+          <p class="fig-legenda" data-i18n="pev.f1">É esperado um dashboard como este, com o estado dos pipelines e a contagem de erros e avisos. Imagem: <a href="https://docs.databricks.com/aws/en/ldp/monitor-and-query-events#example-dashboard" rel="noopener" target="_blank">documentação oficial da Databricks</a>.</p>
+
+          <p data-i18n="pev.p9b">As outras páginas do dashboard seguem o mesmo formato:</p>
+
+          <figure>
+            <a href="https://docs.databricks.com/aws/en/images/administration-guide/pipeline-events-monitoring-tables-health.png"><img src="https://docs.databricks.com/aws/en/images/administration-guide/pipeline-events-monitoring-tables-health.png" alt="Falhas de expectations: linhas reprovadas e maior percentual de falha ao longo do tempo. Imagem: documentação oficial da Databricks." width="2746" height="712" loading="lazy" data-i18n-attr="alt:pev.f2a"></a>
+          </figure>
+          <p class="fig-legenda" data-i18n="pev.f2">Falhas de expectations: linhas reprovadas e maior percentual de falha ao longo do tempo. Imagem: <a href="https://docs.databricks.com/aws/en/ldp/monitor-and-query-events#example-dashboard" rel="noopener" target="_blank">documentação oficial da Databricks</a>.</p>
+
+          <figure>
+            <a href="https://docs.databricks.com/aws/en/images/administration-guide/pipeline-events-monitoring-tables-metrics.png"><img src="https://docs.databricks.com/aws/en/images/administration-guide/pipeline-events-monitoring-tables-metrics.png" alt="Bytes em backlog por hora, por tabela de destino. Imagem: documentação oficial da Databricks." width="2335" height="716" loading="lazy" data-i18n-attr="alt:pev.f3a"></a>
+          </figure>
+          <p class="fig-legenda" data-i18n="pev.f3">Bytes em backlog por hora, por tabela de destino. Imagem: <a href="https://docs.databricks.com/aws/en/ldp/monitor-and-query-events#example-dashboard" rel="noopener" target="_blank">documentação oficial da Databricks</a>.</p>
+
+          <p data-i18n="pev.p9c"><strong><a href="https://docs.databricks.com/aws/en/examples/pipeline_events_system_tables_dashboard.lvdash.json" rel="noopener" target="_blank">Baixe aqui</a></strong> o arquivo do dashboard (<code>pipeline_events_system_tables_dashboard.lvdash.json</code>).</p>
 
           <p data-i18n="pev.p10">Para importar:</p>
 
-          <ol data-i18n="pev.l2"><li>Baixe o arquivo <code>pipeline_events_system_tables_dashboard.lvdash.json</code> (link nas fontes).</li><li>Na lista de dashboards do workspace, abra o menu da seta azul ao lado de <strong>Create dashboard</strong> e escolha <strong>Import dashboard from file</strong>.</li><li>Selecione o arquivo e confirme em <strong>Import dashboard</strong>.</li></ol>
+          <ol data-i18n="pev.l2"><li>Na lista de dashboards do workspace, abra o menu da seta azul ao lado de <strong>Create dashboard</strong> e escolha <strong>Import dashboard from file</strong>.</li><li>Selecione o arquivo baixado e confirme em <strong>Import dashboard</strong>.</li></ol>
+
+          <p data-i18n="pev.p10b">O passo a passo completo está na página oficial <a href="https://docs.databricks.com/aws/en/dashboards/automate/import-export#import" rel="noopener" target="_blank">Import a dashboard file</a>.</p>
 
           <p data-i18n="pev.p11">O dashboard fica na sua pasta de usuário. Se já existir um com o mesmo nome, o novo ganha um número entre parênteses.</p>
 
@@ -304,10 +345,10 @@ details:flow_progress.status::<span class="tok-k">STRING</span></code></pre>
           <h2 data-i18n="pev.see">O que você deve ver</h2>
           <p data-i18n="pev.p19">O resultado abaixo é o que a documentação descreve:</p>
 
-          <ol data-i18n="pev.l4"><li>Eventos de todos os pipelines Lakeflow da região, com <code>level</code> entre <code>INFO</code>, <code>WARN</code>, <code>ERROR</code> e <code>METRICS</code>.</li><li>Eventos novos aparecendo em cerca de 5 minutos.</li><li>Na consulta de erros, uma linha por pipeline com erro na semana, com a mensagem e a classe do erro quando houver.</li><li>No dashboard importado, as páginas de estado dos pipelines, linhas alteradas por hora, falhas de expectations e backlog por tabela, com os filtros de pipeline, tabela, tag e período.</li></ol>
+          <ol data-i18n="pev.l4"><li>Eventos de todos os pipelines Lakeflow da região, com <code>level</code> entre <code>INFO</code>, <code>WARN</code>, <code>ERROR</code> e <code>METRICS</code>.</li><li>Eventos novos aparecendo em cerca de 5 minutos.</li><li>Na consulta de erros, uma linha por pipeline com erro na semana, com a mensagem e a classe do erro quando houver.</li><li>No dashboard importado, as páginas de estado dos pipelines, linhas alteradas por hora, falhas de expectations e backlog por tabela, com os filtros de pipeline, tabela, tag e período. As imagens deste post são as da documentação oficial da Databricks, não de um teste nosso; no seu workspace, os números e os nomes serão os dos seus pipelines.</li></ol>
 
           <h2 data-i18n="pev.h7">Pontos de atenção</h2>
-          <ol data-i18n="pev.l5"><li><strong>Ponto de atenção 1: acesso.</strong> Leem a tabela os admins do metastore e da conta, ou quem recebeu <code>USE</code> e <code>SELECT</code> nos schemas de sistema.</li><li><strong>Ponto de atenção 2: dados por região.</strong> A tabela mostra os pipelines da região do workspace de onde você consulta.</li><li><strong>Ponto de atenção 3: horário em UTC.</strong> Converta o <code>event_time</code> para o fuso local nos relatórios.</li><li><strong>Ponto de atenção 4: eventos grandes encurtados.</strong> Quando um evento é grande demais, a tabela guarda uma cópia menor de <code>details</code>, com o campo <code>$.truncation</code> listando o que foi cortado (por exemplo, até 1.000 expectations por evento).</li><li><strong>Ponto de atenção 5: nem toda fonte informa toda métrica.</strong> O backlog em bytes, por exemplo, só existe nas fontes que o reportam.</li><li><strong>Ponto de atenção 6: alerta também gasta.</strong> Alertas rodam num SQL warehouse; frequência e filtro pesam no custo.</li></ol>
+          <ol data-i18n="pev.l5"><li><strong>Acesso.</strong> Leem a tabela os admins do metastore e da conta, ou quem recebeu <code>USE</code> e <code>SELECT</code> nos schemas de sistema.</li><li><strong>Dados por região.</strong> A tabela mostra os pipelines da região do workspace de onde você consulta.</li><li><strong>Horário em UTC.</strong> Converta o <code>event_time</code> para o fuso local nos relatórios.</li><li><strong>Eventos grandes encurtados.</strong> Quando um evento é grande demais, a tabela guarda uma cópia menor de <code>details</code>, com o campo <code>$.truncation</code> listando o que foi cortado (por exemplo, até 1.000 expectations por evento).</li><li><strong>Nem toda fonte informa toda métrica.</strong> O backlog em bytes, por exemplo, só existe nas fontes que o reportam.</li><li><strong>Alerta também gasta.</strong> Alertas rodam num SQL warehouse; frequência e filtro pesam no custo.</li></ol>
 
           <h2><span data-i18n="art.sum">Resumo</span> <span class="h-aside">(<abbr class="tip" tabindex="0" data-tip="Do inglês “Too Long; Didn’t Read”: longo demais, não li. É o resumo para quem tem pressa." data-i18n-attr="data-tip:art.sum.tip">TL;DR</abbr>)</span></h2>
           <div class="tldr">
@@ -319,9 +360,9 @@ details:flow_progress.status::<span class="tok-k">STRING</span></code></pre>
           <h2 data-i18n="pev.src">Fontes oficiais</h2>
           <ul class="refs">
             <li><a href="https://docs.databricks.com/aws/en/admin/system-tables/pipeline-events" rel="noopener" target="_blank">Pipeline events system table reference</a></li>
-            <li><a href="https://docs.databricks.com/aws/en/ldp/monitor-and-query-events" rel="noopener" target="_blank">Monitor and query pipeline events</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/ldp/monitor-and-query-events#example-dashboard" rel="noopener" target="_blank" data-i18n="pev.ref2">Monitor and query pipeline events, seção Example dashboard (texto e imagens do dashboard)</a></li>
             <li><a href="https://docs.databricks.com/aws/en/examples/pipeline_events_system_tables_dashboard.lvdash.json" rel="noopener" target="_blank" data-i18n="pev.ref3">Dashboard pronto (arquivo .lvdash.json)</a></li>
-            <li><a href="https://docs.databricks.com/aws/en/dashboards/automate/import-export" rel="noopener" target="_blank">Import and export dashboards</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/dashboards/automate/import-export#import" rel="noopener" target="_blank">Import a dashboard file</a></li>
             <li><a href="https://docs.databricks.com/aws/en/sql/user/alerts/" rel="noopener" target="_blank">Databricks SQL alerts</a></li>
             <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december#pipeline-events-system-table-is-generally-available" rel="noopener" target="_blank" data-i18n="pev.ref6">Release notes de dezembro de 2026</a></li>
           </ul>

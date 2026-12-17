@@ -1,5 +1,5 @@
 {
-  "proximo_numero": 7,
+  "proximo_numero": 8,
   "releases": [
     {
       "numero": 1,
@@ -52,7 +52,7 @@
       ],
       "situacao": "em revisão",
       "data_prevista": null,
-      "leitura_min": 6,
+      "leitura_min": 5,
       "bloqueado": false,
       "motivo_bloqueio": null
     },
@@ -80,7 +80,7 @@
       ],
       "situacao": "em revisão",
       "data_prevista": null,
-      "leitura_min": 5,
+      "leitura_min": 6,
       "bloqueado": false,
       "motivo_bloqueio": null
     },
@@ -129,6 +129,34 @@
       },
       "categoria": "databricks",
       "capa": "cover--scim-aim",
+      "idiomas": [
+        "pt",
+        "en",
+        "es"
+      ],
+      "situacao": "em revisão",
+      "data_prevista": null,
+      "leitura_min": 11,
+      "bloqueado": false,
+      "motivo_bloqueio": null
+    },
+    {
+      "numero": 7,
+      "slug": "query-tags-custo-desempenho",
+      "chave": "qtg",
+      "previa": "posts/r7.html",
+      "titulo": {
+        "pt": "Query Tags: Custo e Desempenho por Time, Projeto e Ferramenta",
+        "en": "Query Tags: Cost and Performance by Team, Project and Tool",
+        "es": "Query Tags: Costo y Desempeño por Equipo, Proyecto y Herramienta"
+      },
+      "descricao": {
+        "pt": "Etiquete as consultas da Databricks por time, projeto e ferramenta e responda quem gastou, quem está lento e quem falhou, com SQL pronto.",
+        "en": "Tag your Databricks queries by team, project and tool and answer who spent, who is slow and who failed, with ready-made SQL.",
+        "es": "Etiqueta las consultas de Databricks por equipo, proyecto y herramienta y responde quién gastó, quién está lento y quién falló, con SQL listo."
+      },
+      "categoria": "databricks",
+      "capa": "cover--query-tags",
       "idiomas": [
         "pt",
         "en",

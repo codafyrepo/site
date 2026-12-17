@@ -33,10 +33,10 @@
         // prévia: fim
         "cat.title": "Attributed Cost: How Much Each Query Spends on the SQL Warehouse — CodaFy",
         "cat.desc": "You see the SQL warehouse total, but not who spent it: the attributed_cost table splits the cost by query, user, dashboard and Genie space.",
-        "cat.time": "6 min read",
+        "cat.time": "5 min read",
         "cat.p1": "Every month the data team gets the same question: why did the SQL warehouse cost so much? The <code>system.billing.usage</code> table says how much the warehouse spent, but not who spent it. To it, the warehouse is a single resource, and the queries from dashboards, Genie, BI tools and loads disappear into a single number.",
         "cat.p2": "In December 2026, Databricks released the <code>system.billing.attributed_cost</code> system table in Beta. It estimates each query’s share of the warehouse cost and says who ran it and where the query came from.",
-        "cat.p3": "Below: what the table measures, why the sum falls below the bill and five ready-to-use queries, with cost per Genie space, for the loads of an external tool such as Fivetran, per dashboard and per team.",
+        "cat.p3": "Below: what the table measures, why the sum falls below the bill and four ready-to-use queries, with cost per Genie space, per dashboard, per team and the part of the warehouse that was left without an owner.",
         "cat.h1": "The bill sees the warehouse; the table sees the query",
         "cat.p4": "Each row of the table is a query that ran on a SQL warehouse and consumed compute. The columns that matter most:",
         "cat.t1": "<thead><tr><th>Column</th><th>What it holds</th></tr></thead><tbody><tr><td><code>active_usage_quantity</code></td><td>Estimated DBUs the query consumed while it ran (DBU is the consumption unit Databricks charges for)</td></tr><tr><td><code>active_usage_list_cost</code></td><td>The same consumption in money, at list price, in the account’s currency, without discounts or contracts</td></tr><tr><td><code>identity_metadata.executed_by</code></td><td>The user or service principal (a technical identity, used by systems) that ran the query</td></tr><tr><td><code>usage_metadata.sql.query_source</code></td><td>Where the query came from: <code>dashboard_id</code>, <code>job_info.job_id</code>, <code>notebook_id</code>, <code>alert_id</code>, <code>sql_query_id</code> or <code>genie_space_id</code></td></tr><tr><td><code>usage_metadata.sql.client_application</code></td><td>The client that ran it, such as <code>Databricks SQL Editor</code> or <code>Tableau</code></td></tr><tr><td><code>usage_metadata.sql.statement_id</code></td><td>The run ID, which joins with <code>system.query.history</code> to see the query text</td></tr><tr><td><code>granular_tags.query_tags</code></td><td>The query’s query tags, to split the cost by team or project</td></tr></tbody>",
@@ -49,32 +49,26 @@
         "cat.p9": "The <code>genie_space_id</code> identifies the Genie space that generated the query. This one sums the current month by space:",
         "cat.p10": "To find out who used each space the most, add who ran it:",
         "cat.p11": "The <code>consultas</code> column counts SQL queries, not questions. Check in your environment whether the <code>executed_by</code> of Genie queries is the person who asked.",
-        "cat.h4": "Query 2: how much of the warehouse Fivetran uses",
-        "cat.p12": "If Fivetran writes to Databricks through a SQL warehouse and with a service principal of its own, the loads show up with <code>executed_by</code> equal to that service principal. That way, you can see how much of the warehouse the loads consume.",
-        "cat.p13": "First, find out how each tool shows up in your environment. The <code>client_application</code> value for Fivetran isn’t in the documentation; check it with this query:",
-        "cat.p14": "Then, filter by the loads’ identity:",
-        "cat.p15": "Three limits of this calculation:",
-        "cat.l1": "<li><strong>It doesn’t include Fivetran’s own bill.</strong> That one is charged by them, outside Databricks.</li><li><strong>It doesn’t cover loads run on a cluster.</strong> In the Beta, the table only has SQL warehouse queries.</li><li><strong>It doesn’t split by connector on its own.</strong> To get each connector’s cost, use one service principal (or one warehouse) per connector.</li>",
-        "cat.h5": "Query 3: the dashboard that refreshes all day long",
+        "cat.h5": "Query 2: the dashboard that refreshes all day long",
         "cat.p16": "A dashboard scheduled to refresh every 5 minutes runs 288 times a day. This query shows the dashboards that consumed the most in the last week, day by day:",
         "cat.p17": "Swapping <code>dashboard_id</code> for <code>job_info.job_id</code>, <code>notebook_id</code>, <code>alert_id</code> or <code>sql_query_id</code> gives the same ranking for jobs, notebooks, alerts and saved queries.",
-        "cat.h6": "Query 4: cost per team with query tags",
+        "cat.h6": "Query 3: cost per team with query tags",
         "cat.p18": "Query tags are key-value pairs you set on the SQL session. They go into the <code>granular_tags.query_tags</code> column. In the SQL editor, a notebook or a dashboard, run before the queries:",
         "cat.p19": "In Tableau, the same <code>SET QUERY_TAGS</code> goes in the connection’s Initial SQL. Then, sum by team:",
         "cat.p20": "The row with a null <code>equipe</code> is what ran without the tag. The tag key can’t contain <code>,</code>, <code>:</code>, <code>-</code>, <code>/</code>, <code>=</code> or <code>.</code>. And don’t put personal data or passwords in a tag: it is stored in plain text.",
-        "cat.h7": "Query 5: how much of the warehouse was left without an owner",
+        "cat.h7": "Query 4: how much of the warehouse was left without an owner",
         "cat.p21": "Comparing the bill with what was attributed shows how much the warehouse stayed on for nothing:",
         "cat.p22": "A low <code>parcela_atribuida</code> means the warehouse spent much of its time on with no query. The documentation suggests reducing the auto-stop or consolidating loads into fewer warehouses. To charge teams the whole bill, idle time included, the documentation has a query that splits the total in proportion to each team’s usage (link at the end).",
         "cat.h8": "Who can see the table",
         "cat.p23": "By default, only admins read the table. To open the numbers to other people, Databricks recommends a dynamic view by user or group. An example where each person sees only their own cost and the FinOps group sees everything:",
         "cat.see": "What you should see",
         "cat.p24": "The result below is what the documentation describes:",
-        "cat.l2": "<li>One row per query, with the <code>record_id</code> starting with <code>cpq_</code> followed by the run ID.</li><li><code>usage_unit</code> equal to <code>DBU</code> and <code>billing_origin_product</code> equal to <code>SQL</code> in every row.</li><li><code>active_usage_list_cost</code> in the account’s billing currency, at list price.</li><li>In query 5, <code>dbus_atribuidos</code> equal to or less than <code>dbus_faturados</code> for each warehouse.</li><li>Today’s queries may not show up yet: records usually arrive within 24 hours.</li>",
+        "cat.l2": "<li>One row per query, with the <code>record_id</code> starting with <code>cpq_</code> followed by the run ID.</li><li><code>usage_unit</code> equal to <code>DBU</code> and <code>billing_origin_product</code> equal to <code>SQL</code> in every row.</li><li><code>active_usage_list_cost</code> in the account’s billing currency, at list price.</li><li>In query 4, <code>dbus_atribuidos</code> equal to or less than <code>dbus_faturados</code> for each warehouse.</li><li>Today’s queries may not show up yet: records usually arrive within 24 hours.</li>",
         "cat.h9": "Points of attention",
-        "cat.l3": "<li><strong>Point of attention 1: SQL warehouse only.</strong> In the Beta, jobs, serverless notebooks and clusters are left out. For them, use <code>system.billing.usage</code>.</li><li><strong>Point of attention 2: idle time isn’t included.</strong> The sum falls below the bill; use query 5 to see the difference.</li><li><strong>Point of attention 3: up to 24 hours of delay.</strong> In new workspaces, it can take longer.</li><li><strong>Point of attention 4: only admins see it.</strong> To open it to other people, use a dynamic view.</li><li><strong>Point of attention 5: the result cache doesn’t show up.</strong> A query answered by the cache consumes no compute and creates no row.</li><li><strong>Point of attention 6: list price.</strong> The <code>active_usage_list_cost</code> doesn’t apply discounts or contracts.</li><li><strong>Point of attention 7: it’s Beta.</strong> What the table covers may change until GA.</li>",
+        "cat.l3": "<li><strong>SQL warehouse only.</strong> In the Beta, jobs, serverless notebooks and clusters are left out. For them, use <code>system.billing.usage</code>.</li><li><strong>Idle time isn’t included.</strong> The sum falls below the bill; use query 4 to see the difference.</li><li><strong>Up to 24 hours of delay.</strong> In new workspaces, it can take longer.</li><li><strong>Only admins see it.</strong> To open it to other people, use a dynamic view.</li><li><strong>The result cache doesn’t show up.</strong> A query answered by the cache consumes no compute and creates no row.</li><li><strong>List price.</strong> The <code>active_usage_list_cost</code> doesn’t apply discounts or contracts.</li><li><strong>It’s Beta.</strong> What the table covers may change until GA.</li>",
         "cat.tl1": "<code>system.billing.attributed_cost</code>, in Beta since December 2026, estimates the cost of each SQL warehouse query, with who ran it and where it came from (dashboard, job, notebook, alert, saved query or Genie space).",
         "cat.tl2": "The sum falls below the bill, because the time the warehouse stayed on with no query isn’t attributed to anyone.",
-        "cat.tl3": "With <code>genie_space_id</code>, <code>executed_by</code> and query tags, you can split the cost by Genie space, by load identity and by team.",
+        "cat.tl3": "With <code>genie_space_id</code>, <code>executed_by</code> and query tags, you can split the cost by Genie space, by person and by team.",
         "cat.src": "Official sources",
         "cat.ref5": "December 2026 release notes"
       },
@@ -86,10 +80,10 @@
         // prévia: fim
         "cat.title": "Costo Atribuido: Cuánto Gasta Cada Consulta en el SQL Warehouse — CodaFy",
         "cat.desc": "Ves el total del SQL warehouse, pero no quién gastó: la tabla attributed_cost divide el costo por consulta, usuario, dashboard y espacio de Genie.",
-        "cat.time": "6 min de lectura",
+        "cat.time": "5 min de lectura",
         "cat.p1": "Cada mes le llega al equipo de datos la misma pregunta: ¿por qué el SQL warehouse costó tanto? La tabla <code>system.billing.usage</code> dice cuánto gastó el warehouse, pero no quién gastó. Para ella, el warehouse es un solo recurso, y las consultas de dashboards, de Genie, de las herramientas de BI y de las cargas desaparecen dentro de un único número.",
         "cat.p2": "En diciembre de 2026, Databricks lanzó en Beta la tabla de sistema <code>system.billing.attributed_cost</code>. Estima la parte de cada consulta en el costo del warehouse y dice quién la ejecutó y de dónde vino la consulta.",
-        "cat.p3": "A continuación: qué mide la tabla, por qué la suma queda por debajo de la factura y cinco consultas listas, con el costo por espacio de Genie, por la carga de una herramienta externa como Fivetran, por dashboard y por equipo.",
+        "cat.p3": "A continuación: qué mide la tabla, por qué la suma queda por debajo de la factura y cuatro consultas listas, con el costo por espacio de Genie, por dashboard, por equipo y la parte del warehouse que quedó sin dueño.",
         "cat.h1": "La factura ve el warehouse; la tabla ve la consulta",
         "cat.p4": "Cada fila de la tabla es una consulta que se ejecutó en un SQL warehouse y consumió compute. Las columnas que más importan:",
         "cat.t1": "<thead><tr><th>Columna</th><th>Qué trae</th></tr></thead><tbody><tr><td><code>active_usage_quantity</code></td><td>DBUs estimados que la consulta consumió mientras se ejecutaba (DBU es la unidad de consumo que cobra Databricks)</td></tr><tr><td><code>active_usage_list_cost</code></td><td>El mismo consumo en dinero, a precio de lista, en la moneda de la cuenta, sin descuentos ni contratos</td></tr><tr><td><code>identity_metadata.executed_by</code></td><td>El usuario o service principal (identidad técnica, usada por sistemas) que ejecutó la consulta</td></tr><tr><td><code>usage_metadata.sql.query_source</code></td><td>De dónde vino la consulta: <code>dashboard_id</code>, <code>job_info.job_id</code>, <code>notebook_id</code>, <code>alert_id</code>, <code>sql_query_id</code> o <code>genie_space_id</code></td></tr><tr><td><code>usage_metadata.sql.client_application</code></td><td>El cliente que la ejecutó, como <code>Databricks SQL Editor</code> o <code>Tableau</code></td></tr><tr><td><code>usage_metadata.sql.statement_id</code></td><td>El ID de la ejecución, que se une con <code>system.query.history</code> para ver el texto de la consulta</td></tr><tr><td><code>granular_tags.query_tags</code></td><td>Las query tags de la consulta, para separar el costo por equipo o proyecto</td></tr></tbody>",
@@ -102,32 +96,26 @@
         "cat.p9": "El <code>genie_space_id</code> identifica el espacio de Genie que generó la consulta. Esta suma el mes en curso por espacio:",
         "cat.p10": "Para saber quién usó más cada espacio, agrega quién la ejecutó:",
         "cat.p11": "La columna <code>consultas</code> cuenta consultas SQL, no preguntas. Verifica en tu entorno si el <code>executed_by</code> de las consultas de Genie es la persona que preguntó.",
-        "cat.h4": "Consulta 2: cuánto del warehouse usa Fivetran",
-        "cat.p12": "Si Fivetran escribe en Databricks a través de un SQL warehouse y con un service principal solo suyo, las cargas aparecen con <code>executed_by</code> igual a ese service principal. Así, se puede ver cuánto del warehouse consumen las cargas.",
-        "cat.p13": "Primero, descubre cómo aparece cada herramienta en tu entorno. El valor de <code>client_application</code> para Fivetran no está en la documentación; verifícalo con esta consulta:",
-        "cat.p14": "Después, filtra por la identidad de las cargas:",
-        "cat.p15": "Tres límites de esta cuenta:",
-        "cat.l1": "<li><strong>No incluye la factura del propio Fivetran.</strong> La cobran ellos, fuera de Databricks.</li><li><strong>No cubre cargas hechas en clúster.</strong> En la Beta, la tabla solo tiene consultas de SQL warehouse.</li><li><strong>No separa por conector por sí sola.</strong> Para tener el costo de cada conector, usa un service principal (o un warehouse) por conector.</li>",
-        "cat.h5": "Consulta 3: el dashboard que se actualiza todo el día",
+        "cat.h5": "Consulta 2: el dashboard que se actualiza todo el día",
         "cat.p16": "Un dashboard programado para actualizarse cada 5 minutos se ejecuta 288 veces al día. Esta consulta muestra los dashboards que más consumieron en la última semana, día a día:",
         "cat.p17": "Cambiar <code>dashboard_id</code> por <code>job_info.job_id</code>, <code>notebook_id</code>, <code>alert_id</code> o <code>sql_query_id</code> da el mismo ranking para jobs, notebooks, alertas y consultas guardadas.",
-        "cat.h6": "Consulta 4: costo por equipo con query tags",
+        "cat.h6": "Consulta 3: costo por equipo con query tags",
         "cat.p18": "Las query tags son pares de clave y valor que pones en la sesión SQL. Van a la columna <code>granular_tags.query_tags</code>. En el editor SQL, en un notebook o en un dashboard, ejecuta antes de las consultas:",
         "cat.p19": "En Tableau, el mismo <code>SET QUERY_TAGS</code> va en el Initial SQL de la conexión. Después, suma por equipo:",
         "cat.p20": "La fila con <code>equipe</code> nulo es lo que se ejecutó sin la tag. La clave de la tag no puede tener <code>,</code>, <code>:</code>, <code>-</code>, <code>/</code>, <code>=</code> ni <code>.</code>. Y no pongas datos personales ni contraseñas en una tag: se guarda en texto plano.",
-        "cat.h7": "Consulta 5: cuánto del warehouse quedó sin dueño",
+        "cat.h7": "Consulta 4: cuánto del warehouse quedó sin dueño",
         "cat.p21": "Comparar la factura con lo que se atribuyó muestra cuánto estuvo encendido el warehouse sin hacer nada:",
         "cat.p22": "Una <code>parcela_atribuida</code> baja quiere decir que el warehouse pasó buena parte del tiempo encendido sin consultas. La documentación sugiere reducir el auto-stop o juntar cargas en menos warehouses. Para cobrarles a los equipos la factura entera, con el tiempo ocioso incluido, la documentación tiene una consulta que divide el total en proporción al uso de cada equipo (enlace al final).",
         "cat.h8": "Quién puede ver la tabla",
         "cat.p23": "Por defecto, solo los admins leen la tabla. Para abrir los números a otras personas, Databricks recomienda una vista dinámica por usuario o grupo. Un ejemplo en el que cada persona ve solo su propio costo y el grupo de FinOps ve todo:",
         "cat.see": "Lo que debes ver",
         "cat.p24": "El resultado de abajo es lo que describe la documentación:",
-        "cat.l2": "<li>Una fila por consulta, con el <code>record_id</code> que empieza por <code>cpq_</code> seguido del ID de la ejecución.</li><li><code>usage_unit</code> igual a <code>DBU</code> y <code>billing_origin_product</code> igual a <code>SQL</code> en todas las filas.</li><li><code>active_usage_list_cost</code> en la moneda de cobro de la cuenta, a precio de lista.</li><li>En la consulta 5, <code>dbus_atribuidos</code> igual o menor que <code>dbus_faturados</code> en cada warehouse.</li><li>Las consultas de hoy pueden no aparecer todavía: los registros suelen llegar en hasta 24 horas.</li>",
+        "cat.l2": "<li>Una fila por consulta, con el <code>record_id</code> que empieza por <code>cpq_</code> seguido del ID de la ejecución.</li><li><code>usage_unit</code> igual a <code>DBU</code> y <code>billing_origin_product</code> igual a <code>SQL</code> en todas las filas.</li><li><code>active_usage_list_cost</code> en la moneda de cobro de la cuenta, a precio de lista.</li><li>En la consulta 4, <code>dbus_atribuidos</code> igual o menor que <code>dbus_faturados</code> en cada warehouse.</li><li>Las consultas de hoy pueden no aparecer todavía: los registros suelen llegar en hasta 24 horas.</li>",
         "cat.h9": "Puntos de atención",
-        "cat.l3": "<li><strong>Punto de atención 1: solo SQL warehouse.</strong> En la Beta, jobs, notebooks serverless y clústeres quedan fuera. Para ellos, usa <code>system.billing.usage</code>.</li><li><strong>Punto de atención 2: el tiempo ocioso no entra.</strong> La suma queda por debajo de la factura; usa la consulta 5 para ver la diferencia.</li><li><strong>Punto de atención 3: hasta 24 horas de retraso.</strong> En workspaces nuevos, puede tardar más.</li><li><strong>Punto de atención 4: solo los admins la ven.</strong> Para abrirla a otras personas, usa una vista dinámica.</li><li><strong>Punto de atención 5: la caché de resultados no aparece.</strong> Una consulta respondida por la caché no consume compute y no genera fila.</li><li><strong>Punto de atención 6: precio de lista.</strong> El <code>active_usage_list_cost</code> no aplica descuentos ni contratos.</li><li><strong>Punto de atención 7: es Beta.</strong> Lo que cubre la tabla puede cambiar hasta el GA.</li>",
+        "cat.l3": "<li><strong>Solo SQL warehouse.</strong> En la Beta, jobs, notebooks serverless y clústeres quedan fuera. Para ellos, usa <code>system.billing.usage</code>.</li><li><strong>El tiempo ocioso no entra.</strong> La suma queda por debajo de la factura; usa la consulta 4 para ver la diferencia.</li><li><strong>Hasta 24 horas de retraso.</strong> En workspaces nuevos, puede tardar más.</li><li><strong>Solo los admins la ven.</strong> Para abrirla a otras personas, usa una vista dinámica.</li><li><strong>La caché de resultados no aparece.</strong> Una consulta respondida por la caché no consume compute y no genera fila.</li><li><strong>Precio de lista.</strong> El <code>active_usage_list_cost</code> no aplica descuentos ni contratos.</li><li><strong>Es Beta.</strong> Lo que cubre la tabla puede cambiar hasta el GA.</li>",
         "cat.tl1": "La <code>system.billing.attributed_cost</code>, en Beta desde diciembre de 2026, estima el costo de cada consulta de SQL warehouse, con quién la ejecutó y de dónde vino (dashboard, job, notebook, alerta, consulta guardada o espacio de Genie).",
         "cat.tl2": "La suma queda por debajo de la factura, porque el tiempo en que el warehouse estuvo encendido sin consultas no se atribuye a nadie.",
-        "cat.tl3": "Con <code>genie_space_id</code>, <code>executed_by</code> y query tags, se puede separar el costo por espacio de Genie, por identidad de carga y por equipo.",
+        "cat.tl3": "Con <code>genie_space_id</code>, <code>executed_by</code> y query tags, se puede separar el costo por espacio de Genie, por persona y por equipo.",
         "cat.src": "Fuentes oficiales",
         "cat.ref5": "Release notes de diciembre de 2026"
       }
@@ -172,7 +160,7 @@
             <img class="avatar" src="../../assets/img/editor-96.jpg" alt="" width="42" height="42">
             <div>
               <strong>Jean Martins</strong>
-              <span><time datetime="2026-12-16">16 dez 2026</time> · <span data-i18n="cat.time">6 min de leitura</span></span>
+              <span><time datetime="2026-12-16">16 dez 2026</time> · <span data-i18n="cat.time">5 min de leitura</span></span>
             </div>
           </div>
         </div>
@@ -184,7 +172,7 @@
 
           <p data-i18n="cat.p2">Em dezembro de 2026, a Databricks lançou em Beta a tabela de sistema <code>system.billing.attributed_cost</code>. Ela estima a parte de cada consulta no custo do warehouse e diz quem rodou e de onde a consulta veio.</p>
 
-          <p data-i18n="cat.p3">A seguir: o que a tabela mede, por que a soma fica abaixo da fatura e cinco consultas prontas, com custo por espaço do Genie, pela carga de uma ferramenta externa como o Fivetran, por dashboard e por equipe.</p>
+          <p data-i18n="cat.p3">A seguir: o que a tabela mede, por que a soma fica abaixo da fatura e quatro consultas prontas, com custo por espaço do Genie, por dashboard, por equipe e a parte do warehouse que ficou sem dono.</p>
 
           <h2 data-i18n="cat.h1">A fatura vê o warehouse; a tabela vê a consulta</h2>
           <p data-i18n="cat.p4">Cada linha da tabela é uma consulta que rodou num SQL warehouse e consumiu compute. As colunas que mais importam:</p>
@@ -232,42 +220,7 @@
 
           <p data-i18n="cat.p11">A coluna <code>consultas</code> conta consultas SQL, não perguntas. Confira no seu ambiente se o <code>executed_by</code> das consultas do Genie é a pessoa que perguntou.</p>
 
-          <h2 data-i18n="cat.h4">Consulta 2: quanto do warehouse o Fivetran usa</h2>
-          <p data-i18n="cat.p12">Se o Fivetran grava no Databricks por um SQL warehouse e com um service principal só dele, as cargas aparecem com <code>executed_by</code> igual a esse service principal. Assim, dá para ver quanto do warehouse as cargas consomem.</p>
-
-          <p data-i18n="cat.p13">Primeiro, descubra como cada ferramenta aparece no seu ambiente. O valor de <code>client_application</code> para o Fivetran não está na documentação; confira nesta consulta:</p>
-
-          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
-<pre><code><span class="tok-k">SELECT</span>
-  usage_metadata.sql.client_application <span class="tok-k">AS</span> cliente,
-  identity_metadata.executed_by         <span class="tok-k">AS</span> quem,
-  <span class="tok-k">COUNT</span>(*)                              <span class="tok-k">AS</span> consultas,
-  <span class="tok-k">SUM</span>(active_usage_quantity)            <span class="tok-k">AS</span> dbus
-<span class="tok-k">FROM</span> system.billing.attributed_cost
-<span class="tok-k">WHERE</span> usage_date &gt;= current_date() - <span class="tok-f">7</span>
-<span class="tok-k">GROUP</span> <span class="tok-k">BY</span> <span class="tok-f">1</span>, <span class="tok-f">2</span>
-<span class="tok-k">ORDER</span> <span class="tok-k">BY</span> dbus <span class="tok-k">DESC</span>;</code></pre>
-
-          <p data-i18n="cat.p14">Depois, filtre pela identidade das cargas:</p>
-
-          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
-<pre><code><span class="tok-k">SELECT</span>
-  usage_date,
-  usage_metadata.sql.warehouse_id <span class="tok-k">AS</span> warehouse,
-  <span class="tok-k">COUNT</span>(*)                        <span class="tok-k">AS</span> consultas,
-  <span class="tok-k">SUM</span>(active_usage_quantity)      <span class="tok-k">AS</span> dbus,
-  <span class="tok-k">SUM</span>(active_usage_list_cost)     <span class="tok-k">AS</span> custo_lista
-<span class="tok-k">FROM</span> system.billing.attributed_cost
-<span class="tok-k">WHERE</span> usage_date &gt;= date_trunc(<span class="tok-s">'MONTH'</span>, current_date())
-  <span class="tok-k">AND</span> identity_metadata.executed_by = <span class="tok-s">'&lt;identidade-do-fivetran-na-consulta-anterior&gt;'</span>
-<span class="tok-k">GROUP</span> <span class="tok-k">BY</span> <span class="tok-f">1</span>, <span class="tok-f">2</span>
-<span class="tok-k">ORDER</span> <span class="tok-k">BY</span> <span class="tok-f">1</span>, <span class="tok-f">2</span>;</code></pre>
-
-          <p data-i18n="cat.p15">Três limites dessa conta:</p>
-
-          <ol data-i18n="cat.l1"><li><strong>Não inclui a fatura do próprio Fivetran.</strong> Ela é cobrada por eles, fora do Databricks.</li><li><strong>Não cobre carga feita em cluster.</strong> No Beta, a tabela só tem consultas de SQL warehouse.</li><li><strong>Não separa por conector sozinha.</strong> Para ter o custo de cada conector, use um service principal (ou um warehouse) por conector.</li></ol>
-
-          <h2 data-i18n="cat.h5">Consulta 3: o dashboard que atualiza o dia inteiro</h2>
+          <h2 data-i18n="cat.h5">Consulta 2: o dashboard que atualiza o dia inteiro</h2>
           <p data-i18n="cat.p16">Um dashboard agendado para atualizar a cada 5 minutos roda 288 vezes por dia. Esta consulta mostra os dashboards que mais consumiram na última semana, dia a dia:</p>
 
           <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
@@ -286,7 +239,7 @@
 
           <p data-i18n="cat.p17">Trocar <code>dashboard_id</code> por <code>job_info.job_id</code>, <code>notebook_id</code>, <code>alert_id</code> ou <code>sql_query_id</code> dá o mesmo ranking para jobs, notebooks, alertas e consultas salvas.</p>
 
-          <h2 data-i18n="cat.h6">Consulta 4: custo por equipe com query tags</h2>
+          <h2 data-i18n="cat.h6">Consulta 3: custo por equipe com query tags</h2>
           <p data-i18n="cat.p18">Query tags são pares de chave e valor que você põe na sessão SQL. Elas vão para a coluna <code>granular_tags.query_tags</code>. No editor SQL, num notebook ou num dashboard, rode antes das consultas:</p>
 
           <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
@@ -306,7 +259,7 @@
 
           <p data-i18n="cat.p20">A linha com <code>equipe</code> nula é o que rodou sem a tag. A chave da tag não pode ter <code>,</code>, <code>:</code>, <code>-</code>, <code>/</code>, <code>=</code> nem <code>.</code>. E não ponha dado pessoal nem senha numa tag: ela fica guardada em texto puro.</p>
 
-          <h2 data-i18n="cat.h7">Consulta 5: quanto do warehouse ficou sem dono</h2>
+          <h2 data-i18n="cat.h7">Consulta 4: quanto do warehouse ficou sem dono</h2>
           <p data-i18n="cat.p21">Comparar a fatura com o que foi atribuído mostra quanto o warehouse ficou ligado à toa:</p>
 
           <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
@@ -350,16 +303,16 @@ atribuido <span class="tok-k">AS</span> (
           <h2 data-i18n="cat.see">O que você deve ver</h2>
           <p data-i18n="cat.p24">O resultado abaixo é o que a documentação descreve:</p>
 
-          <ol data-i18n="cat.l2"><li>Uma linha por consulta, com o <code>record_id</code> começando por <code>cpq_</code> seguido do ID da execução.</li><li><code>usage_unit</code> igual a <code>DBU</code> e <code>billing_origin_product</code> igual a <code>SQL</code> em todas as linhas.</li><li><code>active_usage_list_cost</code> na moeda de cobrança da conta, a preço de tabela.</li><li>Na consulta 5, <code>dbus_atribuidos</code> igual ou menor que <code>dbus_faturados</code> em cada warehouse.</li><li>As consultas de hoje podem ainda não aparecer: os registros costumam chegar em até 24 horas.</li></ol>
+          <ol data-i18n="cat.l2"><li>Uma linha por consulta, com o <code>record_id</code> começando por <code>cpq_</code> seguido do ID da execução.</li><li><code>usage_unit</code> igual a <code>DBU</code> e <code>billing_origin_product</code> igual a <code>SQL</code> em todas as linhas.</li><li><code>active_usage_list_cost</code> na moeda de cobrança da conta, a preço de tabela.</li><li>Na consulta 4, <code>dbus_atribuidos</code> igual ou menor que <code>dbus_faturados</code> em cada warehouse.</li><li>As consultas de hoje podem ainda não aparecer: os registros costumam chegar em até 24 horas.</li></ol>
 
           <h2 data-i18n="cat.h9">Pontos de atenção</h2>
-          <ol data-i18n="cat.l3"><li><strong>Ponto de atenção 1: só SQL warehouse.</strong> No Beta, jobs, notebooks serverless e clusters ficam fora. Para eles, use <code>system.billing.usage</code>.</li><li><strong>Ponto de atenção 2: o tempo ocioso não entra.</strong> A soma fica abaixo da fatura; use a consulta 5 para ver a diferença.</li><li><strong>Ponto de atenção 3: até 24 horas de atraso.</strong> Em workspaces novos, pode demorar mais.</li><li><strong>Ponto de atenção 4: só admins veem.</strong> Para abrir a outras pessoas, use view dinâmica.</li><li><strong>Ponto de atenção 5: o cache de resultados não aparece.</strong> Consulta respondida pelo cache não consome compute e não gera linha.</li><li><strong>Ponto de atenção 6: preço de tabela.</strong> O <code>active_usage_list_cost</code> não aplica descontos nem contratos.</li><li><strong>Ponto de atenção 7: é Beta.</strong> O que a tabela cobre pode mudar até o GA.</li></ol>
+          <ol data-i18n="cat.l3"><li><strong>Só SQL warehouse.</strong> No Beta, jobs, notebooks serverless e clusters ficam fora. Para eles, use <code>system.billing.usage</code>.</li><li><strong>O tempo ocioso não entra.</strong> A soma fica abaixo da fatura; use a consulta 4 para ver a diferença.</li><li><strong>Até 24 horas de atraso.</strong> Em workspaces novos, pode demorar mais.</li><li><strong>Só admins veem.</strong> Para abrir a outras pessoas, use view dinâmica.</li><li><strong>O cache de resultados não aparece.</strong> Consulta respondida pelo cache não consome compute e não gera linha.</li><li><strong>Preço de tabela.</strong> O <code>active_usage_list_cost</code> não aplica descontos nem contratos.</li><li><strong>É Beta.</strong> O que a tabela cobre pode mudar até o GA.</li></ol>
 
           <h2><span data-i18n="art.sum">Resumo</span> <span class="h-aside">(<abbr class="tip" tabindex="0" data-tip="Do inglês “Too Long; Didn’t Read”: longo demais, não li. É o resumo para quem tem pressa." data-i18n-attr="data-tip:art.sum.tip">TL;DR</abbr>)</span></h2>
           <div class="tldr">
             <div data-i18n="cat.tl1">A <code>system.billing.attributed_cost</code>, em Beta desde dezembro de 2026, estima o custo de cada consulta de SQL warehouse, com quem rodou e de onde veio (dashboard, job, notebook, alerta, consulta salva ou espaço do Genie).</div>
             <div data-i18n="cat.tl2">A soma fica abaixo da fatura, porque o tempo em que o warehouse ficou ligado sem consulta não é atribuído a ninguém.</div>
-            <div data-i18n="cat.tl3">Com <code>genie_space_id</code>, <code>executed_by</code> e query tags, dá para separar o custo por espaço do Genie, por identidade de carga e por equipe.</div>
+            <div data-i18n="cat.tl3">Com <code>genie_space_id</code>, <code>executed_by</code> e query tags, dá para separar o custo por espaço do Genie, por pessoa e por equipe.</div>
           </div>
 
           <h2 data-i18n="cat.src">Fontes oficiais</h2>
