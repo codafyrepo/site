@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-previa>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <style>
+    .previa-faixa { display: flex; flex-wrap: wrap; gap: 4px 12px; width: fit-content; max-width: 100%; margin: 0 0 22px; border-color: var(--pink); color: var(--ink-2); }
+    .previa-faixa a { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; }
+  </style>
+  <!-- prévia: fim -->
+  <title data-i18n="pev.title">Pipeline Events: DataOps para Todos os Pipelines Lakeflow — CodaFy</title>
+  <meta name="description" content="Você abre o event log pipeline por pipeline, mas a tabela pipeline_events junta todos numa só, com 395 dias de histórico e dashboard pronto." data-i18n-attr="content:pev.desc">
+  <meta name="author" content="Jean Martins">
+  <meta name="theme-color" content="#F3F2F5">
+  <link rel="icon" href="../../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script>
+    // Textos deste post em inglês e espanhol (o português fica no HTML). Ver assets/js/i18n.js.
+    window.CODAFY_I18N = {
+      en: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Preview R4, not published",
+        "previa.lista": "All previews",
+        "post.pev.t": "Pipeline Events: DataOps for All Lakeflow Pipelines",
+        // prévia: fim
+        "pev.title": "Pipeline Events: DataOps for All Lakeflow Pipelines — CodaFy",
+        "pev.desc": "You open the event log pipeline by pipeline, but the pipeline_events table brings them all into one, with 395 days of history and a ready-made dashboard.",
+        "pev.time": "5 min read",
+        "pev.p1": "Anyone who looks after many Lakeflow pipelines knows the routine: a pipeline fails, you open its page, read the event log, find the error and repeat the path for the next one. To know which pipelines failed during the week, or which table has a backlog, you had to put the event logs together one by one.",
+        "pev.p2": "In December 2026, the <code>system.lakeflow.pipeline_events</code> system table became GA. It brings together the events of all Lakeflow pipelines from all workspaces in the region in a single table.",
+        "pev.p3": "Below: what the table stores, how to read the <code>details</code> column, a ready-made dashboard to import, four monitoring queries and three alerts.",
+        "pev.h1": "DataOps is looking at all pipelines at once",
+        "pev.p4": "DataOps, in a few words, is treating data pipelines as a system in production: measuring, monitoring and being warned before the user complains. In our view, this table is the missing piece for that in Lakeflow, because it turns each pipeline’s event log into data you can query with SQL, in the same place for all of them.",
+        "pev.h2": "One row per event, kept for 395 days",
+        "pev.p5": "Each row is an immutable event from the event log: start and end of an update, progress of each flow (the data flow that writes to a target table), quality metrics, errors, autoscaling and cluster resources. The points that matter most:",
+        "pev.l1": "<li><strong>It keeps the history.</strong> Free retention is 395 days, and the events stay there even after the pipeline is deleted.</li><li><strong>It arrives fast.</strong> Records show up in about 5 minutes, and the table supports streaming reads.</li><li><strong>It only grows.</strong> The table is append-only: new events come in, old ones don’t change.</li><li><strong>It changed address.</strong> Anyone who used the preview path, <code>system.lakeflow_pipeline_events_preview.pipeline_events</code>, should move their queries to <code>system.lakeflow.pipeline_events</code>.</li>",
+        "pev.p6": "The main columns:",
+        "pev.t1": "<thead><tr><th>Column</th><th>What it holds</th></tr></thead><tbody><tr><td><code>pipeline_id</code>, <code>update_id</code></td><td>The pipeline and the update in which the event happened</td></tr><tr><td><code>event_type</code></td><td>The type: <code>create_update</code>, <code>update_progress</code>, <code>flow_progress</code>, <code>flow_definition</code>, <code>autoscale</code>, <code>cluster_resources</code>, among others</td></tr><tr><td><code>level</code></td><td><code>INFO</code>, <code>WARN</code>, <code>ERROR</code> or <code>METRICS</code></td></tr><tr><td><code>origin</code></td><td>Where it came from: name of the pipeline, the dataset and the flow, catalog and schema</td></tr><tr><td><code>error</code></td><td>The error details, with the list of exceptions</td></tr><tr><td><code>details</code></td><td>The event content, in VARIANT format (queryable JSON)</td></tr><tr><td><code>event_time</code></td><td>The event time, in UTC</td></tr></tbody>",
+        "pev.h3": "The event content lives in details",
+        "pev.p7": "The <code>details</code> column changes with the event type, and the path starts with the type name. There are two ways to read it:",
+        "pev.p8": "When summing metrics by flow, exclude the <code>pipelines.flowTimeMetrics.missingFlowName</code> flow. It gathers executor time that belongs to no flow and skews the numbers.",
+        "pev.h4": "A ready-made dashboard to import",
+        "pev.p9": "Databricks publishes an AI/BI dashboard built on the table. It shows the state of the pipelines with error and warning counts, rows changed per hour, expectation failures (the pipeline’s data quality rules) and backlog bytes per target table. Every page has filters for pipeline, table, tag and period.",
+        "pev.p10": "To import it:",
+        "pev.l2": "<li>Download the <code>pipeline_events_system_tables_dashboard.lvdash.json</code> file (link in the sources).</li><li>In the workspace’s dashboard list, open the blue arrow menu next to <strong>Create dashboard</strong> and choose <strong>Import dashboard from file</strong>.</li><li>Select the file and confirm with <strong>Import dashboard</strong>.</li>",
+        "pev.p11": "The dashboard goes into your user folder. If one with the same name already exists, the new one gets a number in parentheses.",
+        "pev.h5": "Four queries for day-to-day work",
+        "pev.p12": "<strong>Each pipeline’s last error of the week.</strong> The exception list comes with the root cause last; in many errors, only the first item carries the error class.",
+        "pev.p13": "<strong>The pipeline name instead of the ID.</strong> The <code>system.lakeflow.pipelines</code> table keeps every version of the pipeline; take the most recent one before the join:",
+        "pev.p14": "<strong>Rows written per flow, hour by hour.</strong>",
+        "pev.p15": "<strong>Expectations that failed in the last day.</strong> The quality metrics come as a list inside <code>details</code>:",
+        "pev.h6": "Three alerts that warn you before the user does",
+        "pev.p16": "Any query above can become a Databricks SQL alert, with notifications by email, Slack, webhook or PagerDuty. The pattern is simple: the query returns rows only when there is a problem, and the alert fires when the result has more than 0 rows.",
+        "pev.l3": "<li><strong>Pipeline silently stalled.</strong> Join <code>system.lakeflow.pipeline_update_timeline</code> (updates in progress) with each pipeline’s last <code>event_time</code> and return the ones that have been running with no event for more than 30 minutes.</li><li><strong>High backlog.</strong> Read <code>$.flow_progress.metrics.backlog_bytes</code> in each flow’s most recent reading (with status <code>COMPLETED</code> counting as zero) and return the ones above 100 MB.</li><li><strong>Too many dropped rows.</strong> Sum <code>$.flow_progress.data_quality.dropped_records</code> over the last hour and return the pipeline if it goes above 100.</li>",
+        "pev.p17": "For a failure alert, schedule it every 5 minutes; for a trend, every hour. Filtering by <code>pipeline_id</code> makes the query cheaper.",
+        "pev.p18": "Example of alert 3:",
+        "pev.see": "What you should see",
+        "pev.p19": "The result below is what the documentation describes:",
+        "pev.l4": "<li>Events from all Lakeflow pipelines in the region, with <code>level</code> among <code>INFO</code>, <code>WARN</code>, <code>ERROR</code> and <code>METRICS</code>.</li><li>New events showing up in about 5 minutes.</li><li>In the error query, one row per pipeline with an error during the week, with the message and the error class when there is one.</li><li>In the imported dashboard, the pages for pipeline state, rows changed per hour, expectation failures and backlog per table, with the pipeline, table, tag and period filters.</li>",
+        "pev.h7": "Points of attention",
+        "pev.l5": "<li><strong>Point of attention 1: access.</strong> Metastore and account admins can read the table, as can anyone granted <code>USE</code> and <code>SELECT</code> on the system schemas.</li><li><strong>Point of attention 2: data by region.</strong> The table shows the pipelines in the region of the workspace you query from.</li><li><strong>Point of attention 3: times in UTC.</strong> Convert <code>event_time</code> to the local time zone in reports.</li><li><strong>Point of attention 4: large events shortened.</strong> When an event is too large, the table keeps a smaller copy of <code>details</code>, with the <code>$.truncation</code> field listing what was cut (for example, up to 1,000 expectations per event).</li><li><strong>Point of attention 5: not every source reports every metric.</strong> Backlog in bytes, for example, only exists for sources that report it.</li><li><strong>Point of attention 6: alerts cost money too.</strong> Alerts run on a SQL warehouse; frequency and filters weigh on the cost.</li>",
+        "pev.tl1": "<code>system.lakeflow.pipeline_events</code>, GA since December 2026, brings together the event log of all Lakeflow pipelines in the region, with 395 days of free retention, even for deleted pipelines.",
+        "pev.tl2": "Each event’s content lives in <code>details</code> (VARIANT), read with <code>variant_get</code> or <code>details:caminho::TIPO</code>.",
+        "pev.tl3": "Databricks publishes a ready-made dashboard, and any query on the table can become a Databricks SQL alert.",
+        "pev.src": "Official sources",
+        "pev.ref3": "Ready-made dashboard (.lvdash.json file)",
+        "pev.ref6": "December 2026 release notes"
+      },
+      es: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Vista previa R4, no publicado",
+        "previa.lista": "Todas las vistas previas",
+        "post.pev.t": "Pipeline Events: DataOps para Todos los Pipelines Lakeflow",
+        // prévia: fim
+        "pev.title": "Pipeline Events: DataOps para Todos los Pipelines Lakeflow — CodaFy",
+        "pev.desc": "Abres el event log pipeline por pipeline, pero la tabla pipeline_events los junta todos en una sola, con 395 días de historial y un dashboard listo.",
+        "pev.time": "5 min de lectura",
+        "pev.p1": "Quien cuida muchos pipelines Lakeflow conoce la rutina: un pipeline falla, abres su página, lees el event log, descubres el error y repites el camino en el siguiente. Para saber qué pipelines fallaron en la semana, o qué tabla tiene backlog, había que juntar los event logs uno a uno.",
+        "pev.p2": "En diciembre de 2026, la tabla de sistema <code>system.lakeflow.pipeline_events</code> pasó a GA. Junta los eventos de todos los pipelines Lakeflow de todos los workspaces de la región en una sola tabla.",
+        "pev.p3": "A continuación: qué guarda la tabla, cómo leer la columna <code>details</code>, un dashboard listo para importar, cuatro consultas de seguimiento y tres alertas.",
+        "pev.h1": "DataOps es mirar todos los pipelines a la vez",
+        "pev.p4": "DataOps, en pocas palabras, es tratar los pipelines de datos como un sistema en producción: medir, hacer seguimiento y recibir aviso antes de que el usuario se queje. En nuestra visión, esta tabla es la pieza que faltaba para eso en Lakeflow, porque transforma el event log de cada pipeline en datos consultables por SQL, en el mismo lugar para todos.",
+        "pev.h2": "Una fila por evento, guardada por 395 días",
+        "pev.p5": "Cada fila es un evento inmutable del event log: inicio y fin de actualización, progreso de cada flow (el flujo que escribe en una tabla de destino), métricas de calidad, errores, autoscaling y recursos del clúster. Los puntos que más importan:",
+        "pev.l1": "<li><strong>Guarda el historial.</strong> La retención gratuita es de 395 días, y los eventos siguen ahí incluso después de que se borra el pipeline.</li><li><strong>Llega rápido.</strong> Los registros aparecen en unos 5 minutos, y la tabla acepta lectura en streaming.</li><li><strong>Solo crece.</strong> La tabla es append-only: los eventos nuevos entran, los antiguos no cambian.</li><li><strong>Cambió de dirección.</strong> Quien usaba la ruta del preview, <code>system.lakeflow_pipeline_events_preview.pipeline_events</code>, debe pasar las consultas a <code>system.lakeflow.pipeline_events</code>.</li>",
+        "pev.p6": "Las columnas principales:",
+        "pev.t1": "<thead><tr><th>Columna</th><th>Qué trae</th></tr></thead><tbody><tr><td><code>pipeline_id</code>, <code>update_id</code></td><td>El pipeline y la actualización en la que ocurrió el evento</td></tr><tr><td><code>event_type</code></td><td>El tipo: <code>create_update</code>, <code>update_progress</code>, <code>flow_progress</code>, <code>flow_definition</code>, <code>autoscale</code>, <code>cluster_resources</code>, entre otros</td></tr><tr><td><code>level</code></td><td><code>INFO</code>, <code>WARN</code>, <code>ERROR</code> o <code>METRICS</code></td></tr><tr><td><code>origin</code></td><td>De dónde vino: nombre del pipeline, del dataset y del flow, catálogo y schema</td></tr><tr><td><code>error</code></td><td>Los detalles del error, con la lista de excepciones</td></tr><tr><td><code>details</code></td><td>El contenido del evento, en formato VARIANT (JSON consultable)</td></tr><tr><td><code>event_time</code></td><td>La hora del evento, en UTC</td></tr></tbody>",
+        "pev.h3": "El contenido del evento está en details",
+        "pev.p7": "La columna <code>details</code> cambia según el tipo del evento, y la ruta empieza por el nombre del tipo. Hay dos formas de leerla:",
+        "pev.p8": "Al sumar métricas por flow, excluye el flow <code>pipelines.flowTimeMetrics.missingFlowName</code>. Reúne tiempo de executor que no pertenece a ningún flow y distorsiona las cuentas.",
+        "pev.h4": "Un dashboard listo para importar",
+        "pev.p9": "Databricks publica un dashboard AI/BI montado sobre la tabla. Muestra el estado de los pipelines con conteo de errores y avisos, filas modificadas por hora, fallas de expectations (las reglas de calidad de datos del pipeline) y bytes en backlog por tabla de destino. Todas las páginas tienen filtro de pipeline, tabla, tag y período.",
+        "pev.p10": "Para importarlo:",
+        "pev.l2": "<li>Descarga el archivo <code>pipeline_events_system_tables_dashboard.lvdash.json</code> (enlace en las fuentes).</li><li>En la lista de dashboards del workspace, abre el menú de la flecha azul al lado de <strong>Create dashboard</strong> y elige <strong>Import dashboard from file</strong>.</li><li>Selecciona el archivo y confirma en <strong>Import dashboard</strong>.</li>",
+        "pev.p11": "El dashboard queda en tu carpeta de usuario. Si ya existe uno con el mismo nombre, el nuevo recibe un número entre paréntesis.",
+        "pev.h5": "Cuatro consultas para el día a día",
+        "pev.p12": "<strong>Último error de cada pipeline en la semana.</strong> La lista de excepciones viene con la causa raíz al final; en muchos errores, solo el primer elemento trae la clase del error.",
+        "pev.p13": "<strong>El nombre del pipeline en lugar del ID.</strong> La tabla <code>system.lakeflow.pipelines</code> guarda cada versión del pipeline; toma la más reciente antes del join:",
+        "pev.p14": "<strong>Filas escritas por flow, hora a hora.</strong>",
+        "pev.p15": "<strong>Expectations que fallaron en el último día.</strong> Las métricas de calidad vienen como una lista dentro de <code>details</code>:",
+        "pev.h6": "Tres alertas que avisan antes que el usuario",
+        "pev.p16": "Cualquier consulta de arriba se convierte en una alerta de Databricks SQL, con aviso por e-mail, Slack, webhook o PagerDuty. El patrón es simple: la consulta devuelve filas solo cuando hay un problema, y la alerta se dispara cuando el resultado tiene más de 0 filas.",
+        "pev.l3": "<li><strong>Pipeline detenido en silencio.</strong> Une <code>system.lakeflow.pipeline_update_timeline</code> (actualizaciones en curso) con el último <code>event_time</code> de cada pipeline y devuelve los que están en ejecución sin eventos hace más de 30 minutos.</li><li><strong>Backlog alto.</strong> Lee <code>$.flow_progress.metrics.backlog_bytes</code> en la lectura más reciente de cada flow (con el status <code>COMPLETED</code> contando como cero) y devuelve los que pasan de 100 MB.</li><li><strong>Muchas filas descartadas.</strong> Suma <code>$.flow_progress.data_quality.dropped_records</code> en la última hora y devuelve el pipeline si pasa de 100.</li>",
+        "pev.p17": "Para una alerta de falla, prográmala cada 5 minutos; para tendencia, cada hora. Filtrar por <code>pipeline_id</code> hace la consulta más barata.",
+        "pev.p18": "Ejemplo de la alerta 3:",
+        "pev.see": "Lo que debes ver",
+        "pev.p19": "El resultado de abajo es lo que describe la documentación:",
+        "pev.l4": "<li>Eventos de todos los pipelines Lakeflow de la región, con <code>level</code> entre <code>INFO</code>, <code>WARN</code>, <code>ERROR</code> y <code>METRICS</code>.</li><li>Eventos nuevos que aparecen en unos 5 minutos.</li><li>En la consulta de errores, una fila por pipeline con error en la semana, con el mensaje y la clase del error cuando la haya.</li><li>En el dashboard importado, las páginas de estado de los pipelines, filas modificadas por hora, fallas de expectations y backlog por tabla, con los filtros de pipeline, tabla, tag y período.</li>",
+        "pev.h7": "Puntos de atención",
+        "pev.l5": "<li><strong>Punto de atención 1: acceso.</strong> Leen la tabla los admins del metastore y de la cuenta, o quien recibió <code>USE</code> y <code>SELECT</code> en los schemas de sistema.</li><li><strong>Punto de atención 2: datos por región.</strong> La tabla muestra los pipelines de la región del workspace desde donde consultas.</li><li><strong>Punto de atención 3: horario en UTC.</strong> Convierte el <code>event_time</code> a la zona horaria local en los informes.</li><li><strong>Punto de atención 4: eventos grandes acortados.</strong> Cuando un evento es demasiado grande, la tabla guarda una copia menor de <code>details</code>, con el campo <code>$.truncation</code> que lista lo que se cortó (por ejemplo, hasta 1.000 expectations por evento).</li><li><strong>Punto de atención 5: no toda fuente informa toda métrica.</strong> El backlog en bytes, por ejemplo, solo existe en las fuentes que lo reportan.</li><li><strong>Punto de atención 6: las alertas también gastan.</strong> Las alertas se ejecutan en un SQL warehouse; la frecuencia y el filtro pesan en el costo.</li>",
+        "pev.tl1": "La <code>system.lakeflow.pipeline_events</code>, GA desde diciembre de 2026, junta el event log de todos los pipelines Lakeflow de la región, con 395 días de retención gratuita, incluso para pipelines borrados.",
+        "pev.tl2": "El contenido de cada evento está en <code>details</code> (VARIANT), que se lee con <code>variant_get</code> o <code>details:caminho::TIPO</code>.",
+        "pev.tl3": "Databricks publica un dashboard listo, y cualquier consulta sobre la tabla puede convertirse en alerta de Databricks SQL.",
+        "pev.src": "Fuentes oficiales",
+        "pev.ref3": "Dashboard listo (archivo .lvdash.json)",
+        "pev.ref6": "Release notes de diciembre de 2026"
+      }
+    };
+  </script>
+  <script src="../../assets/js/i18n.js"></script>
+</head>
+<body>
+
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
+        <a href="../../index.html" data-i18n="nav.home">Home</a>
+        <a href="../../sobre.html" data-i18n="nav.about">Sobre</a>
+        <a href="../../blog.html" aria-current="page">Blog</a>
+      </nav>
+      <div class="lang" data-lang-menu>
+        <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
+          <img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+          <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+        </button>
+        <ul class="lang-list" id="lang-list" role="menu" hidden>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="../../assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="../../assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+        </ul>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <article>
+      <header class="article-head">
+        <div class="wrap">
+          <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+          <p class="notice previa-faixa" role="note"><span data-i18n="previa.faixa">Prévia R4, não publicado</span><a href="index.html" data-i18n="previa.lista">Todas as prévias</a></p>
+          <!-- prévia: fim -->
+          <nav class="crumbs reveal" aria-label="Trilha" data-i18n-attr="aria-label:art.crumbs"><a href="../../blog.html">← Blog</a></nav>
+          <h1 class="reveal" data-i18n="post.pev.t">Pipeline Events: DataOps para Todos os Pipelines Lakeflow</h1>
+          <div class="byline reveal">
+            <img class="avatar" src="../../assets/img/editor-96.jpg" alt="" width="42" height="42">
+            <div>
+              <strong>Jean Martins</strong>
+              <span><time datetime="2026-12-16">16 dez 2026</time> · <span data-i18n="pev.time">5 min de leitura</span></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="wrap prose-wrap">
+        <div class="prose">
+          <p data-i18n="pev.p1">Quem cuida de muitos pipelines Lakeflow conhece a rotina: um pipeline falha, você abre a página dele, lê o event log, descobre o erro e repete o caminho no próximo. Para saber quais pipelines falharam na semana, ou qual tabela está com backlog, era preciso juntar os event logs um a um.</p>
+
+          <p data-i18n="pev.p2">Em dezembro de 2026, a tabela de sistema <code>system.lakeflow.pipeline_events</code> ficou GA. Ela junta os eventos de todos os pipelines Lakeflow de todos os workspaces da região numa tabela só.</p>
+
+          <p data-i18n="pev.p3">A seguir: o que a tabela guarda, como ler a coluna <code>details</code>, um dashboard pronto para importar, quatro consultas de acompanhamento e três alertas.</p>
+
+          <h2 data-i18n="pev.h1">DataOps é olhar todos os pipelines de uma vez</h2>
+          <p data-i18n="pev.p4">DataOps, em poucas palavras, é tratar pipelines de dados como um sistema em produção: medir, acompanhar e ser avisado antes que o usuário reclame. Na nossa visão, esta tabela é a peça que faltava para isso no Lakeflow, porque transforma o event log de cada pipeline em dado consultável por SQL, no mesmo lugar para todos.</p>
+
+          <h2 data-i18n="pev.h2">Uma linha por evento, guardada por 395 dias</h2>
+          <p data-i18n="pev.p5">Cada linha é um evento imutável do event log: início e fim de atualização, progresso de cada flow (o fluxo que grava numa tabela de destino), métricas de qualidade, erros, autoscaling e recursos do cluster. Os pontos que mais importam:</p>
+
+          <ol data-i18n="pev.l1"><li><strong>Guarda o histórico.</strong> A retenção gratuita é de 395 dias, e os eventos continuam lá mesmo depois que o pipeline é apagado.</li><li><strong>Chega rápido.</strong> Os registros aparecem em cerca de 5 minutos, e a tabela aceita leitura em streaming.</li><li><strong>Só cresce.</strong> A tabela é append-only: eventos novos entram, os antigos não mudam.</li><li><strong>Mudou de endereço.</strong> Quem usava o caminho do preview, <code>system.lakeflow_pipeline_events_preview.pipeline_events</code>, deve passar as consultas para <code>system.lakeflow.pipeline_events</code>.</li></ol>
+
+          <p data-i18n="pev.p6">As colunas principais:</p>
+
+          <div class="table-scroll"><table data-i18n="pev.t1"><thead><tr><th>Coluna</th><th>O que traz</th></tr></thead><tbody><tr><td><code>pipeline_id</code>, <code>update_id</code></td><td>O pipeline e a atualização em que o evento aconteceu</td></tr><tr><td><code>event_type</code></td><td>O tipo: <code>create_update</code>, <code>update_progress</code>, <code>flow_progress</code>, <code>flow_definition</code>, <code>autoscale</code>, <code>cluster_resources</code>, entre outros</td></tr><tr><td><code>level</code></td><td><code>INFO</code>, <code>WARN</code>, <code>ERROR</code> ou <code>METRICS</code></td></tr><tr><td><code>origin</code></td><td>De onde veio: nome do pipeline, do dataset e do flow, catálogo e schema</td></tr><tr><td><code>error</code></td><td>Os detalhes do erro, com a lista de exceções</td></tr><tr><td><code>details</code></td><td>O conteúdo do evento, em formato VARIANT (JSON consultável)</td></tr><tr><td><code>event_time</code></td><td>A hora do evento, em UTC</td></tr></tbody></table></div>
+
+          <h2 data-i18n="pev.h3">O conteúdo do evento fica em details</h2>
+          <p data-i18n="pev.p7">A coluna <code>details</code> muda conforme o tipo do evento, e o caminho começa pelo nome do tipo. Há duas formas de ler:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-c">-- Forma 1: variant_get, com o tipo de saída explícito</span>
+variant_get(details, <span class="tok-s">'$.flow_progress.metrics.num_output_rows'</span>, <span class="tok-s">'BIGINT'</span>)
+
+<span class="tok-c">-- Forma 2: dois-pontos e conversão</span>
+details:flow_progress.status::<span class="tok-k">STRING</span></code></pre>
+
+          <p data-i18n="pev.p8">Ao somar métricas por flow, exclua o flow <code>pipelines.flowTimeMetrics.missingFlowName</code>. Ele reúne tempo de executor que não pertence a nenhum flow e distorce as contas.</p>
+
+          <h2 data-i18n="pev.h4">Um dashboard pronto para importar</h2>
+          <p data-i18n="pev.p9">A Databricks publica um dashboard AI/BI montado sobre a tabela. Ele mostra o estado dos pipelines com contagem de erros e avisos, linhas alteradas por hora, falhas de expectations (as regras de qualidade de dados do pipeline) e bytes em backlog por tabela de destino. Todas as páginas têm filtro de pipeline, tabela, tag e período.</p>
+
+          <p data-i18n="pev.p10">Para importar:</p>
+
+          <ol data-i18n="pev.l2"><li>Baixe o arquivo <code>pipeline_events_system_tables_dashboard.lvdash.json</code> (link nas fontes).</li><li>Na lista de dashboards do workspace, abra o menu da seta azul ao lado de <strong>Create dashboard</strong> e escolha <strong>Import dashboard from file</strong>.</li><li>Selecione o arquivo e confirme em <strong>Import dashboard</strong>.</li></ol>
+
+          <p data-i18n="pev.p11">O dashboard fica na sua pasta de usuário. Se já existir um com o mesmo nome, o novo ganha um número entre parênteses.</p>
+
+          <h2 data-i18n="pev.h5">Quatro consultas para o dia a dia</h2>
+          <p data-i18n="pev.p12"><strong>Último erro de cada pipeline na semana.</strong> A lista de exceções vem com a causa raiz por último; em muitos erros, só o primeiro item traz a classe do erro.</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">SELECT</span>
+  pipeline_id,
+  event_time,
+  message,
+  error.exceptions[<span class="tok-f">0</span>].error_class <span class="tok-k">AS</span> classe_erro
+<span class="tok-k">FROM</span> system.lakeflow.pipeline_events
+<span class="tok-k">WHERE</span> level = <span class="tok-s">'ERROR'</span>
+  <span class="tok-k">AND</span> event_time &gt;= current_timestamp() - <span class="tok-k">INTERVAL</span> <span class="tok-f">7</span> <span class="tok-k">DAYS</span>
+<span class="tok-k">QUALIFY</span> <span class="tok-k">ROW_NUMBER</span>() <span class="tok-k">OVER</span> (
+  <span class="tok-k">PARTITION</span> <span class="tok-k">BY</span> workspace_id, pipeline_id <span class="tok-k">ORDER</span> <span class="tok-k">BY</span> event_time <span class="tok-k">DESC</span>) = <span class="tok-f">1</span>
+<span class="tok-k">ORDER</span> <span class="tok-k">BY</span> event_time <span class="tok-k">DESC</span>;</code></pre>
+
+          <p data-i18n="pev.p13"><strong>O nome do pipeline em vez do ID.</strong> A tabela <code>system.lakeflow.pipelines</code> guarda cada versão do pipeline; pegue a mais recente antes do join:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">WITH</span> pipeline_atual <span class="tok-k">AS</span> (
+  <span class="tok-k">SELECT</span> workspace_id, pipeline_id, name
+  <span class="tok-k">FROM</span> system.lakeflow.pipelines
+  <span class="tok-k">QUALIFY</span> <span class="tok-k">ROW_NUMBER</span>() <span class="tok-k">OVER</span> (
+    <span class="tok-k">PARTITION</span> <span class="tok-k">BY</span> workspace_id, pipeline_id <span class="tok-k">ORDER</span> <span class="tok-k">BY</span> change_time <span class="tok-k">DESC</span>) = <span class="tok-f">1</span>
+)
+<span class="tok-k">SELECT</span>
+  p.name                          <span class="tok-k">AS</span> pipeline,
+  date_trunc(<span class="tok-s">'DAY'</span>, e.event_time) <span class="tok-k">AS</span> dia,
+  <span class="tok-k">COUNT</span>(*)                        <span class="tok-k">AS</span> erros
+<span class="tok-k">FROM</span> system.lakeflow.pipeline_events e
+<span class="tok-k">JOIN</span> pipeline_atual p <span class="tok-k">USING</span> (workspace_id, pipeline_id)
+<span class="tok-k">WHERE</span> e.level = <span class="tok-s">'ERROR'</span>
+  <span class="tok-k">AND</span> e.event_time &gt;= current_timestamp() - <span class="tok-k">INTERVAL</span> <span class="tok-f">30</span> <span class="tok-k">DAYS</span>
+<span class="tok-k">GROUP</span> <span class="tok-k">BY</span> <span class="tok-f">1</span>, <span class="tok-f">2</span>
+<span class="tok-k">ORDER</span> <span class="tok-k">BY</span> dia <span class="tok-k">DESC</span>, erros <span class="tok-k">DESC</span>;</code></pre>
+
+          <p data-i18n="pev.p14"><strong>Linhas gravadas por flow, hora a hora.</strong></p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">SELECT</span>
+  origin.flow_name                 <span class="tok-k">AS</span> flow,
+  date_trunc(<span class="tok-s">'HOUR'</span>, event_time)   <span class="tok-k">AS</span> hora,
+  <span class="tok-k">SUM</span>(variant_get(details, <span class="tok-s">'$.flow_progress.metrics.num_output_rows'</span>, <span class="tok-s">'BIGINT'</span>)) <span class="tok-k">AS</span> linhas
+<span class="tok-k">FROM</span> system.lakeflow.pipeline_events
+<span class="tok-k">WHERE</span> pipeline_id = <span class="tok-s">'&lt;id-do-pipeline&gt;'</span>
+  <span class="tok-k">AND</span> event_type = <span class="tok-s">'flow_progress'</span>
+  <span class="tok-k">AND</span> origin.flow_name != <span class="tok-s">'pipelines.flowTimeMetrics.missingFlowName'</span>
+  <span class="tok-k">AND</span> event_time &gt;= current_timestamp() - <span class="tok-k">INTERVAL</span> <span class="tok-f">1</span> <span class="tok-k">DAY</span>
+<span class="tok-k">GROUP</span> <span class="tok-k">BY</span> <span class="tok-f">1</span>, <span class="tok-f">2</span>
+<span class="tok-k">ORDER</span> <span class="tok-k">BY</span> hora <span class="tok-k">DESC</span>, linhas <span class="tok-k">DESC</span>;</code></pre>
+
+          <p data-i18n="pev.p15"><strong>Expectations que falharam no último dia.</strong> As métricas de qualidade vêm como uma lista dentro de <code>details</code>:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">SELECT</span>
+  pipeline_id,
+  coalesce(exp.dataset, origin.dataset_name) <span class="tok-k">AS</span> tabela,
+  exp.name                                   <span class="tok-k">AS</span> expectation,
+  <span class="tok-k">SUM</span>(exp.failed_records)                    <span class="tok-k">AS</span> linhas_reprovadas
+<span class="tok-k">FROM</span> system.lakeflow.pipeline_events
+  <span class="tok-k">LATERAL</span> <span class="tok-k">VIEW</span> explode(variant_get(
+    details,
+    <span class="tok-s">'$.flow_progress.data_quality.expectations'</span>,
+    <span class="tok-s">'ARRAY&lt;STRUCT&lt;name:STRING,dataset:STRING,passed_records:BIGINT,failed_records:BIGINT&gt;&gt;'</span>
+  )) <span class="tok-k">AS</span> exp
+<span class="tok-k">WHERE</span> event_type = <span class="tok-s">'flow_progress'</span>
+  <span class="tok-k">AND</span> event_time &gt;= current_timestamp() - <span class="tok-k">INTERVAL</span> <span class="tok-f">1</span> <span class="tok-k">DAY</span>
+<span class="tok-k">GROUP</span> <span class="tok-k">BY</span> <span class="tok-f">1</span>, <span class="tok-f">2</span>, <span class="tok-f">3</span>
+<span class="tok-k">HAVING</span> <span class="tok-k">SUM</span>(exp.failed_records) &gt; <span class="tok-f">0</span>
+<span class="tok-k">ORDER</span> <span class="tok-k">BY</span> linhas_reprovadas <span class="tok-k">DESC</span>;</code></pre>
+
+          <h2 data-i18n="pev.h6">Três alertas que avisam antes do usuário</h2>
+          <p data-i18n="pev.p16">Qualquer consulta acima vira um alerta do Databricks SQL, com aviso por e-mail, Slack, webhook ou PagerDuty. O padrão é simples: a consulta devolve linhas só quando há problema, e o alerta dispara quando o resultado tem mais de 0 linhas.</p>
+
+          <ol data-i18n="pev.l3"><li><strong>Pipeline parado em silêncio.</strong> Junte <code>system.lakeflow.pipeline_update_timeline</code> (atualizações em andamento) com o último <code>event_time</code> de cada pipeline e devolva os que estão rodando sem evento há mais de 30 minutos.</li><li><strong>Backlog alto.</strong> Leia <code>$.flow_progress.metrics.backlog_bytes</code> na leitura mais recente de cada flow (com status <code>COMPLETED</code> contando como zero) e devolva os que passam de 100 MB.</li><li><strong>Muitas linhas descartadas.</strong> Some <code>$.flow_progress.data_quality.dropped_records</code> na última hora e devolva o pipeline se passar de 100.</li></ol>
+
+          <p data-i18n="pev.p17">Para alerta de falha, agende a cada 5 minutos; para tendência, a cada hora. Filtrar por <code>pipeline_id</code> deixa a consulta mais barata.</p>
+
+          <p data-i18n="pev.p18">Exemplo do alerta 3:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">SELECT</span>
+  pipeline_id,
+  <span class="tok-k">SUM</span>(variant_get(details, <span class="tok-s">'$.flow_progress.data_quality.dropped_records'</span>, <span class="tok-s">'BIGINT'</span>)) <span class="tok-k">AS</span> descartadas
+<span class="tok-k">FROM</span> system.lakeflow.pipeline_events
+<span class="tok-k">WHERE</span> event_type = <span class="tok-s">'flow_progress'</span>
+  <span class="tok-k">AND</span> event_time &gt;= current_timestamp() - <span class="tok-k">INTERVAL</span> <span class="tok-f">1</span> <span class="tok-k">HOUR</span>
+<span class="tok-k">GROUP</span> <span class="tok-k">BY</span> pipeline_id
+<span class="tok-k">HAVING</span> <span class="tok-k">SUM</span>(variant_get(details, <span class="tok-s">'$.flow_progress.data_quality.dropped_records'</span>, <span class="tok-s">'BIGINT'</span>)) &gt; <span class="tok-f">100</span>;</code></pre>
+
+          <h2 data-i18n="pev.see">O que você deve ver</h2>
+          <p data-i18n="pev.p19">O resultado abaixo é o que a documentação descreve:</p>
+
+          <ol data-i18n="pev.l4"><li>Eventos de todos os pipelines Lakeflow da região, com <code>level</code> entre <code>INFO</code>, <code>WARN</code>, <code>ERROR</code> e <code>METRICS</code>.</li><li>Eventos novos aparecendo em cerca de 5 minutos.</li><li>Na consulta de erros, uma linha por pipeline com erro na semana, com a mensagem e a classe do erro quando houver.</li><li>No dashboard importado, as páginas de estado dos pipelines, linhas alteradas por hora, falhas de expectations e backlog por tabela, com os filtros de pipeline, tabela, tag e período.</li></ol>
+
+          <h2 data-i18n="pev.h7">Pontos de atenção</h2>
+          <ol data-i18n="pev.l5"><li><strong>Ponto de atenção 1: acesso.</strong> Leem a tabela os admins do metastore e da conta, ou quem recebeu <code>USE</code> e <code>SELECT</code> nos schemas de sistema.</li><li><strong>Ponto de atenção 2: dados por região.</strong> A tabela mostra os pipelines da região do workspace de onde você consulta.</li><li><strong>Ponto de atenção 3: horário em UTC.</strong> Converta o <code>event_time</code> para o fuso local nos relatórios.</li><li><strong>Ponto de atenção 4: eventos grandes encurtados.</strong> Quando um evento é grande demais, a tabela guarda uma cópia menor de <code>details</code>, com o campo <code>$.truncation</code> listando o que foi cortado (por exemplo, até 1.000 expectations por evento).</li><li><strong>Ponto de atenção 5: nem toda fonte informa toda métrica.</strong> O backlog em bytes, por exemplo, só existe nas fontes que o reportam.</li><li><strong>Ponto de atenção 6: alerta também gasta.</strong> Alertas rodam num SQL warehouse; frequência e filtro pesam no custo.</li></ol>
+
+          <h2><span data-i18n="art.sum">Resumo</span> <span class="h-aside">(<abbr class="tip" tabindex="0" data-tip="Do inglês “Too Long; Didn’t Read”: longo demais, não li. É o resumo para quem tem pressa." data-i18n-attr="data-tip:art.sum.tip">TL;DR</abbr>)</span></h2>
+          <div class="tldr">
+            <div data-i18n="pev.tl1">A <code>system.lakeflow.pipeline_events</code>, GA desde dezembro de 2026, junta o event log de todos os pipelines Lakeflow da região, com 395 dias de retenção gratuita, mesmo para pipelines apagados.</div>
+            <div data-i18n="pev.tl2">O conteúdo de cada evento fica em <code>details</code> (VARIANT), lido com <code>variant_get</code> ou <code>details:caminho::TIPO</code>.</div>
+            <div data-i18n="pev.tl3">A Databricks publica um dashboard pronto, e qualquer consulta sobre a tabela pode virar alerta do Databricks SQL.</div>
+          </div>
+
+          <h2 data-i18n="pev.src">Fontes oficiais</h2>
+          <ul class="refs">
+            <li><a href="https://docs.databricks.com/aws/en/admin/system-tables/pipeline-events" rel="noopener" target="_blank">Pipeline events system table reference</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/ldp/monitor-and-query-events" rel="noopener" target="_blank">Monitor and query pipeline events</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/examples/pipeline_events_system_tables_dashboard.lvdash.json" rel="noopener" target="_blank" data-i18n="pev.ref3">Dashboard pronto (arquivo .lvdash.json)</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/dashboards/automate/import-export" rel="noopener" target="_blank">Import and export dashboards</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/sql/user/alerts/" rel="noopener" target="_blank">Databricks SQL alerts</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december#pipeline-events-system-table-is-generally-available" rel="noopener" target="_blank" data-i18n="pev.ref6">Release notes de dezembro de 2026</a></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

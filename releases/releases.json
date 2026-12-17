@@ -1,5 +1,5 @@
 {
-  "proximo_numero": 3,
+  "proximo_numero": 6,
   "releases": [
     {
       "numero": 1,
@@ -27,6 +27,90 @@
       "data_prevista": null,
       "leitura_min": 6,
       "bloqueado": false
+    },
+    {
+      "numero": 3,
+      "slug": "custo-atribuido-sql-warehouse",
+      "chave": "cat",
+      "previa": "posts/r3.html",
+      "titulo": {
+        "pt": "Custo Atribuído: Quanto Cada Consulta Gasta no SQL Warehouse",
+        "en": "Attributed Cost: How Much Each Query Spends on the SQL Warehouse",
+        "es": "Costo Atribuido: Cuánto Gasta Cada Consulta en el SQL Warehouse"
+      },
+      "descricao": {
+        "pt": "Você vê o total do SQL warehouse, mas não quem gastou: a tabela attributed_cost divide o custo por consulta, usuário, dashboard e espaço do Genie.",
+        "en": "You see the SQL warehouse total, but not who spent it: the attributed_cost table splits the cost by query, user, dashboard and Genie space.",
+        "es": "Ves el total del SQL warehouse, pero no quién gastó: la tabla attributed_cost divide el costo por consulta, usuario, dashboard y espacio de Genie."
+      },
+      "categoria": "databricks",
+      "capa": "cover--custo-sql",
+      "idiomas": [
+        "pt",
+        "en",
+        "es"
+      ],
+      "situacao": "em revisão",
+      "data_prevista": null,
+      "leitura_min": 6,
+      "bloqueado": false,
+      "motivo_bloqueio": null
+    },
+    {
+      "numero": 4,
+      "slug": "pipeline-events-dataops-lakeflow",
+      "chave": "pev",
+      "previa": "posts/r4.html",
+      "titulo": {
+        "pt": "Pipeline Events: DataOps para Todos os Pipelines Lakeflow",
+        "en": "Pipeline Events: DataOps for All Lakeflow Pipelines",
+        "es": "Pipeline Events: DataOps para Todos los Pipelines Lakeflow"
+      },
+      "descricao": {
+        "pt": "Você abre o event log pipeline por pipeline, mas a tabela pipeline_events junta todos numa só, com 395 dias de histórico e dashboard pronto.",
+        "en": "You open the event log pipeline by pipeline, but the pipeline_events table brings them all into one, with 395 days of history and a ready-made dashboard.",
+        "es": "Abres el event log pipeline por pipeline, pero la tabla pipeline_events los junta todos en una sola, con 395 días de historial y un dashboard listo."
+      },
+      "categoria": "databricks",
+      "capa": "cover--pipeline-events",
+      "idiomas": [
+        "pt",
+        "en",
+        "es"
+      ],
+      "situacao": "em revisão",
+      "data_prevista": null,
+      "leitura_min": 5,
+      "bloqueado": false,
+      "motivo_bloqueio": null
+    },
+    {
+      "numero": 5,
+      "slug": "zerobus-ingest-mqtt",
+      "chave": "zmq",
+      "previa": "posts/r5.html",
+      "titulo": {
+        "pt": "Zerobus Ingest com MQTT: Do Sensor Direto para a Tabela Delta",
+        "en": "Zerobus Ingest with MQTT: From the Sensor Straight to the Delta Table",
+        "es": "Zerobus Ingest con MQTT: Del Sensor Directo a la Tabla Delta"
+      },
+      "descricao": {
+        "pt": "Você monta broker e ingestão para levar dados de sensores ao lakehouse, mas o Zerobus via MQTT grava direto numa tabela Delta, com confirmação.",
+        "en": "You set up a broker and ingestion to bring sensor data into the lakehouse, but Zerobus via MQTT writes straight to a Delta table, with confirmation.",
+        "es": "Montas un broker y la ingesta para llevar datos de sensores al lakehouse, pero Zerobus vía MQTT escribe directo en una tabla Delta, con confirmación."
+      },
+      "categoria": "databricks",
+      "capa": "cover--zerobus",
+      "idiomas": [
+        "pt",
+        "en",
+        "es"
+      ],
+      "situacao": "em revisão",
+      "data_prevista": null,
+      "leitura_min": 5,
+      "bloqueado": false,
+      "motivo_bloqueio": null
     }
   ]
 }

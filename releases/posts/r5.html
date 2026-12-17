@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-previa>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <style>
+    .previa-faixa { display: flex; flex-wrap: wrap; gap: 4px 12px; width: fit-content; max-width: 100%; margin: 0 0 22px; border-color: var(--pink); color: var(--ink-2); }
+    .previa-faixa a { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; }
+  </style>
+  <!-- prévia: fim -->
+  <title data-i18n="zmq.title">Zerobus Ingest com MQTT: Do Sensor Direto para a Tabela Delta — CodaFy</title>
+  <meta name="description" content="Você monta broker e ingestão para levar dados de sensores ao lakehouse, mas o Zerobus via MQTT grava direto numa tabela Delta, com confirmação." data-i18n-attr="content:zmq.desc">
+  <meta name="author" content="Jean Martins">
+  <meta name="theme-color" content="#F3F2F5">
+  <link rel="icon" href="../../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script>
+    // Textos deste post em inglês e espanhol (o português fica no HTML). Ver assets/js/i18n.js.
+    window.CODAFY_I18N = {
+      en: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Preview R5, not published",
+        "previa.lista": "All previews",
+        "post.zmq.t": "Zerobus Ingest with MQTT: From the Sensor Straight to the Delta Table",
+        // prévia: fim
+        "zmq.title": "Zerobus Ingest with MQTT: From the Sensor Straight to the Delta Table — CodaFy",
+        "zmq.desc": "You set up a broker and ingestion to bring sensor data into the lakehouse, but Zerobus via MQTT writes straight to a Delta table, with confirmation.",
+        "zmq.time": "5 min read",
+        "zmq.p1": "Bringing sensor data into the lakehouse usually takes a chain of pieces: the devices publish to an MQTT broker, one service reads the broker, another writes to files or a topic, and a job loads everything into the table. Each piece has its own server, monitoring and way of failing.",
+        "zmq.p2": "In December 2026, Zerobus Ingest got an MQTT endpoint in GA. MQTT is the most widely used lightweight messaging protocol in IoT. With the endpoint, the device connects to Databricks and each message becomes a row in a Unity Catalog Delta table.",
+        "zmq.p3": "Below: how the connection works, a Python example for a cold room sensor, the difference between delivery levels, how to track the cost and when not to use it.",
+        "zmq.h1": "One connection, one table, one JSON per message",
+        "zmq.p4": "The model is simple and rigid on purpose:",
+        "zmq.l1": "<li><strong>Each connection writes to one table.</strong> The table is chosen in the <code>CONNECT</code> (the message that opens the connection), and the topic of every publish is its full name, in the <code>catalogo.schema.tabela</code> format. To write to another table, open another connection.</li><li><strong>Each message is a JSON object</strong> in UTF-8, with the table’s fields.</li><li><strong>The table must already exist.</strong> Zerobus doesn’t create the table.</li><li><strong>The address is the same as Zerobus Ingest’s:</strong> <code>&lt;workspace-id&gt;.zerobus.&lt;regiao&gt;.cloud.databricks.com</code>, port 8883, with TLS and without <code>https://</code>.</li>",
+        "zmq.p5": "It isn’t a full broker. There are no topic subscriptions, retained messages, topic aliases, Last Will or session state. The endpoint only receives data and writes it.",
+        "zmq.h2": "What to prepare first",
+        "zmq.l2": "<li><strong>MQTT enabled in the workspace.</strong> In some workspaces, such as those that use the compliance security profile, an admin turns on the <strong>Zerobus Ingest MQTT Endpoint</strong> option on the Previews page.</li><li><strong>Zerobus Ingest available in the workspace’s region</strong> (there is a regions page in the documentation).</li><li><strong>The Delta table created.</strong> For the example:</li>",
+        "zmq.l3": "<li><strong>A service principal</strong> (a technical identity, used by systems) with <code>USE CATALOG</code>, <code>USE SCHEMA</code>, <code>SELECT</code> and <code>MODIFY</code> on the table.</li><li><strong>Outbound traffic allowed</strong> to the Zerobus address on port 8883.</li>",
+        "zmq.h3": "Authentication goes in the CONNECT",
+        "zmq.p6": "The device authenticates once, when it opens the connection, with two MQTT v5 User Properties (key-value pairs that go in the packet):",
+        "zmq.t1": "<thead><tr><th>Property</th><th>Value</th></tr></thead><tbody><tr><td><code>Authorization</code></td><td><code>Bearer &lt;token&gt;</code>, an OAuth token valid only for the table</td></tr><tr><td><code>x-databricks-zerobus-table-name</code></td><td>The table’s full name</td></tr></tbody>",
+        "zmq.p7": "The token comes from the service principal’s client credentials flow, at the workspace’s <code>/oidc/v1/token</code> endpoint, with the <code>zerobus</code> scope and the list of permissions on catalog, schema and table. Connections have a limited lifetime on the server: when reconnecting, request a new token. There is no reauthentication in the middle of a connection.",
+        "zmq.h4": "Example: a cold room sensor in Python",
+        "zmq.p8": "The example uses the Paho MQTT 2.x library (<code>pip install \"paho-mqtt&gt;=2,&lt;3\" requests</code>). The credentials come from environment variables, never from the code.",
+        "zmq.p9": "On a real device, keep the connection open and publish several readings over it, instead of opening one connection per message.",
+        "zmq.h5": "QoS 1 confirms; QoS 0 only tries",
+        "zmq.p10": "QoS (quality of service) is MQTT’s level of delivery guarantee. The endpoint accepts two:",
+        "zmq.t2": "<thead><tr><th>Level</th><th>What happens</th><th>When to use</th></tr></thead><tbody><tr><td>QoS 0</td><td>Best effort: no confirmation, the message can be lost without warning</td><td>When losing readings doesn’t matter</td></tr><tr><td>QoS 1</td><td>The server sends a PUBACK (the confirmation) after the record is durably stored</td><td>In most cases</td></tr></tbody>",
+        "zmq.p11": "QoS 2 isn’t accepted. Two details of QoS 1:",
+        "zmq.l4": "<li><strong>Confirmed isn’t visible.</strong> The PUBACK guarantees the record isn’t lost, but it reaches the table asynchronously, a little later.</li><li><strong>Resending can duplicate.</strong> If the connection drops before the PUBACK, the record may already be stored, and the resend creates a copy. That’s why the example sends a <code>leitura_id</code> generated on the device. When reading, keep one row per ID:</li>",
+        "zmq.h6": "The cost shows up in billable usage",
+        "zmq.p12": "Zerobus Ingest is billed under the Jobs Serverless SKU, with prices on the Lakeflow Connect page. To see only what came in through MQTT:",
+        "zmq.p13": "If the devices are far from the workspace’s region, traffic between regions can generate cloud data transfer charges. The documentation recommends measuring with a proof of concept before choosing the architecture.",
+        "zmq.see": "What you should see",
+        "zmq.p14": "The result below is what the documentation describes:",
+        "zmq.l5": "<li>With the connection accepted and QoS 1, a PUBACK with a success code for each message, with the same ID as the publish.</li><li>The reading showing up in the <code>iot.telemetria.camara_fria</code> table shortly after the PUBACK, not at the same instant.</li><li>In the cost query, rows with <code>zerobus_request_type</code> equal to <code>MQTT</code>.</li><li>With the wrong token or without permission, the <code>CONNECT</code> refused.</li>",
+        "zmq.h7": "Points of attention",
+        "zmq.l6": "<li><strong>Point of attention 1: MQTT v5 only.</strong> Check the protocol version in the device’s client.</li><li><strong>Point of attention 2: size.</strong> The <code>CONNECT</code> accepts up to 16 KiB and each message up to 64 KiB. A larger message drops the connection and shouldn’t be resent.</li><li><strong>Point of attention 3: unique client ID,</strong> up to 128 bytes. The keep-alive ranges from 5 to 300 seconds, and up to 4,096 messages can be waiting for confirmation.</li><li><strong>Point of attention 4: no inbound Private Link.</strong> MQTT uses the public endpoint.</li><li><strong>Point of attention 5: storage behind a firewall.</strong> Allow the serverless outbound IPs.</li><li><strong>Point of attention 6: compliance.</strong> The MQTT endpoint isn’t available in workspaces with FedRAMP, DoD IL5 or ITAR.</li>",
+        "zmq.h8": "When not to use it",
+        "zmq.l7": "<li><strong>When you need a broker.</strong> If other systems subscribe to the same topics, the broker stays; Zerobus only writes to the table.</li><li><strong>When the producers already speak Kafka.</strong> Zerobus’s Kafka-compatible API also became GA in December 2026.</li><li><strong>When the message doesn’t fit in 64 KiB</strong> or isn’t JSON.</li>",
+        "zmq.tl1": "Since December 2026, Zerobus Ingest accepts MQTT v5 in GA: each JSON message becomes a row in an existing Unity Catalog Delta table.",
+        "zmq.tl2": "Authentication goes in the <code>CONNECT</code>, with a service principal OAuth token valid only for the table; one connection writes to one table.",
+        "zmq.tl3": "Use QoS 1 and one ID per reading: the PUBACK guarantees durability, and the ID resolves resend duplicates.",
+        "zmq.src": "Official sources",
+        "zmq.ref4": "Paho MQTT for Python",
+        "zmq.ref5": "December 2026 release notes"
+      },
+      es: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Vista previa R5, no publicado",
+        "previa.lista": "Todas las vistas previas",
+        "post.zmq.t": "Zerobus Ingest con MQTT: Del Sensor Directo a la Tabla Delta",
+        // prévia: fim
+        "zmq.title": "Zerobus Ingest con MQTT: Del Sensor Directo a la Tabla Delta — CodaFy",
+        "zmq.desc": "Montas un broker y la ingesta para llevar datos de sensores al lakehouse, pero Zerobus vía MQTT escribe directo en una tabla Delta, con confirmación.",
+        "zmq.time": "5 min de lectura",
+        "zmq.p1": "Llevar datos de sensores al lakehouse suele exigir una fila de piezas: los dispositivos publican en un broker MQTT, un servicio lee el broker, otro escribe en archivos o en un tópico, y un job carga todo en la tabla. Cada pieza tiene servidor, monitoreo y una forma propia de fallar.",
+        "zmq.p2": "En diciembre de 2026, Zerobus Ingest ganó un endpoint MQTT en GA. MQTT es el protocolo ligero de mensajes más usado en IoT. Con el endpoint, el dispositivo se conecta a Databricks y cada mensaje se convierte en una fila en una tabla Delta de Unity Catalog.",
+        "zmq.p3": "A continuación: cómo funciona la conexión, un ejemplo en Python para un sensor de cámara frigorífica, la diferencia entre los niveles de entrega, cómo seguir el costo y cuándo no usarlo.",
+        "zmq.h1": "Una conexión, una tabla, un JSON por mensaje",
+        "zmq.p4": "El modelo es simple y rígido a propósito:",
+        "zmq.l1": "<li><strong>Cada conexión escribe en una tabla.</strong> La tabla se elige en el <code>CONNECT</code> (el mensaje que abre la conexión), y el tópico de toda publicación es su nombre completo, en el formato <code>catalogo.schema.tabela</code>. Para escribir en otra tabla, abre otra conexión.</li><li><strong>Cada mensaje es un objeto JSON</strong> en UTF-8, con los campos de la tabla.</li><li><strong>La tabla ya tiene que existir.</strong> Zerobus no crea la tabla.</li><li><strong>La dirección es la misma de Zerobus Ingest:</strong> <code>&lt;workspace-id&gt;.zerobus.&lt;regiao&gt;.cloud.databricks.com</code>, puerto 8883, con TLS y sin <code>https://</code>.</li>",
+        "zmq.p5": "No es un broker completo. No hay suscripciones de tópico, mensajes retenidos, alias de tópico, Last Will ni estado de sesión. El endpoint solo recibe datos y los escribe.",
+        "zmq.h2": "Qué preparar antes",
+        "zmq.l2": "<li><strong>MQTT habilitado en el workspace.</strong> En algunos workspaces, como los que usan el compliance security profile, un admin activa la opción <strong>Zerobus Ingest MQTT Endpoint</strong> en la página de Previews.</li><li><strong>Zerobus Ingest disponible en la región del workspace</strong> (hay una página de regiones en la documentación).</li><li><strong>La tabla Delta creada.</strong> Para el ejemplo:</li>",
+        "zmq.l3": "<li><strong>Un service principal</strong> (identidad técnica, usada por sistemas) con <code>USE CATALOG</code>, <code>USE SCHEMA</code>, <code>SELECT</code> y <code>MODIFY</code> sobre la tabla.</li><li><strong>Salida habilitada</strong> hacia la dirección de Zerobus en el puerto 8883.</li>",
+        "zmq.h3": "La autenticación va en el CONNECT",
+        "zmq.p6": "El dispositivo se autentica una vez, al abrir la conexión, con dos User Properties de MQTT v5 (pares de clave y valor que van en el paquete):",
+        "zmq.t1": "<thead><tr><th>Propiedad</th><th>Valor</th></tr></thead><tbody><tr><td><code>Authorization</code></td><td><code>Bearer &lt;token&gt;</code>, un token OAuth válido solo para la tabla</td></tr><tr><td><code>x-databricks-zerobus-table-name</code></td><td>El nombre completo de la tabla</td></tr></tbody>",
+        "zmq.p7": "El token sale del flujo client credentials del service principal, en el endpoint <code>/oidc/v1/token</code> del workspace, con el alcance <code>zerobus</code> y la lista de permisos sobre catálogo, schema y tabla. Las conexiones tienen un tiempo de vida limitado en el servidor: al reconectar, pide un token nuevo. No hay reautenticación en medio de la conexión.",
+        "zmq.h4": "Ejemplo: un sensor de cámara frigorífica en Python",
+        "zmq.p8": "El ejemplo usa la biblioteca Paho MQTT 2.x (<code>pip install \"paho-mqtt&gt;=2,&lt;3\" requests</code>). Las credenciales vienen de variables de entorno, nunca del código.",
+        "zmq.p9": "En un dispositivo real, mantén la conexión abierta y publica varias lecturas por ella, en lugar de abrir una conexión por mensaje.",
+        "zmq.h5": "QoS 1 confirma; QoS 0 solo intenta",
+        "zmq.p10": "El QoS (quality of service) es el nivel de garantía de entrega de MQTT. El endpoint acepta dos:",
+        "zmq.t2": "<thead><tr><th>Nivel</th><th>Qué pasa</th><th>Cuándo usar</th></tr></thead><tbody><tr><td>QoS 0</td><td>Mejor esfuerzo: sin confirmación, el mensaje puede perderse sin aviso</td><td>Cuando perder lecturas no importa</td></tr><tr><td>QoS 1</td><td>El servidor envía un PUBACK (la confirmación) después de que el registro queda guardado con durabilidad</td><td>En la mayoría de los casos</td></tr></tbody>",
+        "zmq.p11": "El QoS 2 no se acepta. Dos detalles del QoS 1:",
+        "zmq.l4": "<li><strong>Confirmado no es visible.</strong> El PUBACK garantiza que el registro no se pierde, pero llega a la tabla de forma asíncrona, un poco después.</li><li><strong>El reenvío puede duplicar.</strong> Si la conexión se cae antes del PUBACK, el registro puede ya estar guardado, y el reenvío crea una copia. Por eso el ejemplo envía un <code>leitura_id</code> generado en el dispositivo. En la lectura, quédate con una fila por ID:</li>",
+        "zmq.h6": "El costo aparece en la billable usage",
+        "zmq.p12": "Zerobus Ingest se cobra en el SKU Jobs Serverless, con precios en la página de Lakeflow Connect. Para ver solo lo que entró por MQTT:",
+        "zmq.p13": "Si los dispositivos están lejos de la región del workspace, el tráfico entre regiones puede generar cobros de transferencia de datos en la nube. La documentación recomienda medir con una prueba de concepto antes de elegir la arquitectura.",
+        "zmq.see": "Lo que debes ver",
+        "zmq.p14": "El resultado de abajo es lo que describe la documentación:",
+        "zmq.l5": "<li>Con la conexión aceptada y QoS 1, un PUBACK con código de éxito para cada mensaje, con el mismo ID de la publicación.</li><li>La lectura apareciendo en la tabla <code>iot.telemetria.camara_fria</code> poco después del PUBACK, no en el mismo instante.</li><li>En la consulta de costo, filas con <code>zerobus_request_type</code> igual a <code>MQTT</code>.</li><li>Con el token equivocado o sin permiso, el <code>CONNECT</code> rechazado.</li>",
+        "zmq.h7": "Puntos de atención",
+        "zmq.l6": "<li><strong>Punto de atención 1: solo MQTT v5.</strong> Verifica la versión del protocolo en el cliente del dispositivo.</li><li><strong>Punto de atención 2: tamaño.</strong> El <code>CONNECT</code> acepta hasta 16 KiB y cada mensaje hasta 64 KiB. Un mensaje mayor tumba la conexión y no debe reenviarse.</li><li><strong>Punto de atención 3: client ID único,</strong> de hasta 128 bytes. El keep-alive va de 5 a 300 segundos, y caben hasta 4.096 mensajes en espera de confirmación.</li><li><strong>Punto de atención 4: sin Private Link de entrada.</strong> El MQTT usa el endpoint público.</li><li><strong>Punto de atención 5: storage con firewall.</strong> Habilita las IPs de salida del serverless.</li><li><strong>Punto de atención 6: cumplimiento.</strong> El endpoint MQTT no está disponible en workspaces con FedRAMP, DoD IL5 o ITAR.</li>",
+        "zmq.h8": "Cuándo no usarlo",
+        "zmq.l7": "<li><strong>Cuando necesitas un broker.</strong> Si otros sistemas se suscriben a los mismos tópicos, el broker sigue; Zerobus solo escribe en la tabla.</li><li><strong>Cuando los productores ya hablan Kafka.</strong> La API de Zerobus compatible con Kafka también pasó a GA en diciembre de 2026.</li><li><strong>Cuando el mensaje no cabe en 64 KiB</strong> o no es JSON.</li>",
+        "zmq.tl1": "Desde diciembre de 2026, Zerobus Ingest acepta MQTT v5 en GA: cada mensaje JSON se convierte en una fila en una tabla Delta de Unity Catalog que ya existe.",
+        "zmq.tl2": "La autenticación va en el <code>CONNECT</code>, con un token OAuth de service principal válido solo para la tabla; una conexión escribe en una tabla.",
+        "zmq.tl3": "Usa QoS 1 y un ID por lectura: el PUBACK garantiza durabilidad, y el ID resuelve los duplicados del reenvío.",
+        "zmq.src": "Fuentes oficiales",
+        "zmq.ref4": "Paho MQTT para Python",
+        "zmq.ref5": "Release notes de diciembre de 2026"
+      }
+    };
+  </script>
+  <script src="../../assets/js/i18n.js"></script>
+</head>
+<body>
+
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
+        <a href="../../index.html" data-i18n="nav.home">Home</a>
+        <a href="../../sobre.html" data-i18n="nav.about">Sobre</a>
+        <a href="../../blog.html" aria-current="page">Blog</a>
+      </nav>
+      <div class="lang" data-lang-menu>
+        <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
+          <img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+          <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+        </button>
+        <ul class="lang-list" id="lang-list" role="menu" hidden>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="../../assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="../../assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+        </ul>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <article>
+      <header class="article-head">
+        <div class="wrap">
+          <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+          <p class="notice previa-faixa" role="note"><span data-i18n="previa.faixa">Prévia R5, não publicado</span><a href="index.html" data-i18n="previa.lista">Todas as prévias</a></p>
+          <!-- prévia: fim -->
+          <nav class="crumbs reveal" aria-label="Trilha" data-i18n-attr="aria-label:art.crumbs"><a href="../../blog.html">← Blog</a></nav>
+          <h1 class="reveal" data-i18n="post.zmq.t">Zerobus Ingest com MQTT: Do Sensor Direto para a Tabela Delta</h1>
+          <div class="byline reveal">
+            <img class="avatar" src="../../assets/img/editor-96.jpg" alt="" width="42" height="42">
+            <div>
+              <strong>Jean Martins</strong>
+              <span><time datetime="2026-12-16">16 dez 2026</time> · <span data-i18n="zmq.time">5 min de leitura</span></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="wrap prose-wrap">
+        <div class="prose">
+          <p data-i18n="zmq.p1">Levar dados de sensores para o lakehouse costuma exigir uma fila de peças: os dispositivos publicam num broker MQTT, um serviço lê o broker, outro grava em arquivos ou num tópico, e um job carrega tudo na tabela. Cada peça tem servidor, monitoramento e um jeito próprio de falhar.</p>
+
+          <p data-i18n="zmq.p2">Em dezembro de 2026, o Zerobus Ingest ganhou um endpoint MQTT em GA. MQTT é o protocolo leve de mensagens mais usado em IoT. Com o endpoint, o dispositivo conecta no Databricks e cada mensagem vira uma linha numa tabela Delta do Unity Catalog.</p>
+
+          <p data-i18n="zmq.p3">A seguir: como a conexão funciona, um exemplo em Python para um sensor de câmara fria, a diferença entre os níveis de entrega, como acompanhar o custo e quando não usar.</p>
+
+          <h2 data-i18n="zmq.h1">Uma conexão, uma tabela, um JSON por mensagem</h2>
+          <p data-i18n="zmq.p4">O modelo é simples e rígido de propósito:</p>
+
+          <ol data-i18n="zmq.l1"><li><strong>Cada conexão grava em uma tabela.</strong> A tabela é escolhida no <code>CONNECT</code> (a mensagem que abre a conexão), e o tópico de toda publicação é o nome completo dela, no formato <code>catalogo.schema.tabela</code>. Para gravar em outra tabela, abra outra conexão.</li><li><strong>Cada mensagem é um objeto JSON</strong> em UTF-8, com os campos da tabela.</li><li><strong>A tabela já precisa existir.</strong> O Zerobus não cria a tabela.</li><li><strong>O endereço é o mesmo do Zerobus Ingest:</strong> <code>&lt;workspace-id&gt;.zerobus.&lt;regiao&gt;.cloud.databricks.com</code>, porta 8883, com TLS e sem <code>https://</code>.</li></ol>
+
+          <p data-i18n="zmq.p5">Não é um broker completo. Não há assinaturas de tópico, mensagens retidas, aliases de tópico, Last Will nem estado de sessão. O endpoint só recebe dados e grava.</p>
+
+          <h2 data-i18n="zmq.h2">O que preparar antes</h2>
+          <ol data-i18n="zmq.l2"><li><strong>MQTT habilitado no workspace.</strong> Em alguns workspaces, como os que usam o compliance security profile, um admin liga a opção <strong>Zerobus Ingest MQTT Endpoint</strong> na página de Previews.</li><li><strong>Zerobus Ingest disponível na região do workspace</strong> (há uma página de regiões na documentação).</li><li><strong>A tabela Delta criada.</strong> Para o exemplo:</li></ol>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">CREATE</span> <span class="tok-k">TABLE</span> iot.telemetria.camara_fria (
+  leitura_id   <span class="tok-k">STRING</span>,
+  sensor_id    <span class="tok-k">STRING</span>,
+  temperatura  <span class="tok-k">DOUBLE</span>,
+  umidade      <span class="tok-k">DOUBLE</span>,
+  medido_em_ms <span class="tok-k">BIGINT</span>
+);</code></pre>
+
+          <ol start="4" data-i18n="zmq.l3"><li><strong>Um service principal</strong> (identidade técnica, usada por sistemas) com <code>USE CATALOG</code>, <code>USE SCHEMA</code>, <code>SELECT</code> e <code>MODIFY</code> sobre a tabela.</li><li><strong>Saída liberada</strong> para o endereço do Zerobus na porta 8883.</li></ol>
+
+          <h2 data-i18n="zmq.h3">A autenticação vai no CONNECT</h2>
+          <p data-i18n="zmq.p6">O dispositivo se autentica uma vez, ao abrir a conexão, com duas User Properties do MQTT v5 (pares de chave e valor que vão no pacote):</p>
+
+          <div class="table-scroll"><table data-i18n="zmq.t1"><thead><tr><th>Propriedade</th><th>Valor</th></tr></thead><tbody><tr><td><code>Authorization</code></td><td><code>Bearer &lt;token&gt;</code>, um token OAuth válido só para a tabela</td></tr><tr><td><code>x-databricks-zerobus-table-name</code></td><td>O nome completo da tabela</td></tr></tbody></table></div>
+
+          <p data-i18n="zmq.p7">O token sai do fluxo client credentials do service principal, no endpoint <code>/oidc/v1/token</code> do workspace, com escopo <code>zerobus</code> e a lista de permissões sobre catálogo, schema e tabela. As conexões têm tempo de vida limitado no servidor: ao reconectar, peça um token novo. Não há reautenticação no meio da conexão.</p>
+
+          <h2 data-i18n="zmq.h4">Exemplo: um sensor de câmara fria em Python</h2>
+          <p data-i18n="zmq.p8">O exemplo usa a biblioteca Paho MQTT 2.x (<code>pip install "paho-mqtt&gt;=2,&lt;3" requests</code>). As credenciais vêm de variáveis de ambiente, nunca do código.</p>
+
+          <div class="code-label"><span>Python</span><span>Python</span></div>
+<pre><code><span class="tok-k">import</span> json, os, ssl, time, uuid
+<span class="tok-k">import</span> paho.mqtt.client <span class="tok-k">as</span> mqtt
+<span class="tok-k">import</span> requests
+
+WS_URL = os.environ[<span class="tok-s">"DATABRICKS_WORKSPACE_URL"</span>].rstrip(<span class="tok-s">"/"</span>)
+WS_ID = os.environ[<span class="tok-s">"DATABRICKS_WORKSPACE_ID"</span>]
+HOST = os.environ[<span class="tok-s">"ZEROBUS_MQTT_HOST"</span>]  <span class="tok-c"># &lt;workspace-id&gt;.zerobus.&lt;regiao&gt;.cloud.databricks.com</span>
+TABELA = <span class="tok-s">"iot.telemetria.camara_fria"</span>
+
+
+<span class="tok-k">def</span> token_zerobus():
+    catalogo, schema, _ = TABELA.split(<span class="tok-s">"."</span>)
+    permissoes = [
+        {<span class="tok-s">"type"</span>: <span class="tok-s">"unity_catalog_privileges"</span>, <span class="tok-s">"privileges"</span>: [<span class="tok-s">"USE CATALOG"</span>],
+         <span class="tok-s">"object_type"</span>: <span class="tok-s">"CATALOG"</span>, <span class="tok-s">"object_full_path"</span>: catalogo},
+        {<span class="tok-s">"type"</span>: <span class="tok-s">"unity_catalog_privileges"</span>, <span class="tok-s">"privileges"</span>: [<span class="tok-s">"USE SCHEMA"</span>],
+         <span class="tok-s">"object_type"</span>: <span class="tok-s">"SCHEMA"</span>, <span class="tok-s">"object_full_path"</span>: <span class="tok-s">f"{catalogo}.{schema}"</span>},
+        {<span class="tok-s">"type"</span>: <span class="tok-s">"unity_catalog_privileges"</span>, <span class="tok-s">"privileges"</span>: [<span class="tok-s">"SELECT"</span>, <span class="tok-s">"MODIFY"</span>],
+         <span class="tok-s">"object_type"</span>: <span class="tok-s">"TABLE"</span>, <span class="tok-s">"object_full_path"</span>: TABELA},
+    ]
+    resp = requests.post(
+        <span class="tok-s">f"{WS_URL}/oidc/v1/token"</span>,
+        auth=(os.environ[<span class="tok-s">"DATABRICKS_CLIENT_ID"</span>], os.environ[<span class="tok-s">"DATABRICKS_CLIENT_SECRET"</span>]),
+        data={
+            <span class="tok-s">"grant_type"</span>: <span class="tok-s">"client_credentials"</span>,
+            <span class="tok-s">"scope"</span>: <span class="tok-s">"zerobus"</span>,
+            <span class="tok-s">"resource"</span>: <span class="tok-s">f"api://databricks/workspaces/{WS_ID}/zerobusDirectWriteApi"</span>,
+            <span class="tok-s">"authorization_details"</span>: json.dumps(permissoes),
+        },
+        timeout=<span class="tok-f">30</span>,
+    )
+    resp.raise_for_status()
+    <span class="tok-k">return</span> resp.json()[<span class="tok-s">"access_token"</span>]
+
+
+confirmados = {}  <span class="tok-c"># mid -&gt; reason code do PUBACK</span>
+
+
+<span class="tok-k">def</span> ao_confirmar(client, userdata, mid, reason_code, properties):
+    confirmados[mid] = reason_code
+
+
+props = mqtt.Properties(mqtt.PacketTypes.CONNECT)
+props.UserProperty = [
+    (<span class="tok-s">"Authorization"</span>, <span class="tok-s">f"Bearer {token_zerobus()}"</span>),
+    (<span class="tok-s">"x-databricks-zerobus-table-name"</span>, TABELA),
+]
+
+cliente = mqtt.Client(
+    mqtt.CallbackAPIVersion.VERSION2,
+    client_id=<span class="tok-s">f"camara-fria-{uuid.uuid4()}"</span>,  <span class="tok-c"># único, até 128 bytes</span>
+    protocol=mqtt.MQTTv5,
+    reconnect_on_failure=<span class="tok-k">False</span>,  <span class="tok-c"># ao reconectar, pegue um token novo</span>
+)
+cliente.on_publish = ao_confirmar
+cliente.tls_set(cert_reqs=ssl.CERT_REQUIRED, tls_version=ssl.PROTOCOL_TLS_CLIENT)
+cliente.connect(HOST, port=<span class="tok-f">8883</span>, keepalive=<span class="tok-f">60</span>, clean_start=<span class="tok-k">True</span>, properties=props)
+cliente.loop_start()
+
+leitura = {
+    <span class="tok-s">"leitura_id"</span>: str(uuid.uuid4()),
+    <span class="tok-s">"sensor_id"</span>: <span class="tok-s">"camara-03"</span>,
+    <span class="tok-s">"temperatura"</span>: -<span class="tok-f">18.4</span>,
+    <span class="tok-s">"umidade"</span>: <span class="tok-f">71.0</span>,
+    <span class="tok-s">"medido_em_ms"</span>: int(time.time() * <span class="tok-f">1000</span>),
+}
+msg = cliente.publish(TABELA, json.dumps(leitura), qos=<span class="tok-f">1</span>)
+msg.wait_for_publish(timeout=<span class="tok-f">30</span>)
+
+rc = confirmados.get(msg.mid)
+<span class="tok-k">if</span> rc <span class="tok-k">is</span> <span class="tok-k">None</span> <span class="tok-k">or</span> rc.is_failure:
+    print(<span class="tok-s">"Sem confirmação: guarde a leitura para reenviar"</span>)
+<span class="tok-k">else</span>:
+    print(<span class="tok-s">f"Leitura {msg.mid} gravada com durabilidade"</span>)
+
+cliente.disconnect()
+cliente.loop_stop()</code></pre>
+
+          <p data-i18n="zmq.p9">Num dispositivo de verdade, mantenha a conexão aberta e publique várias leituras por ela, em vez de abrir uma conexão por mensagem.</p>
+
+          <h2 data-i18n="zmq.h5">QoS 1 confirma; QoS 0 só tenta</h2>
+          <p data-i18n="zmq.p10">O QoS (quality of service) é o nível de garantia de entrega do MQTT. O endpoint aceita dois:</p>
+
+          <div class="table-scroll"><table data-i18n="zmq.t2"><thead><tr><th>Nível</th><th>O que acontece</th><th>Quando usar</th></tr></thead><tbody><tr><td>QoS 0</td><td>Melhor esforço: sem confirmação, a mensagem pode se perder sem aviso</td><td>Quando perder leituras não faz falta</td></tr><tr><td>QoS 1</td><td>O servidor manda um PUBACK (a confirmação) depois que o registro está guardado com durabilidade</td><td>Na maioria dos casos</td></tr></tbody></table></div>
+
+          <p data-i18n="zmq.p11">O QoS 2 não é aceito. Dois detalhes do QoS 1:</p>
+
+          <ol data-i18n="zmq.l4"><li><strong>Confirmado não é visível.</strong> O PUBACK garante que o registro não se perde, mas ele chega à tabela de forma assíncrona, um pouco depois.</li><li><strong>Reenvio pode duplicar.</strong> Se a conexão cair antes do PUBACK, o registro pode já estar guardado, e o reenvio cria uma cópia. Por isso o exemplo manda um <code>leitura_id</code> gerado no dispositivo. Na leitura, fique com uma linha por ID:</li></ol>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">SELECT</span> *
+<span class="tok-k">FROM</span> iot.telemetria.camara_fria
+<span class="tok-k">QUALIFY</span> <span class="tok-k">ROW_NUMBER</span>() <span class="tok-k">OVER</span> (<span class="tok-k">PARTITION</span> <span class="tok-k">BY</span> leitura_id <span class="tok-k">ORDER</span> <span class="tok-k">BY</span> medido_em_ms) = <span class="tok-f">1</span>;</code></pre>
+
+          <h2 data-i18n="zmq.h6">O custo aparece na billable usage</h2>
+          <p data-i18n="zmq.p12">O Zerobus Ingest é cobrado no SKU Jobs Serverless, com preços na página do Lakeflow Connect. Para ver só o que entrou por MQTT:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">SELECT</span>
+  usage_date,
+  workspace_id,
+  <span class="tok-k">SUM</span>(usage_quantity) <span class="tok-k">AS</span> dbus
+<span class="tok-k">FROM</span> system.billing.usage
+<span class="tok-k">WHERE</span> billing_origin_product = <span class="tok-s">'LAKEFLOW_CONNECT'</span>
+  <span class="tok-k">AND</span> product_features.lakeflow_connect.zerobus_request_type = <span class="tok-s">'MQTT'</span>
+  <span class="tok-k">AND</span> usage_date &gt;= current_date() - <span class="tok-f">30</span>
+<span class="tok-k">GROUP</span> <span class="tok-k">BY</span> <span class="tok-f">1</span>, <span class="tok-f">2</span>
+<span class="tok-k">ORDER</span> <span class="tok-k">BY</span> <span class="tok-f">1</span> <span class="tok-k">DESC</span>;</code></pre>
+
+          <p data-i18n="zmq.p13">Se os dispositivos estão longe da região do workspace, o tráfego entre regiões pode gerar cobrança de transferência de dados na nuvem. A documentação recomenda medir com uma prova de conceito antes de escolher a arquitetura.</p>
+
+          <h2 data-i18n="zmq.see">O que você deve ver</h2>
+          <p data-i18n="zmq.p14">O resultado abaixo é o que a documentação descreve:</p>
+
+          <ol data-i18n="zmq.l5"><li>Com a conexão aceita e QoS 1, um PUBACK com código de sucesso para cada mensagem, com o mesmo ID da publicação.</li><li>A leitura aparecendo na tabela <code>iot.telemetria.camara_fria</code> pouco depois do PUBACK, não no mesmo instante.</li><li>Na consulta de custo, linhas com <code>zerobus_request_type</code> igual a <code>MQTT</code>.</li><li>Com o token errado ou sem permissão, o <code>CONNECT</code> recusado.</li></ol>
+
+          <h2 data-i18n="zmq.h7">Pontos de atenção</h2>
+          <ol data-i18n="zmq.l6"><li><strong>Ponto de atenção 1: só MQTT v5.</strong> Confira a versão do protocolo no cliente do dispositivo.</li><li><strong>Ponto de atenção 2: tamanho.</strong> O <code>CONNECT</code> aceita até 16 KiB e cada mensagem até 64 KiB. Uma mensagem maior derruba a conexão e não deve ser reenviada.</li><li><strong>Ponto de atenção 3: client ID único,</strong> com até 128 bytes. O keep-alive vai de 5 a 300 segundos, e cabem até 4.096 mensagens à espera de confirmação.</li><li><strong>Ponto de atenção 4: sem Private Link de entrada.</strong> O MQTT usa o endpoint público.</li><li><strong>Ponto de atenção 5: storage com firewall.</strong> Libere os IPs de saída do serverless.</li><li><strong>Ponto de atenção 6: conformidade.</strong> O endpoint MQTT não está disponível em workspaces com FedRAMP, DoD IL5 ou ITAR.</li></ol>
+
+          <h2 data-i18n="zmq.h8">Quando não usar</h2>
+          <ol data-i18n="zmq.l7"><li><strong>Quando você precisa de um broker.</strong> Se outros sistemas assinam os mesmos tópicos, o broker continua; o Zerobus só grava na tabela.</li><li><strong>Quando os produtores já falam Kafka.</strong> A API do Zerobus compatível com Kafka também ficou GA em dezembro de 2026.</li><li><strong>Quando a mensagem não cabe em 64 KiB</strong> ou não é JSON.</li></ol>
+
+          <h2><span data-i18n="art.sum">Resumo</span> <span class="h-aside">(<abbr class="tip" tabindex="0" data-tip="Do inglês “Too Long; Didn’t Read”: longo demais, não li. É o resumo para quem tem pressa." data-i18n-attr="data-tip:art.sum.tip">TL;DR</abbr>)</span></h2>
+          <div class="tldr">
+            <div data-i18n="zmq.tl1">Desde dezembro de 2026, o Zerobus Ingest aceita MQTT v5 em GA: cada mensagem JSON vira uma linha numa tabela Delta do Unity Catalog que já existe.</div>
+            <div data-i18n="zmq.tl2">A autenticação vai no <code>CONNECT</code>, com um token OAuth de service principal válido só para a tabela; uma conexão grava em uma tabela.</div>
+            <div data-i18n="zmq.tl3">Use QoS 1 e um ID por leitura: o PUBACK garante durabilidade, e o ID resolve as duplicatas de reenvio.</div>
+          </div>
+
+          <h2 data-i18n="zmq.src">Fontes oficiais</h2>
+          <ul class="refs">
+            <li><a href="https://docs.databricks.com/aws/en/ingestion/zerobus-mqtt" rel="noopener" target="_blank">Ingest data with the MQTT endpoint</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/ingestion/zerobus-overview" rel="noopener" target="_blank">Zerobus Ingest overview</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/ingestion/zerobus-networking" rel="noopener" target="_blank">Zerobus Ingest networking</a></li>
+            <li><a href="https://eclipse.dev/paho/files/paho.mqtt.python/html/" rel="noopener" target="_blank" data-i18n="zmq.ref4">Paho MQTT para Python</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december#zerobus-ingest-mqtt-endpoint-is-now-generally-available" rel="noopener" target="_blank" data-i18n="zmq.ref5">Release notes de dezembro de 2026</a></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../../assets/js/site.js" defer></script>
+</body>
+</html>
