@@ -27,34 +27,6 @@
       "data_prevista": null,
       "leitura_min": 6,
       "bloqueado": false
-    },
-    {
-      "numero": 2,
-      "slug": "fuzzy-nomes-spark",
-      "chave": "fz",
-      "previa": "posts/r2.html",
-      "titulo": {
-        "pt": "Fuzzy no Spark com Nomes Brasileiros: Soundex e Levenshtein",
-        "en": "Fuzzy Matching Brazilian Names in Spark: Soundex and Levenshtein",
-        "es": "Fuzzy en Spark con Nombres Brasileños: Soundex y Levenshtein"
-      },
-      "descricao": {
-        "pt": "O Soundex puro reconheceu 6 de 12 variações de nomes brasileiros. Com 8 regras de normalização para o português, 11 viraram o mesmo texto.",
-        "en": "Plain Soundex recognized 6 of 12 variations of Brazilian names. With 8 normalization rules for Portuguese, 11 became the same text, with no false positives.",
-        "es": "El Soundex puro reconoció 6 de 12 variaciones de nombres brasileños. Con 8 reglas de normalización para el portugués, 11 quedaron como el mismo texto."
-      },
-      "categoria": "de",
-      "capa": "cover--fuzzy",
-      "idiomas": [
-        "pt",
-        "en",
-        "es"
-      ],
-      "situacao": "rascunho",
-      "data_prevista": null,
-      "leitura_min": 5,
-      "bloqueado": false,
-      "motivo_bloqueio": null
     }
   ]
 }
