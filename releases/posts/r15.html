@@ -34,10 +34,10 @@
         "gcj.title": "Genie Code in Lakeflow Jobs: Load Analysis with a Prompt — CodaFy",
         "gcj.desc": "You check last night’s load by hand every morning, but it fits in the job: the Genie Code task runs a prompt with the parameters and passes the answer on.",
         "post.gcj.d": "You check last night’s load by hand every morning, but it fits in the job: the Genie Code task runs a prompt with the parameters and passes the answer on.",
-        "gcj.time": "6 min read",
+        "gcj.time": "7 min read",
         "gcj.p1": "Every morning, someone on the team opens last night’s load table, compares it with the previous days and warns if a branch came in half empty. The check is short, but it depends on someone remembering and having the time. On the day it does not happen, the incomplete load reaches the dashboard and only shows up when someone questions the number.",
         "gcj.p2": "Since October 2026, that check fits inside the job itself. The Lakeflow Jobs Genie Code task, generally available (GA) that month, runs a prompt (the instruction in natural language) as one more step of the workflow, without asking for approval at each action, and hands the answer to the next tasks.",
-        "gcj.p3": "The example below is a fictional sales job: one task loads the orders, and the Genie Code task checks the load with the job parameters and what the previous task saved.",
+        "gcj.p3": "The example below is a fictional sales job: one task loads the orders, the Genie Code task checks the load with the job parameters and what the previous task saved, and a third task writes the response to a table.",
         "gcj.h1": "The task opens a new Genie Code chat on every run",
         "gcj.p4": "The Genie Code task runs an autonomous agent as part of the job. On every run, it opens a new Genie Code chat with the prompt, reads data, calls tools and acts without asking for anything else. When the run ends, the chat can be opened and continued.",
         "gcj.p5": "The documentation lists four uses: summarizing the results of overnight jobs and emailing a report, analyzing incoming data and flagging anomalies, investigating a Jira ticket and proposing a fix, and generating a weekly compliance audit.",
@@ -48,7 +48,7 @@
         "gcj.l1": "<li><code>{{name}}</code>: a job parameter, where <code>name</code> is the parameter key, created in <strong>Edit parameters</strong>, in the <strong>Job details</strong> sidebar.</li><li><code>{{job.id}}</code> and <code>{{job.start_time.iso_date}}</code>: the job ID and the date the run started, in UTC.</li><li><code>{{tasks.&lt;task_name&gt;.values.&lt;key&gt;}}</code>: a task value, the value an upstream task saves for the next ones.</li><li><code>{{input}}</code>: the current item, when the task runs inside a For each (the task that runs another task in a loop, once per item).</li>",
         "gcj.h3": "The check comes in as the second task of the sales job",
         "gcj.p9": "The fictional job <code>vendas_noturno</code> has the parameter <code>regiao</code>. The first task, <code>ingestao</code>, is a Python notebook that loads the day’s orders and, at the end, saves the table name as a task value:",
-        "gcj.p10": "The second task, <code>conferencia</code>, is of the Genie Code type and depends on <code>ingestao</code>. The prompt uses the three kinds of reference:",
+        "gcj.p10": "The second task, <code>conferencia</code>, is of the Genie Code type and depends on <code>ingestao</code>. The prompt uses the three kinds of reference and, at the end, asks for a line with only the STATUS of the check:",
         "gcj.p11": "At run time, the references become the start date, the name saved by <code>ingestao</code> and the value of <code>regiao</code>. If <code>ingestao</code> does not save the task value, <code>conferencia</code> fails before it starts. A reference the task cannot use, such as <code>{{input}}</code> outside a For each or a task that is not upstream of it, is listed in a warning under the prompt and left as typed.",
         "gcj.h4": "The agent acts with the Run as access, without asking for approval",
         "gcj.p12": "In a job task, auto-approval is always on, and nobody confirms tool calls during the run. An AI classifier checks each action against the prompt and blocks risky operations outside the scope. According to the documentation, auto-approval exists so the task can move without stopping, not as a security control, and the classifier can make mistakes.",
@@ -57,12 +57,15 @@
         "gcj.h5": "The final response moves on to the next task",
         "gcj.p15": "Each run produces a Genie Code chat that can be continued. <strong>Run output</strong> shows the link to the chat, the task prompt and the agent’s response; in a successful run, <strong>Final response</strong> shows the final message. If it is very long, <strong>Run output</strong> shows only the beginning, and the chat keeps the full text.",
         "gcj.p16": "A downstream task uses that response with <code>{{tasks.conferencia.output.response}}</code>: in a task parameter, in the condition of an If/else task (the task that branches the job with a condition) or in the prompt of another Genie Code task. Only a successful run with a final message has a response. If <code>conferencia</code> has none, the task that uses the reference fails.",
+        "gcj.p19": "The third task, <code>registro</code>, is a SQL notebook that depends on <code>conferencia</code> and writes the response to the table <code>ops.monitor.conferencia_cargas</code>, which a dashboard reads. The notebook uses three parameters, read in SQL with the named parameter syntax (<code>:name</code>):",
+        "gcj.l5": "<li><code>resposta</code>: a task parameter, with the value <code>{{tasks.conferencia.output.response}}</code>.</li><li><code>data_carga</code>: a task parameter, with the value <code>{{job.start_time.iso_date}}</code>.</li><li><code>regiao</code>: the job parameter, which arrives on its own, because job parameters are passed down to tasks that take key-value parameters.</li>",
+        "gcj.p20": "If the response comes without the STATUS line, <code>regexp_extract</code> returns an empty string, and <code>nullif</code> writes NULL to the <code>status</code> column. On the dashboard, the rows with ALERTA or with a NULL <code>status</code> are the ones that need attention.",
         "gcj.h6": "The job task is not the Genie Code scheduled task",
         "gcj.p17": "Genie Code also has scheduled tasks, which run a prompt on a recurring basis outside Lakeflow Jobs. In both, auto-approval is always on, but the rest changes:",
         "gcj.t1": "<thead><tr><th>Aspect</th><th>Genie Code task in the job</th><th>Genie Code scheduled task</th></tr></thead><tbody><tr><td>Where it runs</td><td>As part of the job workflow</td><td>As a new chat in your list</td></tr><tr><td>Access</td><td>That of the Run as user or service principal</td><td>The permissions of whoever created the task</td></tr><tr><td>Frequency</td><td>The same as the job</td><td>At most every hour</td></tr><tr><td>Result</td><td>Run output and a reference for the next task</td><td>Chat, email, Slack or Microsoft Teams</td></tr></tbody>",
         "gcj.see": "What you should see",
         "gcj.p18": "The result below is what the documentation describes:",
-        "gcj.l2": "<li>In the <strong>Tasks</strong> tab, the <code>Genie Code</code> option in <strong>Type</strong> and the <strong>Prompt</strong> field.</li><li>A warning under the prompt when the task cannot use a reference.</li><li>After the run, in the <strong>Run output</strong> of <code>conferencia</code>, the link to the chat, the prompt and the response in <strong>Final response</strong>.</li><li>In <strong>Open conversation</strong>, the chat with what the agent did, open to new questions.</li>",
+        "gcj.l2": "<li>In the <strong>Tasks</strong> tab, the <code>Genie Code</code> option in <strong>Type</strong> and the <strong>Prompt</strong> field.</li><li>A warning under the prompt when the task cannot use a reference.</li><li>After the run, in the <strong>Run output</strong> of <code>conferencia</code>, the link to the chat, the prompt and the response in <strong>Final response</strong>.</li><li>In <strong>Open conversation</strong>, the chat with what the agent did, open to new questions.</li><li>After each run, a new row in <code>ops.monitor.conferencia_cargas</code>, with <code>status</code> OK, ALERTA or NULL.</li>",
         "gcj.h7": "Points of attention",
         "gcj.l3": "<li><strong>Whoever changes a parameter changes what the agent does.</strong> Parameters and dynamic values become part of the agent’s instructions, and the agent acts with the Run as access. Limit <code>CAN MANAGE RUN</code> to people who could edit the prompt.</li><li><strong>Auto-approval is not a security control.</strong> It cannot be turned off in a job task, and the classifier may approve an unsafe action or block a safe one. Before scheduling, check which production data, sensitive workspaces and shared resources the prompt can reach.</li><li><strong>The task inherits the Genie Code of whoever configured it.</strong> That person’s settings and MCP connections apply during the run.</li><li><strong>Jobs UI only.</strong> Declarative Automation Bundles, the Jobs API and the Databricks SDKs do not accept the Genie Code task.</li><li><strong>An unresolved value makes the task fail before it starts.</strong> That is the case of a task value the upstream task did not save. A <code>{{name}}</code> with no matching parameter, on the other hand, stays in the prompt unchanged.</li><li><strong>No final message, no response.</strong> The task that uses <code>{{tasks.&lt;task_name&gt;.output.response}}</code> fails if the upstream run did not end successfully and with a final message.</li>",
         "gcj.h8": "When not to use it",
@@ -84,10 +87,10 @@
         "gcj.title": "Genie Code en Lakeflow Jobs: Análisis de Carga con un Prompt — CodaFy",
         "gcj.desc": "Revisas la carga de la noche a mano cada mañana, pero cabe en el job: la tarea Genie Code corre un prompt con los parámetros y pasa la respuesta adelante.",
         "post.gcj.d": "Revisas la carga de la noche a mano cada mañana, pero cabe en el job: la tarea Genie Code corre un prompt con los parámetros y pasa la respuesta adelante.",
-        "gcj.time": "6 min de lectura",
+        "gcj.time": "7 min de lectura",
         "gcj.p1": "Cada mañana, alguien del equipo abre la tabla de la carga de la noche, la compara con los días anteriores y avisa si una sucursal llegó a medias. La revisión es corta, pero depende de que alguien se acuerde y tenga tiempo. El día en que no ocurre, la carga incompleta llega al dashboard y solo aparece cuando alguien cuestiona el número.",
         "gcj.p2": "Desde octubre de 2026, esa revisión cabe dentro del propio job. La tarea Genie Code de Lakeflow Jobs, disponible para todos (GA) ese mes, corre un prompt (la instrucción en lenguaje natural) como un paso más del flujo, sin pedir aprobación en cada acción, y entrega la respuesta a las tareas siguientes.",
-        "gcj.p3": "El ejemplo de abajo es un job ficticio de ventas: una tarea carga los pedidos, y la tarea Genie Code revisa la carga con los parámetros del job y lo que la tarea anterior grabó.",
+        "gcj.p3": "El ejemplo de abajo es un job ficticio de ventas: una tarea carga los pedidos, la tarea Genie Code revisa la carga con los parámetros del job y lo que la tarea anterior grabó, y una tercera tarea graba la respuesta en una tabla.",
         "gcj.h1": "La tarea abre una conversación nueva de Genie Code en cada ejecución",
         "gcj.p4": "La tarea Genie Code corre un agente autónomo como parte del job. En cada ejecución, abre una conversación nueva de Genie Code con el prompt, lee datos, llama herramientas y actúa sin pedir nada más. Cuando la ejecución termina, la conversación se puede abrir y continuar.",
         "gcj.p5": "La documentación cita cuatro usos: resumir los resultados de los jobs de la noche y enviar un informe por correo, analizar los datos que llegan y señalar anomalías, investigar un ticket de Jira y proponer una corrección, y generar una auditoría semanal de cumplimiento.",
@@ -98,7 +101,7 @@
         "gcj.l1": "<li><code>{{name}}</code>: un parámetro del job, donde <code>name</code> es la clave del parámetro, creado en <strong>Edit parameters</strong>, en el panel lateral <strong>Job details</strong>.</li><li><code>{{job.id}}</code> y <code>{{job.start_time.iso_date}}</code>: el ID del job y la fecha de inicio de la ejecución, en UTC.</li><li><code>{{tasks.&lt;task_name&gt;.values.&lt;key&gt;}}</code>: un task value, el valor que una tarea anterior graba para las siguientes.</li><li><code>{{input}}</code>: el elemento actual, cuando la tarea corre dentro de un For each (la tarea que corre otra tarea en bucle, una vez por elemento).</li>",
         "gcj.h3": "La revisión entra como segunda tarea del job de ventas",
         "gcj.p9": "El job ficticio <code>vendas_noturno</code> tiene el parámetro <code>regiao</code>. La primera tarea, <code>ingestao</code>, es un notebook Python que carga los pedidos del día y, al final, graba el nombre de la tabla como task value:",
-        "gcj.p10": "La segunda tarea, <code>conferencia</code>, es del tipo Genie Code y depende de <code>ingestao</code>. El prompt usa las tres formas de referencia:",
+        "gcj.p10": "La segunda tarea, <code>conferencia</code>, es del tipo Genie Code y depende de <code>ingestao</code>. El prompt usa las tres formas de referencia y, al final, pide una línea solo con el STATUS de la revisión:",
         "gcj.p11": "En la ejecución, las referencias se vuelven la fecha de inicio, el nombre grabado por <code>ingestao</code> y el valor de <code>regiao</code>. Si <code>ingestao</code> no graba el task value, <code>conferencia</code> falla antes de empezar. Una referencia que la tarea no puede usar, como <code>{{input}}</code> fuera de un For each o una tarea que no viene antes de ella, aparece en un aviso debajo del prompt y queda como se escribió.",
         "gcj.h4": "El agente actúa con el acceso del Run as, sin pedir aprobación",
         "gcj.p12": "En la tarea de job, la aprobación automática está siempre activada, y nadie confirma las llamadas a herramientas durante la ejecución. Un clasificador de IA revisa cada acción contra el prompt y bloquea las operaciones riesgosas fuera del alcance. Según la documentación, la aprobación automática existe para que la tarea avance sin detenerse, no como control de seguridad, y el clasificador puede equivocarse.",
@@ -107,12 +110,15 @@
         "gcj.h5": "La respuesta final sigue hacia la próxima tarea",
         "gcj.p15": "Cada ejecución genera una conversación de Genie Code que se puede continuar. En <strong>Run output</strong> aparecen el enlace de la conversación, el prompt de la tarea y la respuesta del agente; en una ejecución con éxito, <strong>Final response</strong> muestra el mensaje final. Si es muy largo, <strong>Run output</strong> muestra solo el comienzo, y la conversación guarda el texto completo.",
         "gcj.p16": "Una tarea siguiente usa esa respuesta con <code>{{tasks.conferencia.output.response}}</code>: en un parámetro de tarea, en la condición de una tarea If/else (la tarea que crea desvíos en el job con una condición) o en el prompt de otra tarea Genie Code. Solo una ejecución con éxito y con mensaje final tiene respuesta. Si <code>conferencia</code> no la tiene, la tarea que usa la referencia falla.",
+        "gcj.p19": "La tercera tarea, <code>registro</code>, es un notebook SQL que depende de <code>conferencia</code> y graba la respuesta en la tabla <code>ops.monitor.conferencia_cargas</code>, que lee un dashboard. El notebook usa tres parámetros, leídos en SQL con la sintaxis de parámetro con nombre (<code>:nombre</code>):",
+        "gcj.l5": "<li><code>resposta</code>: parámetro de la tarea, con el valor <code>{{tasks.conferencia.output.response}}</code>.</li><li><code>data_carga</code>: parámetro de la tarea, con el valor <code>{{job.start_time.iso_date}}</code>.</li><li><code>regiao</code>: el parámetro del job, que llega solo, porque los parámetros del job pasan a las tareas que reciben parámetros de clave y valor.</li>",
+        "gcj.p20": "Si la respuesta llega sin la línea STATUS, <code>regexp_extract</code> devuelve un texto vacío, y <code>nullif</code> graba NULL en la columna <code>status</code>. En el dashboard, las filas con ALERTA o con <code>status</code> NULL son las que piden atención.",
         "gcj.h6": "La tarea de job no es la tarea programada de Genie Code",
         "gcj.p17": "Genie Code también tiene tareas programadas, que corren un prompt de forma recurrente fuera de Lakeflow Jobs. En las dos, la aprobación automática está siempre activada, pero el resto cambia:",
         "gcj.t1": "<thead><tr><th>Aspecto</th><th>Tarea Genie Code en el job</th><th>Tarea programada de Genie Code</th></tr></thead><tbody><tr><td>Dónde corre</td><td>Como parte del flujo del job</td><td>Como una conversación nueva en tu lista</td></tr><tr><td>Acceso</td><td>El del usuario o service principal del Run as</td><td>Los permisos de quien creó la tarea</td></tr><tr><td>Frecuencia</td><td>La misma del job</td><td>Como máximo cada hora</td></tr><tr><td>Resultado</td><td>Run output y referencia para la tarea siguiente</td><td>Conversación, correo, Slack o Microsoft Teams</td></tr></tbody>",
         "gcj.see": "Lo que debes ver",
         "gcj.p18": "El resultado de abajo es lo que describe la documentación:",
-        "gcj.l2": "<li>En la pestaña <strong>Tasks</strong>, la opción <code>Genie Code</code> en <strong>Type</strong> y el campo <strong>Prompt</strong>.</li><li>Un aviso debajo del prompt cuando la tarea no puede usar una referencia.</li><li>Después de la ejecución, en el <strong>Run output</strong> de <code>conferencia</code>, el enlace de la conversación, el prompt y la respuesta en <strong>Final response</strong>.</li><li>En <strong>Open conversation</strong>, la conversación con lo que hizo el agente, abierta a nuevas preguntas.</li>",
+        "gcj.l2": "<li>En la pestaña <strong>Tasks</strong>, la opción <code>Genie Code</code> en <strong>Type</strong> y el campo <strong>Prompt</strong>.</li><li>Un aviso debajo del prompt cuando la tarea no puede usar una referencia.</li><li>Después de la ejecución, en el <strong>Run output</strong> de <code>conferencia</code>, el enlace de la conversación, el prompt y la respuesta en <strong>Final response</strong>.</li><li>En <strong>Open conversation</strong>, la conversación con lo que hizo el agente, abierta a nuevas preguntas.</li><li>Después de cada ejecución, una fila nueva en <code>ops.monitor.conferencia_cargas</code>, con <code>status</code> OK, ALERTA o NULL.</li>",
         "gcj.h7": "Puntos de atención",
         "gcj.l3": "<li><strong>Quien cambia un parámetro cambia lo que hace el agente.</strong> Parámetros y valores dinámicos entran en las instrucciones del agente, que actúa con el acceso del Run as. Restringe <code>CAN MANAGE RUN</code> a quien podría editar el prompt.</li><li><strong>La aprobación automática no es control de seguridad.</strong> No se desactiva en la tarea de job, y el clasificador puede aprobar una acción insegura o bloquear una segura. Antes de programar, revisa qué datos de producción, workspaces sensibles y recursos compartidos alcanza el prompt.</li><li><strong>La tarea hereda el Genie Code de quien la configuró.</strong> La configuración y las conexiones MCP de esa persona valen en la ejecución.</li><li><strong>Solo por la interfaz de Jobs.</strong> Declarative Automation Bundles, la Jobs API y los Databricks SDKs no aceptan la tarea Genie Code.</li><li><strong>Un valor no resuelto hace que la tarea falle antes de empezar.</strong> Es el caso de un task value que la tarea anterior no grabó. En cambio, un <code>{{name}}</code> sin parámetro correspondiente queda en el prompt sin cambio.</li><li><strong>Sin mensaje final, no hay respuesta.</strong> La tarea que usa <code>{{tasks.&lt;task_name&gt;.output.response}}</code> falla si la ejecución anterior no terminó con éxito y con mensaje final.</li>",
         "gcj.h8": "Cuándo no usarlo",
@@ -166,7 +172,7 @@
             <img class="avatar" src="../../assets/img/editor-96.jpg" alt="" width="42" height="42">
             <div>
               <strong>Jean Martins</strong>
-              <span><time datetime="2026-12-18">18 dez 2026</time> · <span data-i18n="gcj.time">6 min de leitura</span></span>
+              <span><time datetime="2026-12-18">18 dez 2026</time> · <span data-i18n="gcj.time">7 min de leitura</span></span>
             </div>
           </div>
         </div>
@@ -178,7 +184,7 @@
 
           <p data-i18n="gcj.p2">Desde outubro de 2026, essa conferência cabe dentro do próprio job. A tarefa Genie Code do Lakeflow Jobs, disponível para todos (GA) nesse mês, roda um prompt (a instrução em linguagem natural) como mais um passo do fluxo, sem pedir aprovação a cada ação, e entrega a resposta às tarefas seguintes.</p>
 
-          <p data-i18n="gcj.p3">O exemplo abaixo é um job fictício de vendas: uma tarefa carrega os pedidos, e a tarefa Genie Code confere a carga com os parâmetros do job e o que a tarefa anterior gravou.</p>
+          <p data-i18n="gcj.p3">O exemplo abaixo é um job fictício de vendas: uma tarefa carrega os pedidos, a tarefa Genie Code confere a carga com os parâmetros do job e o que a tarefa anterior gravou, e uma terceira tarefa grava a resposta numa tabela.</p>
 
           <h2 data-i18n="gcj.h1">A tarefa abre uma conversa nova do Genie Code a cada execução</h2>
 
@@ -204,13 +210,14 @@
 <pre><code><span class="tok-c"># No fim do notebook: grava o nome da tabela para as tarefas seguintes</span>
 dbutils.jobs.taskValues.set(key=<span class="tok-s">"tabela"</span>, value=<span class="tok-s">"vendas.comercial.pedidos_dia"</span>)</code></pre>
 
-          <p data-i18n="gcj.p10">A segunda tarefa, <code>conferencia</code>, é do tipo Genie Code e depende da <code>ingestao</code>. O prompt usa as três formas de referência:</p>
+          <p data-i18n="gcj.p10">A segunda tarefa, <code>conferencia</code>, é do tipo Genie Code e depende da <code>ingestao</code>. O prompt usa as três formas de referência e, no fim, pede uma linha só com o STATUS da conferência:</p>
 
           <div class="code-label"><span>Prompt</span><span>conferencia</span></div>
 <pre><code>Confira os pedidos de {{job.start_time.iso_date}} na tabela {{tasks.ingestao.values.tabela}}, só da região {{regiao}}.
 Compare a quantidade de pedidos e o valor total de cada filial com a média dos 7 dias anteriores.
 Liste as filiais com diferença acima de 20%, com o valor do dia e a média.
-Responda em até 5 linhas.</code></pre>
+Responda em até 5 linhas.
+Na última linha, escreva só STATUS: OK, se nenhuma filial passou de 20%, ou STATUS: ALERTA, se alguma passou.</code></pre>
 
           <p data-i18n="gcj.p11">Na execução, as referências viram a data de início, o nome gravado pela <code>ingestao</code> e o valor de <code>regiao</code>. Se a <code>ingestao</code> não gravar o task value, a <code>conferencia</code> falha antes de começar. Uma referência que a tarefa não pode usar, como <code>{{input}}</code> fora de um For each ou uma tarefa que não vem antes dela, aparece num aviso embaixo do prompt e fica como foi digitada.</p>
 
@@ -228,6 +235,30 @@ Responda em até 5 linhas.</code></pre>
 
           <p data-i18n="gcj.p16">Uma tarefa seguinte usa essa resposta com <code>{{tasks.conferencia.output.response}}</code>: num parâmetro de tarefa, na condição de uma tarefa If/else (a tarefa que cria desvios no job com uma condição) ou no prompt de outra tarefa Genie Code. Só uma execução com sucesso e com mensagem final tem resposta. Se a <code>conferencia</code> não tiver, a tarefa que usa a referência falha.</p>
 
+          <p data-i18n="gcj.p19">A terceira tarefa, <code>registro</code>, é um notebook SQL que depende da <code>conferencia</code> e grava a resposta na tabela <code>ops.monitor.conferencia_cargas</code>, lida por um dashboard. O notebook usa três parâmetros, lidos no SQL com a sintaxe de parâmetro nomeado (<code>:nome</code>):</p>
+
+          <ol data-i18n="gcj.l5"><li><code>resposta</code>: parâmetro da tarefa, com o valor <code>{{tasks.conferencia.output.response}}</code>.</li><li><code>data_carga</code>: parâmetro da tarefa, com o valor <code>{{job.start_time.iso_date}}</code>.</li><li><code>regiao</code>: o parâmetro do job, que chega sozinho, porque os parâmetros do job passam para as tarefas que recebem parâmetros de chave e valor.</li></ol>
+
+          <div class="code-label"><span>SQL</span><span>registro</span></div>
+<pre><code><span class="tok-c">-- Uma linha por execução do job, para o dashboard</span>
+<span class="tok-k">CREATE</span> <span class="tok-k">TABLE</span> <span class="tok-k">IF</span> <span class="tok-k">NOT</span> <span class="tok-k">EXISTS</span> ops.monitor.conferencia_cargas (
+  data_carga <span class="tok-k">DATE</span>,
+  regiao <span class="tok-k">STRING</span>,
+  status <span class="tok-k">STRING</span>,
+  resposta <span class="tok-k">STRING</span>,
+  gravado_em <span class="tok-k">TIMESTAMP</span>
+);
+
+<span class="tok-k">INSERT</span> <span class="tok-k">INTO</span> ops.monitor.conferencia_cargas
+<span class="tok-k">SELECT</span>
+  to_date(:data_carga),
+  :regiao,
+  nullif(regexp_extract(:resposta, <span class="tok-s">'STATUS: (OK|ALERTA)'</span>, <span class="tok-f">1</span>), <span class="tok-s">''</span>),
+  :resposta,
+  current_timestamp();</code></pre>
+
+          <p data-i18n="gcj.p20">Se a resposta vier sem a linha STATUS, o <code>regexp_extract</code> devolve um texto vazio, e o <code>nullif</code> grava NULL na coluna <code>status</code>. No dashboard, as linhas com ALERTA ou com <code>status</code> NULL são as que pedem atenção.</p>
+
           <h2 data-i18n="gcj.h6">A tarefa de job não é a tarefa agendada do Genie Code</h2>
 
           <p data-i18n="gcj.p17">O Genie Code também tem tarefas agendadas, que rodam um prompt de forma recorrente fora do Lakeflow Jobs. Nas duas, a aprovação automática fica sempre ligada, mas o resto muda:</p>
@@ -238,7 +269,7 @@ Responda em até 5 linhas.</code></pre>
 
           <p data-i18n="gcj.p18">O resultado abaixo é o que a documentação descreve:</p>
 
-          <ol data-i18n="gcj.l2"><li>Na aba <strong>Tasks</strong>, a opção <code>Genie Code</code> em <strong>Type</strong> e o campo <strong>Prompt</strong>.</li><li>Um aviso embaixo do prompt quando a tarefa não pode usar uma referência.</li><li>Depois da execução, em <strong>Run output</strong> da <code>conferencia</code>, o link da conversa, o prompt e a resposta em <strong>Final response</strong>.</li><li>Em <strong>Open conversation</strong>, a conversa com o que o agente fez, aberta para novas perguntas.</li></ol>
+          <ol data-i18n="gcj.l2"><li>Na aba <strong>Tasks</strong>, a opção <code>Genie Code</code> em <strong>Type</strong> e o campo <strong>Prompt</strong>.</li><li>Um aviso embaixo do prompt quando a tarefa não pode usar uma referência.</li><li>Depois da execução, em <strong>Run output</strong> da <code>conferencia</code>, o link da conversa, o prompt e a resposta em <strong>Final response</strong>.</li><li>Em <strong>Open conversation</strong>, a conversa com o que o agente fez, aberta para novas perguntas.</li><li>Depois de cada execução, uma linha nova em <code>ops.monitor.conferencia_cargas</code>, com <code>status</code> OK, ALERTA ou NULL.</li></ol>
 
           <h2 data-i18n="gcj.h7">Pontos de atenção</h2>
 
@@ -265,6 +296,8 @@ Responda em até 5 linhas.</code></pre>
             <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december" rel="noopener" target="_blank" data-i18n="gcj.ref4">Release notes de dezembro de 2026: compliance security profile</a></li>
             <li><a href="https://docs.databricks.com/aws/en/jobs/dynamic-value-references" rel="noopener" target="_blank">What is a dynamic value reference?</a></li>
             <li><a href="https://docs.databricks.com/aws/en/jobs/task-values" rel="noopener" target="_blank">Use task values to pass information between tasks</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/jobs/parameter-use" rel="noopener" target="_blank">Access parameter values from a task</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/jobs/job-parameters" rel="noopener" target="_blank">Configure job parameters</a></li>
             <li><a href="https://docs.databricks.com/aws/en/genie-code/navigate-genie-code#approve-tools" rel="noopener" target="_blank">Approve tool actions</a></li>
             <li><a href="https://docs.databricks.com/aws/en/genie-code/scheduled-tasks" rel="noopener" target="_blank">Genie Code scheduled tasks</a></li>
           </ul>
