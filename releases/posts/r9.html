@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-previa>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <style>
+    .previa-faixa { display: flex; flex-wrap: wrap; gap: 4px 12px; width: fit-content; max-width: 100%; margin: 0 0 22px; border-color: var(--pink); color: var(--ink-2); }
+    .previa-faixa a { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; }
+  </style>
+  <!-- prévia: fim -->
+  <title data-i18n="uop.title">Unity Ontology e Pages: Uma Definição para Genie e Dashboard — CodaFy</title>
+  <meta name="description" content="Cada área calcula receita do seu jeito, mas uma Page na Unity Ontology dá ao Genie a mesma definição do dashboard, governada no Unity Catalog." data-i18n-attr="content:uop.desc">
+  <meta name="author" content="Jean Martins">
+  <meta name="theme-color" content="#F3F2F5">
+  <link rel="icon" href="../../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script>
+    // Textos deste post em inglês e espanhol (o português fica no HTML). Ver assets/js/i18n.js.
+    window.CODAFY_I18N = {
+      en: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Preview R9, not published",
+        "previa.lista": "All previews",
+        "post.uop.t": "Unity Ontology and Pages: One Definition for Genie and Dashboard",
+        // prévia: fim
+        "uop.title": "Unity Ontology and Pages: One Definition for Genie and Dashboard — CodaFy",
+        "uop.desc": "Each area calculates revenue its own way, but a Page in Unity Ontology gives Genie the same definition as the dashboard, governed in Unity Catalog.",
+        "uop.time": "6 min read",
+        "uop.p1": "The board opens the sales dashboard and sees November's net revenue. On the same day, someone asks Genie \"what was November's net revenue?\" and gets a different number. Nobody got the math wrong: the dashboard deducts returns, and Genie learned the rule from an old query that did not deduct them.",
+        "uop.p2": "Databricks tackled this problem with Genie Ontology, GA in November 2026 and renamed <strong>Unity Ontology</strong> in December 2026. <strong>Pages</strong>, where you write the official definition of a business concept, also became GA in November 2026.",
+        "uop.h1": "Unity Ontology brings together what you define and what it learns",
+        "uop.p3": "Unity Ontology is the context layer that Genie One, Genie Code and other agents consult before answering. It has two sources of knowledge:",
+        "uop.l1": "<li><strong>Modeled knowledge.</strong> It is what your team defines and governs in Unity Catalog: metric views, domains, Pages, certified assets and curated Genie Agents.</li><li><strong>Learned knowledge.</strong> These are short excerpts (snippets) extracted automatically from metric views, dashboards and SQL queries in the history, including dbt ones. Each excerpt gets an authority score based on its origin, usage and age.</li>",
+        "uop.p4": "When the two sources disagree, the modeled one wins. That is why, in the hook, the solution is not to hunt down old queries: it is to tell the ontology, in a governed place, what \"net revenue\" means. In both cases, Unity Catalog permissions apply.",
+        "uop.h2": "Pages are the official definition of a concept",
+        "uop.p5": "A Page describes a business term, entity or acronym. It lives in a domain or subdomain of the Discover page and has these fields:",
+        "uop.t1": "<thead><tr><th>Field</th><th>What it is for</th></tr></thead><tbody><tr><td>Domain</td><td>Domain or subdomain the Page belongs to</td></tr><tr><td>Owner</td><td>Person responsible for the Page (the creator, by default)</td></tr><tr><td>Synonyms</td><td>Other names for the concept</td></tr><tr><td>Description</td><td>Short summary</td></tr><tr><td>Page body</td><td>Free text, with mentions of assets using <code>@</code></td></tr><tr><td>Related assets and Sources</td><td>Tables, metric views, dashboards and Genie Agents linked to the concept</td></tr></tbody>",
+        "uop.p6": "When Genie One answers about a concept that has a Page, it prioritizes that definition and cites the Page in the answer. To document a table, and not a concept, the right tool is the Unity Catalog wiki, which has been in Beta since November 2026.",
+        "uop.h3": "Example: Net Revenue and Active Customer at a Retailer",
+        "uop.p7": "The scenario is fictitious: Mercado Ipê, a supermarket chain with stores in São Paulo, Minas Gerais and Paraná. The orders are in <code>varejo.vendas.pedidos</code>, with gross amount, discount, return, store, state, customer and date.",
+        "uop.h4": "1. A metric view with the two measures",
+        "uop.p8": "The calculation rule goes in a metric view, which the dashboard and Genie read. Creating metric views requires Databricks Runtime 16.4 or above; the documentation example uses 17.3 or above.",
+        "uop.p9": "To check the number the dashboard will show:",
+        "uop.h5": "2. A domain and a subdomain",
+        "uop.p10": "Domains live at the account level and rely on a governed tag. On the Discover page, create the domain <strong>Varejo</strong> (with the tag <code>Varejo</code>) and, inside it, the subdomain <strong>Vendas</strong> (tag <code>Varejo/Vendas</code>). Then put the subdomain tag on the <code>varejo.vendas</code> schema: its tables and metric views inherit the tag and appear in the domain. The dashboard and the Genie Agent come in through the <strong>Add to Domain</strong> button.",
+        "uop.h6": "3. The two Pages",
+        "uop.p11": "In the Vendas subdomain, create the Pages:",
+        "uop.t2": "<thead><tr><th>Field</th><th>Net Revenue</th><th>Active Customer</th></tr></thead><tbody><tr><td>Synonyms</td><td>revenue, net billing, net sales</td><td>recurring customer, active base</td></tr><tr><td>Description</td><td>Amount sold after discounts and returns, without canceled orders</td><td>Customer with at least one order in the last 90 days</td></tr><tr><td>Page body</td><td>The rule, who approved it, and that \"gross billing\" is another concept</td><td>The 90-day window, and that a registration without a purchase does not count</td></tr><tr><td>Related assets</td><td><code>@metricas_vendas</code>, dashboard \"Vendas Mensais\", Genie Agent \"Vendas Ipê\"</td><td><code>@metricas_vendas</code>, dashboard \"Vendas Mensais\"</td></tr></tbody>",
+        "uop.p12": "Save as a draft and ask someone who has <code>MANAGE PAGES</code> (or is a curator of the domain) to publish. Drafts only apply in the owner's own conversations; once published, Pages apply to everyone who accesses the domain.",
+        "uop.h7": "4. Ask Genie One and check the citations",
+        "uop.p13": "Ask two questions:",
+        "uop.l2": "<li>\"What was November's net revenue by state?\"</li><li>\"How many active customers do we have in Minas Gerais?\"</li>",
+        "uop.p14": "In each answer, open the citations. The answer should cite the Page and the metric view <code>metricas_vendas</code>. The learned excerpts that went into the answer also appear in the citations, with the source asset, the author, the domain and the lineage.",
+        "uop.h8": "DataOps: Pages are governed too",
+        "uop.p15": "Business definitions change, and whoever maintains the data needs to know when:",
+        "uop.l3": "<li><strong>Certify and deprecate.</strong> Curators mark a Page as certified or deprecated, with the system tag <code>system.certification_status</code>.</li><li><strong>Restrict who publishes.</strong> By default, <code>MANAGE PAGES</code> goes to all users of the account. Revoke it and grant it to a group, by account, domain or subdomain.</li><li><strong>Import in bulk.</strong> If the glossary already exists in a document, Genie Code reads the material, removes duplicates, points out conflicts and returns Page proposals for you to review before creating them.</li><li><strong>Version as code.</strong> Pages have a REST API, which lets you keep them in a repository and apply them through a pipeline, like the rest of the infrastructure.</li><li><strong>Audit.</strong> The events go to <code>system.access.audit</code>, in the <code>pages</code> service:</li>",
+        "uop.l4": "<li><strong>Track usage.</strong> Ontology Manager, GA in December 2026, is in the Ontology tab of the Discover page and shows how Genie conversations use each domain, with suggestions for improvement.</li><li><strong>Take it to other agents.</strong> Since December 2026, MCP tools let agents from other platforms query Unity Ontology and save new knowledge as a Page draft, with the caller's permissions.</li>",
+        "uop.see": "What you should see",
+        "uop.p16": "The result below is what the documentation describes:",
+        "uop.l5": "<li>The \"Net Revenue\" and \"Active Customer\" Pages listed in the Vendas subdomain of the Discover page, with the certified badge after certification.</li><li>Genie One's answers citing the Page and the metric view <code>metricas_vendas</code>.</li><li>The same revenue rule in Genie and in the dashboard, because both read the same metric view.</li><li>In the audit query, <code>createPage</code> and <code>createPageAssetLink</code> rows for the two Pages.</li>",
+        "uop.h9": "Points of attention",
+        "uop.l6": "<li><strong>No personal or sensitive data in Pages.</strong> They do not support customer-managed keys (CMK) and may be replicated globally. The same applies to tag and domain names.</li><li><strong>A cached dashboard may show a different number.</strong> If the KPI diverges, first check whether both use the same metric view.</li><li><strong>Learned knowledge cannot be edited.</strong> Change the source asset, restrict access to it or create a Page.</li><li><strong>Compliance restricts.</strong> With the compliance security profile, Pages only work with no compliance standard or with HIPAA, PCI-DSS, C5, TISAX or HITRUST. In these workspaces, the Discover page must be turned on by an admin.</li><li><strong>The name changed.</strong> Old links and texts mention Genie Ontology and Genie Search; the current names are Unity Ontology and Unity Search.</li><li><strong>Curation is not charged today.</strong> The documentation warns that Databricks may change the price.</li>",
+        "uop.h10": "When not to use it",
+        "uop.l7": "<li><strong>To document a table.</strong> Use the Unity Catalog wiki (Beta).</li><li><strong>To calculate a KPI.</strong> The Page explains the concept; the rule that produces the number stays in the metric view.</li><li><strong>For terms nobody asks about.</strong> Start with the concepts that cause divergence and let the ontology learn the rest.</li>",
+        "uop.tl1": "Genie Ontology became GA in November 2026 and, in December 2026, was renamed Unity Ontology.",
+        "uop.tl2": "Pages, GA since November 2026, give the official definition of a concept; Genie One prioritizes it over what it learned on its own and cites the source.",
+        "uop.tl3": "Put the rule in a metric view, the concept in a Page and track everything through certification, audit and Ontology Manager.",
+        "uop.src": "Official sources",
+        "uop.ref7": "November 2026 release notes: Genie Ontology GA",
+        "uop.ref8": "November 2026 release notes: Pages GA",
+        "uop.ref9": "December 2026 release notes: Genie Ontology is now Unity Ontology",
+        "uop.ref10": "December 2026 release notes: Ontology Manager GA"
+      },
+      es: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Vista previa R9, no publicado",
+        "previa.lista": "Todas las vistas previas",
+        "post.uop.t": "Unity Ontology y Pages: Una Definición para Genie y Dashboard",
+        // prévia: fim
+        "uop.title": "Unity Ontology y Pages: Una Definición para Genie y Dashboard — CodaFy",
+        "uop.desc": "Cada área calcula los ingresos a su manera, pero una Page en Unity Ontology le da a Genie la misma definición del dashboard, gobernada en Unity Catalog.",
+        "uop.time": "6 min de lectura",
+        "uop.p1": "La dirección abre el dashboard de ventas y ve los ingresos netos de noviembre. El mismo día, alguien le pregunta a Genie \"¿cuáles fueron los ingresos netos de noviembre?\" y recibe otro número. Nadie se equivocó en la cuenta: el dashboard descuenta las devoluciones, y Genie aprendió la regla con una consulta antigua que no las descontaba.",
+        "uop.p2": "Databricks atacó este problema con Genie Ontology, GA en noviembre de 2026 y renombrada <strong>Unity Ontology</strong> en diciembre de 2026. Las <strong>Pages</strong>, donde escribes la definición oficial de un concepto de negocio, también pasaron a GA en noviembre de 2026.",
+        "uop.h1": "Unity Ontology junta lo que defines y lo que ella aprende",
+        "uop.p3": "Unity Ontology es la capa de contexto que Genie One, Genie Code y otros agentes consultan antes de responder. Tiene dos orígenes de conocimiento:",
+        "uop.l1": "<li><strong>Conocimiento modelado.</strong> Es lo que tu equipo define y gobierna en Unity Catalog: metric views, dominios, Pages, activos certificados y Genie Agents curados.</li><li><strong>Conocimiento aprendido.</strong> Son fragmentos cortos (snippets) extraídos automáticamente de metric views, dashboards y consultas SQL del historial, incluidas las de dbt. Cada fragmento recibe una puntuación de autoridad según su origen, su uso y su antigüedad.</li>",
+        "uop.p4": "Cuando los dos orígenes discrepan, gana el modelado. Por eso, en el gancho, la solución no es cazar consultas antiguas: es decirle a la ontología, en un lugar gobernado, qué quiere decir \"ingresos netos\". En los dos casos, valen los permisos de Unity Catalog.",
+        "uop.h2": "Las Pages son la definición oficial de un concepto",
+        "uop.p5": "Una Page describe un término, una entidad o una sigla del negocio. Vive en un dominio o subdominio de la página Discover y tiene estos campos:",
+        "uop.t1": "<thead><tr><th>Campo</th><th>Para qué sirve</th></tr></thead><tbody><tr><td>Domain</td><td>Dominio o subdominio al que pertenece la Page</td></tr><tr><td>Owner</td><td>Responsable de la Page (quien la crea, por defecto)</td></tr><tr><td>Synonyms</td><td>Otros nombres del concepto</td></tr><tr><td>Description</td><td>Resumen corto</td></tr><tr><td>Page body</td><td>Texto libre, con menciones a activos usando <code>@</code></td></tr><tr><td>Related assets y Sources</td><td>Tablas, metric views, dashboards y Genie Agents vinculados al concepto</td></tr></tbody>",
+        "uop.p6": "Cuando Genie One responde sobre un concepto que tiene Page, prioriza esa definición y cita la Page en la respuesta. Para documentar una tabla, y no un concepto, la herramienta correcta es la wiki de Unity Catalog, que está en Beta desde noviembre de 2026.",
+        "uop.h3": "Ejemplo: Ingresos Netos y Cliente Activo en un Minorista",
+        "uop.p7": "El escenario es ficticio: Mercado Ipê, una cadena de supermercados con tiendas en São Paulo, Minas Gerais y Paraná. Los pedidos están en <code>varejo.vendas.pedidos</code>, con monto bruto, descuento, devolución, tienda, estado, cliente y fecha.",
+        "uop.h4": "1. Una metric view con las dos medidas",
+        "uop.p8": "La regla de cálculo queda en una metric view, que el dashboard y Genie leen. Crear metric views exige Databricks Runtime 16.4 o superior; el ejemplo de la documentación usa 17.3 o superior.",
+        "uop.p9": "Para verificar el número que el dashboard va a mostrar:",
+        "uop.h5": "2. Un dominio y un subdominio",
+        "uop.p10": "Los dominios quedan a nivel de cuenta y se apoyan en una governed tag. En la página Discover, crea el dominio <strong>Varejo</strong> (con la tag <code>Varejo</code>) y, dentro de él, el subdominio <strong>Vendas</strong> (tag <code>Varejo/Vendas</code>). Después, pon la tag del subdominio en el schema <code>varejo.vendas</code>: sus tablas y metric views heredan la tag y aparecen en el dominio. El dashboard y el Genie Agent entran por el botón <strong>Add to Domain</strong>.",
+        "uop.h6": "3. Las dos Pages",
+        "uop.p11": "En el subdominio Vendas, crea las Pages:",
+        "uop.t2": "<thead><tr><th>Campo</th><th>Ingresos Netos</th><th>Cliente Activo</th></tr></thead><tbody><tr><td>Synonyms</td><td>ingresos, facturación neta, venta neta</td><td>cliente recurrente, base activa</td></tr><tr><td>Description</td><td>Monto vendido después de descuentos y devoluciones, sin pedidos cancelados</td><td>Cliente con al menos un pedido en los últimos 90 días</td></tr><tr><td>Page body</td><td>La regla, quién la aprobó, y que \"facturación bruta\" es otro concepto</td><td>La ventana de 90 días, y que un registro sin compra no cuenta</td></tr><tr><td>Related assets</td><td><code>@metricas_vendas</code>, dashboard \"Vendas Mensais\", Genie Agent \"Vendas Ipê\"</td><td><code>@metricas_vendas</code>, dashboard \"Vendas Mensais\"</td></tr></tbody>",
+        "uop.p12": "Guárdalas como borrador y pídele a quien tiene <code>MANAGE PAGES</code> (o es curator del dominio) que las publique. Los borradores solo valen en las conversaciones de su propio dueño; publicadas, las Pages valen para todos los que acceden al dominio.",
+        "uop.h7": "4. Pregúntale a Genie One y revisa las citas",
+        "uop.p13": "Haz dos preguntas:",
+        "uop.l2": "<li>\"¿Cuáles fueron los ingresos netos de noviembre por estado?\"</li><li>\"¿Cuántos clientes activos tenemos en Minas Gerais?\"</li>",
+        "uop.p14": "En cada respuesta, abre las citas. La respuesta debe citar la Page y la metric view <code>metricas_vendas</code>. Los fragmentos aprendidos que entraron en la respuesta también aparecen en las citas, con el activo de origen, el autor, el dominio y el linaje.",
+        "uop.h8": "DataOps: las Pages también se gobiernan",
+        "uop.p15": "La definición de negocio cambia, y quien mantiene el dato necesita saber cuándo:",
+        "uop.l3": "<li><strong>Certificar y deprecar.</strong> Los curators marcan una Page como certificada o deprecada, con la tag de sistema <code>system.certification_status</code>.</li><li><strong>Restringir quién publica.</strong> Por defecto, <code>MANAGE PAGES</code> va para todos los usuarios de la cuenta. Revócalo y concédelo a un grupo, por cuenta, dominio o subdominio.</li><li><strong>Importar en lote.</strong> Si el glosario ya existe en un documento, Genie Code lee el material, quita duplicados, señala conflictos y devuelve propuestas de Page para que las revises antes de crearlas.</li><li><strong>Versionar como código.</strong> Las Pages tienen API REST, lo que permite mantenerlas en un repositorio y aplicarlas por pipeline, como el resto de la infraestructura.</li><li><strong>Auditar.</strong> Los eventos quedan en <code>system.access.audit</code>, en el servicio <code>pages</code>:</li>",
+        "uop.l4": "<li><strong>Seguir el uso.</strong> Ontology Manager, GA en diciembre de 2026, está en la pestaña Ontology de la página Discover y muestra cómo las conversaciones de Genie usan cada dominio, con sugerencias de mejora.</li><li><strong>Llevarlo a otros agentes.</strong> Desde diciembre de 2026, las herramientas MCP permiten que agentes de otras plataformas consulten Unity Ontology y guarden conocimiento nuevo como borrador de Page, con los permisos de quien llama.</li>",
+        "uop.see": "Lo que debes ver",
+        "uop.p16": "El resultado de abajo es lo que describe la documentación:",
+        "uop.l5": "<li>Las Pages \"Ingresos Netos\" y \"Cliente Activo\" listadas en el subdominio Vendas de la página Discover, con el sello de certificada después de la certificación.</li><li>Las respuestas de Genie One citando la Page y la metric view <code>metricas_vendas</code>.</li><li>La misma regla de ingresos en Genie y en el dashboard, porque los dos leen la misma metric view.</li><li>En la consulta de auditoría, filas <code>createPage</code> y <code>createPageAssetLink</code> para las dos Pages.</li>",
+        "uop.h9": "Puntos de atención",
+        "uop.l6": "<li><strong>Nada de datos personales o sensibles en las Pages.</strong> No admiten clave administrada por el cliente (CMK) y pueden replicarse globalmente. Lo mismo vale para los nombres de tags y de dominios.</li><li><strong>Un dashboard con caché puede mostrar otro número.</strong> Si el KPI diverge, revisa primero si los dos usan la misma metric view.</li><li><strong>El conocimiento aprendido no se edita.</strong> Cambia el activo de origen, restringe el acceso a él o crea una Page.</li><li><strong>El cumplimiento restringe.</strong> Con el compliance security profile, las Pages solo funcionan sin estándar de cumplimiento o con HIPAA, PCI-DSS, C5, TISAX o HITRUST. En esos workspaces, un admin tiene que activar la página Discover.</li><li><strong>El nombre cambió.</strong> Los enlaces y textos antiguos hablan de Genie Ontology y Genie Search; los nombres actuales son Unity Ontology y Unity Search.</li><li><strong>La curaduría hoy no se cobra.</strong> La documentación avisa que Databricks puede cambiar el precio.</li>",
+        "uop.h10": "Cuándo no usarlo",
+        "uop.l7": "<li><strong>Para documentar una tabla.</strong> Usa la wiki de Unity Catalog (Beta).</li><li><strong>Para calcular un KPI.</strong> La Page explica el concepto; la regla que genera el número queda en la metric view.</li><li><strong>Para términos por los que nadie pregunta.</strong> Empieza por los conceptos que generan divergencia y deja que la ontología aprenda el resto.</li>",
+        "uop.tl1": "Genie Ontology pasó a GA en noviembre de 2026 y, en diciembre de 2026, pasó a llamarse Unity Ontology.",
+        "uop.tl2": "Las Pages, en GA desde noviembre de 2026, dan la definición oficial de un concepto; Genie One la prioriza sobre lo que aprendió por su cuenta y cita la fuente.",
+        "uop.tl3": "Pon la regla en una metric view, el concepto en una Page y sigue todo con certificación, auditoría y Ontology Manager.",
+        "uop.src": "Fuentes oficiales",
+        "uop.ref7": "Notas de la versión de noviembre de 2026: Genie Ontology GA",
+        "uop.ref8": "Notas de la versión de noviembre de 2026: Pages GA",
+        "uop.ref9": "Notas de la versión de diciembre de 2026: Genie Ontology ahora es Unity Ontology",
+        "uop.ref10": "Notas de la versión de diciembre de 2026: Ontology Manager GA"
+      }
+    };
+  </script>
+  <script src="../../assets/js/i18n.js"></script>
+</head>
+<body>
+
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
+        <a href="../../index.html" data-i18n="nav.home">Home</a>
+        <a href="../../sobre.html" data-i18n="nav.about">Sobre</a>
+        <a href="../../blog.html" aria-current="page">Blog</a>
+      </nav>
+      <div class="lang" data-lang-menu>
+        <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
+          <img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+          <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+        </button>
+        <ul class="lang-list" id="lang-list" role="menu" hidden>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="../../assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="../../assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+        </ul>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <article>
+      <header class="article-head">
+        <div class="wrap">
+          <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+          <p class="notice previa-faixa" role="note"><span data-i18n="previa.faixa">Prévia R9, não publicado</span><a href="index.html" data-i18n="previa.lista">Todas as prévias</a></p>
+          <!-- prévia: fim -->
+          <nav class="crumbs reveal" aria-label="Trilha" data-i18n-attr="aria-label:art.crumbs"><a href="../../blog.html">← Blog</a></nav>
+          <h1 class="reveal" data-i18n="post.uop.t">Unity Ontology e Pages: Uma Definição para Genie e Dashboard</h1>
+          <div class="byline reveal">
+            <img class="avatar" src="../../assets/img/editor-96.jpg" alt="" width="42" height="42">
+            <div>
+              <strong>Jean Martins</strong>
+              <span><time datetime="2026-12-17">17 dez 2026</time> · <span data-i18n="uop.time">6 min de leitura</span></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="wrap prose-wrap">
+        <div class="prose">
+          <p data-i18n="uop.p1">A diretoria abre o dashboard de vendas e vê a receita líquida de novembro. No mesmo dia, alguém pergunta ao Genie "qual foi a receita líquida de novembro?" e recebe outro número. Ninguém errou a conta: o dashboard desconta devoluções, e o Genie aprendeu a regra com uma consulta antiga que não descontava.</p>
+
+          <p data-i18n="uop.p2">A Databricks atacou esse problema com a Genie Ontology, GA em novembro de 2026 e renomeada <strong>Unity Ontology</strong> em dezembro de 2026. As <strong>Pages</strong>, onde você escreve a definição oficial de um conceito de negócio, ficaram GA também em novembro de 2026.</p>
+
+          <h2 data-i18n="uop.h1">A Unity Ontology junta o que você define e o que ela aprende</h2>
+
+          <p data-i18n="uop.p3">A Unity Ontology é a camada de contexto que o Genie One, a Genie Code e outros agentes consultam antes de responder. Ela tem duas origens de conhecimento:</p>
+
+          <ol data-i18n="uop.l1"><li><strong>Conhecimento modelado.</strong> É o que o seu time define e governa no Unity Catalog: metric views, domínios, Pages, ativos certificados e Genie Agents curados.</li><li><strong>Conhecimento aprendido.</strong> São trechos curtos (snippets) extraídos sozinhos de metric views, dashboards e consultas SQL do histórico, inclusive as do dbt. Cada trecho recebe uma nota de autoridade pela origem, pelo uso e pela idade.</li></ol>
+
+          <p data-i18n="uop.p4">Quando as duas origens discordam, o modelado vence. Por isso, no gancho, a solução não é caçar consultas antigas: é dizer à ontologia, num lugar governado, o que "receita líquida" quer dizer. Nos dois casos, valem as permissões do Unity Catalog.</p>
+
+          <h2 data-i18n="uop.h2">Pages são a definição oficial de um conceito</h2>
+
+          <p data-i18n="uop.p5">Uma Page descreve um termo, uma entidade ou uma sigla do negócio. Ela mora num domínio ou subdomínio da página Discover e tem estes campos:</p>
+
+          <div class="table-scroll"><table data-i18n="uop.t1"><thead><tr><th>Campo</th><th>Para que serve</th></tr></thead><tbody><tr><td>Domain</td><td>Domínio ou subdomínio ao qual a Page pertence</td></tr><tr><td>Owner</td><td>Responsável pela Page (quem cria, por padrão)</td></tr><tr><td>Synonyms</td><td>Outros nomes do conceito</td></tr><tr><td>Description</td><td>Resumo curto</td></tr><tr><td>Page body</td><td>Texto livre, com menção a ativos usando <code>@</code></td></tr><tr><td>Related assets e Sources</td><td>Tabelas, metric views, dashboards e Genie Agents ligados ao conceito</td></tr></tbody></table></div>
+
+          <p data-i18n="uop.p6">Quando o Genie One responde sobre um conceito que tem Page, ele prioriza essa definição e cita a Page na resposta. Para documentar uma tabela, e não um conceito, a ferramenta certa é a wiki do Unity Catalog, que está em Beta desde novembro de 2026.</p>
+
+          <h2 data-i18n="uop.h3">Exemplo: Receita Líquida e Cliente Ativo num Varejo</h2>
+
+          <p data-i18n="uop.p7">O cenário é fictício: o Mercado Ipê, uma rede de supermercados com lojas em São Paulo, Minas Gerais e Paraná. Os pedidos ficam em <code>varejo.vendas.pedidos</code>, com valor bruto, desconto, devolução, loja, UF, cliente e data.</p>
+
+          <h3 data-i18n="uop.h4">1. Uma metric view com as duas medidas</h3>
+
+          <p data-i18n="uop.p8">A regra de cálculo fica numa metric view, que o dashboard e o Genie leem. Criar metric views exige Databricks Runtime 16.4 ou superior; o exemplo da documentação usa 17.3 ou superior.</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">CREATE</span> <span class="tok-k">OR</span> <span class="tok-k">REPLACE</span> <span class="tok-k">VIEW</span> varejo.vendas.metricas_vendas <span class="tok-k">WITH</span> <span class="tok-k">METRICS</span> <span class="tok-k">LANGUAGE</span> <span class="tok-k">YAML</span> <span class="tok-k">AS</span>
+$$
+  version: <span class="tok-f">1.1</span>
+  comment: <span class="tok-s">"KPIs de vendas do Mercado Ipê"</span>
+  source: varejo.vendas.pedidos
+  filter: source.status &lt;&gt; <span class="tok-s">'cancelado'</span>
+
+  fields:
+    - name: Mes
+      expr: <span class="tok-k">DATE_TRUNC</span>(<span class="tok-s">'MONTH'</span>, source.data_pedido)
+    - name: UF
+      expr: source.uf
+
+  measures:
+    - name: Receita Liquida
+      expr: <span class="tok-k">SUM</span>(source.valor_bruto - source.desconto - source.devolucao)
+      comment: <span class="tok-s">"Valor bruto menos descontos e devoluções, sem pedidos cancelados"</span>
+    - name: Clientes Ativos
+      expr: <span class="tok-k">COUNT</span>(<span class="tok-k">DISTINCT</span> source.cliente_id) <span class="tok-k">FILTER</span> (<span class="tok-k">WHERE</span> source.data_pedido &gt;= current_date() - <span class="tok-k">INTERVAL</span> <span class="tok-f">90</span> <span class="tok-k">DAYS</span>)
+      comment: <span class="tok-s">"Clientes com ao menos um pedido nos últimos 90 dias"</span>
+$$</code></pre>
+
+          <p data-i18n="uop.p9">Para conferir o número que o dashboard vai mostrar:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">SELECT</span> Mes, UF, <span class="tok-k">MEASURE</span>(`Receita Liquida`) <span class="tok-k">AS</span> receita_liquida
+<span class="tok-k">FROM</span> varejo.vendas.metricas_vendas
+<span class="tok-k">GROUP</span> <span class="tok-k">BY</span> <span class="tok-k">ALL</span>
+<span class="tok-k">ORDER</span> <span class="tok-k">BY</span> Mes <span class="tok-k">DESC</span>;</code></pre>
+
+          <h3 data-i18n="uop.h5">2. Um domínio e um subdomínio</h3>
+
+          <p data-i18n="uop.p10">Domínios ficam no nível da conta e se apoiam numa governed tag. Na página Discover, crie o domínio <strong>Varejo</strong> (com a tag <code>Varejo</code>) e, dentro dele, o subdomínio <strong>Vendas</strong> (tag <code>Varejo/Vendas</code>). Depois, coloque a tag do subdomínio no schema <code>varejo.vendas</code>: as tabelas e metric views dele herdam a tag e aparecem no domínio. O dashboard e o Genie Agent entram pelo botão <strong>Add to Domain</strong>.</p>
+
+          <h3 data-i18n="uop.h6">3. As duas Pages</h3>
+
+          <p data-i18n="uop.p11">No subdomínio Vendas, crie as Pages:</p>
+
+          <div class="table-scroll"><table data-i18n="uop.t2"><thead><tr><th>Campo</th><th>Receita Líquida</th><th>Cliente Ativo</th></tr></thead><tbody><tr><td>Synonyms</td><td>receita, faturamento líquido, venda líquida</td><td>cliente recorrente, base ativa</td></tr><tr><td>Description</td><td>Valor vendido depois de descontos e devoluções, sem pedidos cancelados</td><td>Cliente com ao menos um pedido nos últimos 90 dias</td></tr><tr><td>Page body</td><td>A regra, quem aprovou, e que "faturamento bruto" é outro conceito</td><td>A janela de 90 dias, e que cadastro sem compra não conta</td></tr><tr><td>Related assets</td><td><code>@metricas_vendas</code>, dashboard "Vendas Mensais", Genie Agent "Vendas Ipê"</td><td><code>@metricas_vendas</code>, dashboard "Vendas Mensais"</td></tr></tbody></table></div>
+
+          <p data-i18n="uop.p12">Salve como rascunho e peça a quem tem <code>MANAGE PAGES</code> (ou é curator do domínio) para publicar. Rascunhos só valem nas conversas do próprio dono; publicadas, as Pages valem para todos que acessam o domínio.</p>
+
+          <h3 data-i18n="uop.h7">4. Pergunte ao Genie One e confira as citações</h3>
+
+          <p data-i18n="uop.p13">Faça duas perguntas:</p>
+
+          <ol data-i18n="uop.l2"><li>"Qual foi a receita líquida de novembro por UF?"</li><li>"Quantos clientes ativos temos em Minas Gerais?"</li></ol>
+
+          <p data-i18n="uop.p14">Em cada resposta, abra as citações. A resposta deve citar a Page e a metric view <code>metricas_vendas</code>. Os trechos aprendidos que entraram na resposta também aparecem nas citações, com o ativo de origem, o autor, o domínio e a linhagem.</p>
+
+          <h2 data-i18n="uop.h8">DataOps: Pages também se governam</h2>
+
+          <p data-i18n="uop.p15">Definição de negócio muda, e quem mantém o dado precisa saber quando:</p>
+
+          <ol data-i18n="uop.l3"><li><strong>Certificar e depreciar.</strong> Curators marcam uma Page como certificada ou depreciada, com a tag de sistema <code>system.certification_status</code>.</li><li><strong>Restringir quem publica.</strong> Por padrão, <code>MANAGE PAGES</code> vai para todos os usuários da conta. Revogue e conceda a um grupo, por conta, domínio ou subdomínio.</li><li><strong>Importar em lote.</strong> Se o glossário já existe num documento, a Genie Code lê o material, tira duplicatas, aponta conflitos e devolve propostas de Page para você revisar antes de criar.</li><li><strong>Versionar como código.</strong> As Pages têm API REST, o que permite mantê-las num repositório e aplicá-las por pipeline, como o resto da infraestrutura.</li><li><strong>Auditar.</strong> Os eventos ficam em <code>system.access.audit</code>, no serviço <code>pages</code>:</li></ol>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">SELECT</span> event_time, user_identity.email, action_name,
+       request_params.name <span class="tok-k">AS</span> page, request_params.lifecycle_state <span class="tok-k">AS</span> estado
+<span class="tok-k">FROM</span> system.access.audit
+<span class="tok-k">WHERE</span> service_name = <span class="tok-s">'pages'</span>
+  <span class="tok-k">AND</span> action_name <span class="tok-k">IN</span> (<span class="tok-s">'createPage'</span>, <span class="tok-s">'updatePage'</span>, <span class="tok-s">'deletePage'</span>, <span class="tok-s">'createPageAssetLink'</span>)
+  <span class="tok-k">AND</span> event_date &gt;= current_date() - <span class="tok-f">30</span>
+<span class="tok-k">ORDER</span> <span class="tok-k">BY</span> event_time <span class="tok-k">DESC</span>;</code></pre>
+
+          <ol start="6" data-i18n="uop.l4"><li><strong>Acompanhar o uso.</strong> O Ontology Manager, GA em dezembro de 2026, fica na aba Ontology da página Discover e mostra como as conversas do Genie usam cada domínio, com sugestões de melhoria.</li><li><strong>Levar para outros agentes.</strong> Desde dezembro de 2026, ferramentas MCP deixam agentes de outras plataformas consultar a Unity Ontology e salvar conhecimento novo como rascunho de Page, com as permissões de quem chama.</li></ol>
+
+          <h2 data-i18n="uop.see">O que você deve ver</h2>
+
+          <p data-i18n="uop.p16">O resultado abaixo é o que a documentação descreve:</p>
+
+          <ol data-i18n="uop.l5"><li>As Pages "Receita Líquida" e "Cliente Ativo" listadas no subdomínio Vendas da página Discover, com o selo de certificada depois da certificação.</li><li>As respostas do Genie One citando a Page e a metric view <code>metricas_vendas</code>.</li><li>A mesma regra de receita no Genie e no dashboard, porque os dois leem a mesma metric view.</li><li>Na consulta de auditoria, linhas <code>createPage</code> e <code>createPageAssetLink</code> para as duas Pages.</li></ol>
+
+          <h2 data-i18n="uop.h9">Pontos de atenção</h2>
+
+          <ol data-i18n="uop.l6"><li><strong>Nada de dado pessoal ou sensível nas Pages.</strong> Elas não suportam chave gerenciada pelo cliente (CMK) e podem ser replicadas globalmente. O mesmo vale para nomes de tags e de domínios.</li><li><strong>Dashboard com cache pode mostrar outro número.</strong> Se o KPI diverge, confira primeiro se os dois usam a mesma metric view.</li><li><strong>Conhecimento aprendido não se edita.</strong> Mude o ativo de origem, restrinja o acesso a ele ou crie uma Page.</li><li><strong>Conformidade restringe.</strong> Com o compliance security profile, as Pages só funcionam sem padrão de conformidade ou com HIPAA, PCI-DSS, C5, TISAX ou HITRUST. Nesses workspaces, a página Discover precisa ser ligada por um admin.</li><li><strong>O nome mudou.</strong> Links e textos antigos falam em Genie Ontology e Genie Search; os nomes atuais são Unity Ontology e Unity Search.</li><li><strong>A curadoria hoje não é cobrada.</strong> A documentação avisa que a Databricks pode mudar o preço.</li></ol>
+
+          <h2 data-i18n="uop.h10">Quando não usar</h2>
+
+          <ol data-i18n="uop.l7"><li><strong>Para documentar uma tabela.</strong> Use a wiki do Unity Catalog (Beta).</li><li><strong>Para calcular um KPI.</strong> A Page explica o conceito; a regra que gera o número fica na metric view.</li><li><strong>Para termos que ninguém pergunta.</strong> Comece pelos conceitos que geram divergência e deixe a ontologia aprender o resto.</li></ol>
+
+          <h2><span data-i18n="art.sum">Resumo</span> <span class="h-aside">(<abbr class="tip" tabindex="0" data-tip="Do inglês “Too Long; Didn’t Read”: longo demais, não li. É o resumo para quem tem pressa." data-i18n-attr="data-tip:art.sum.tip">TL;DR</abbr>)</span></h2>
+
+          <div class="tldr">
+            <div data-i18n="uop.tl1">A Genie Ontology ficou GA em novembro de 2026 e, em dezembro de 2026, passou a se chamar Unity Ontology.</div>
+            <div data-i18n="uop.tl2">Pages, GA desde novembro de 2026, dão a definição oficial de um conceito; o Genie One a prioriza sobre o que aprendeu sozinho e cita a fonte.</div>
+            <div data-i18n="uop.tl3">Ponha a regra numa metric view, o conceito numa Page e acompanhe tudo por certificação, auditoria e Ontology Manager.</div>
+          </div>
+
+          <h2 data-i18n="uop.src">Fontes oficiais</h2>
+
+          <ul class="refs">
+            <li><a href="https://docs.databricks.com/aws/en/unity-ontology/" rel="noopener" target="_blank">Unity Ontology</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/uc-semantics/pages" rel="noopener" target="_blank">Pages</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/uc-semantics/domains" rel="noopener" target="_blank">Domains and subdomains</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/uc-semantics/metric-views/create" rel="noopener" target="_blank">Create a metric view</a></li>
+            <li><a href="https://docs.databricks.com/api/knowledge/v1/page" rel="noopener" target="_blank">Pages REST API</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/agents/mcp-tools/unity-ontology" rel="noopener" target="_blank">Unity Ontology MCP tools</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#genie-ontology-is-now-generally-available" rel="noopener" target="_blank" data-i18n="uop.ref7">Release notes de novembro de 2026: Genie Ontology GA</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#pages-are-generally-available" rel="noopener" target="_blank" data-i18n="uop.ref8">Release notes de novembro de 2026: Pages GA</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december#genie-ontology-is-now-unity-ontology" rel="noopener" target="_blank" data-i18n="uop.ref9">Release notes de dezembro de 2026: Genie Ontology agora é Unity Ontology</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december#ontology-manager-is-generally-available" rel="noopener" target="_blank" data-i18n="uop.ref10">Release notes de dezembro de 2026: Ontology Manager GA</a></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

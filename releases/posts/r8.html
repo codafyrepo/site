@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-previa>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <style>
+    .previa-faixa { display: flex; flex-wrap: wrap; gap: 4px 12px; width: fit-content; max-width: 100%; margin: 0 0 22px; border-color: var(--pink); color: var(--ink-2); }
+    .previa-faixa a { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; }
+  </style>
+  <!-- prévia: fim -->
+  <title data-i18n="apd.title">ai_parse_document: Do PDF à Tabela com Jobs Incrementais — CodaFy</title>
+  <meta name="description" content="Notas de fornecedores em PDF viram tabela com ai_parse_document, ai_extract e AI Function tasks, que processam só os arquivos novos a cada execução." data-i18n-attr="content:apd.desc">
+  <meta name="author" content="Jean Martins">
+  <meta name="theme-color" content="#F3F2F5">
+  <link rel="icon" href="../../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script>
+    // Textos deste post em inglês e espanhol (o português fica no HTML). Ver assets/js/i18n.js.
+    window.CODAFY_I18N = {
+      en: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Preview R8, not published",
+        "previa.lista": "All previews",
+        "post.apd.t": "ai_parse_document: From PDF to Table with Incremental Jobs",
+        // prévia: fim
+        "apd.title": "ai_parse_document: From PDF to Table with Incremental Jobs — CodaFy",
+        "apd.desc": "Supplier invoices in PDF become a table with ai_parse_document, ai_extract and AI Function tasks, which process only the new files on each run.",
+        "apd.time": "6 min read",
+        "apd.p1": "Every month, hundreds of supplier invoices and bank payment slips arrive as PDFs, photos and Word files. Someone opens file after file, copies the CNPJ, invoice number, amount and due date into a spreadsheet, and finance only finds out what is due this week after the spreadsheet is closed.",
+        "apd.p2": "Databricks handles this path with three AI functions in SQL: <code>ai_parse_document</code> reads the document, <code>ai_extract</code> pulls out the fields and <code>ai_classify</code> tells what type of document it is. Since November 2026, AI Function tasks (in beta) run the same functions in a job, with no orchestration code and processing only the new files.",
+        "apd.p3": "Next: the flow in SQL, the same flow as an incremental job in a bundle, the DataOps dashboard, Genie on top of the result and when not to use it.",
+        "apd.h1": "Reading documents became a SQL function",
+        "apd.p4": "<code>ai_parse_document</code> became GA in April 2026. It takes the binary content of the file and returns a VARIANT (the Databricks type for semi-structured data, such as JSON) with the structure of the document:",
+        "apd.l1": "<li><strong>Formats:</strong> PDF, JPG/JPEG, PNG, TIFF, DOC/DOCX and PPT/PPTX.</li><li><strong>Elements:</strong> each piece comes with a type (text, title, table in HTML, figure, signature, footer and others), content, position on the page and confidence score.</li><li><strong>Errors per page:</strong> they go to <code>error_status</code>, without bringing down the whole query.</li>",
+        "apd.p5": "Throughout 2026, Databricks improved the reading of complex tables, forms, checkboxes, handwritten text, signatures and charts, which now come out as data in JSON.",
+        "apd.h2": "The flow in SQL: read, extract and classify",
+        "apd.p6": "The example uses a Unity Catalog volume (<code>/Volumes/financeiro/documentos/notas_fornecedores/</code>) with the suppliers' files. First, the bronze layer stores the parsed document, so the same PDF is not read twice:",
+        "apd.p7": "Then, the silver layer extracts the fields and classifies the document. The advanced schema of <code>ai_extract</code> defines the type of each field, and the confidence scores help separate what needs human review:",
+        "apd.p8": "Finally, a view puts everything in regular columns, ready for a dashboard and Genie:",
+        "apd.p9": "It works, but it has a hidden cost: each <code>CREATE OR REPLACE</code> reads and pays again for all the files in the volume, including those from months ago.",
+        "apd.h3": "The incremental job processes only what changed",
+        "apd.p10": "AI Function tasks solve this point. They are a job task type that runs <code>ai_parse_document</code>, <code>ai_extract</code> or <code>ai_classify</code> on a volume or a table and writes the result to a Unity Catalog table. On each run, only new and changed files or rows are processed, and the results of deleted items leave the table.",
+        "apd.p11": "In the bundle (the Databricks job configuration package, from CLI 1.24.0 on), the whole flow looks like this:",
+        "apd.p12": "Each task creates and manages its own output table, with the ID column, a <code>response</code> column (VARIANT) and an <code>error</code> column. The next task finds the previous table through the reference <code>{{tasks.leitura.output.table_name}}</code>, with no fixed name in the code. On the jobs screen, the group appears as <strong>Document intelligence</strong>, and Genie Code can suggest the extraction fields.",
+        "apd.h4": "The DataOps dashboard shows what failed",
+        "apd.p13": "With the <code>error</code> column in each table, an AI/BI dashboard tracks the health of the flow without any log:",
+        "apd.p14": "A second block lists the rows of the view with low <code>menor_confianca</code>, for human review; the cutoff depends on the risk finance accepts. For cost, the functions <code>ai_parse_document</code>, <code>ai_extract</code> and <code>ai_classify</code> appear in <code>system.billing.usage</code> under the product <code>AI_FUNCTIONS</code>:",
+        "apd.h5": "Genie answers about the invoices",
+        "apd.p15": "With the view in a Genie space, finance asks in Portuguese and gets the answer without writing SQL:",
+        "apd.l2": "<li>\"Which invoices are due this week above R$ 10 thousand?\"</li><li>\"Which supplier had the highest total amount in November?\"</li><li>\"How many documents ended up with low confidence on the due date?\"</li>",
+        "apd.p16": "It is worth describing the columns in Unity Catalog (for example, that <code>vencimento</code> is the payment date of the bank slip) so Genie understands the team's vocabulary.",
+        "apd.see": "What you should see",
+        "apd.p17": "The result below is what the documentation describes:",
+        "apd.l3": "<li>In the bronze table, one VARIANT per file, with <code>document.elements</code> bringing the text and the tables of the invoice, and <code>error_status</code> empty when the reading succeeded.</li><li>In silver, each field in the format <code>{value, confidence_score}</code>, with <code>value</code> null when the field was not found.</li><li>In the job, the run panel with percentage, rows processed, successes, failures and a sample of the data.</li><li>On the second run with no new files, nothing reprocessed; with a new PDF in the volume, only that one read.</li>",
+        "apd.h6": "Points of attention",
+        "apd.l4": "<li><strong>The tasks are in beta.</strong> An admin turns on <strong>Lakeflow AI Function Task</strong> on the Previews page.</li><li><strong>Runtime version.</strong> <code>ai_parse_document</code> requires Databricks Runtime 17.3+ (on serverless, environment version 3+) and only exists in some regions.</li><li><strong>Size.</strong> Each document accepts up to 500 pages and 100 MB; above that, use the <code>pageRange</code> option.</li><li><strong>Changing the configuration does not reprocess.</strong> The new schema only applies to the next items. To redo everything, give the output table a new name, which generates cost again.</li><li><strong>The input table needs change data feed</strong> and, without an ID column or a FILE column, row tracking.</li><li><strong>Shared capacity.</strong> Each job runs one run at a time, and the workspace supports about 20 active runs of these tasks at the same time.</li><li><strong>AI can get it wrong.</strong> Non-Latin alphabets and digitally signed documents may come out with less accuracy; use the confidence scores and human review.</li>",
+        "apd.h7": "When not to use it",
+        "apd.l5": "<li><strong>When the data is already structured.</strong> XML, CSV or an electronic invoice API are cheaper and more exact than reading the PDF.</li><li><strong>When the answer must come out right away, for an app.</strong> For that there are the AI Functions REST API, GA since August 2026, and real-time Document Intelligence, announced as GA in October 2026.</li><li><strong>When you need your own model.</strong> The <code>ai_parse_document</code> model cannot be customized.</li>",
+        "apd.tl1": "<code>ai_parse_document</code> has been GA since April 2026 and, with <code>ai_extract</code> and <code>ai_classify</code>, takes PDF, image and Word to a table in SQL.",
+        "apd.tl2": "AI Function tasks, in beta since November 2026, run the same flow in a job and process only new or changed files.",
+        "apd.tl3": "The <code>error</code> columns and the confidence scores feed a DataOps dashboard, and Genie answers about the final table.",
+        "apd.src": "Official sources",
+        "apd.ref7": "April 2026 release notes: ai_parse_document GA",
+        "apd.ref8": "August 2026 release notes: AI Functions REST API GA",
+        "apd.ref9": "November 2026 release notes: AI Function tasks for jobs (Beta)",
+        "apd.ref10": "Real-time Document Intelligence (Databricks blog)"
+      },
+      es: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Vista previa R8, no publicado",
+        "previa.lista": "Todas las vistas previas",
+        "post.apd.t": "ai_parse_document: Del PDF a la Tabla con Jobs Incrementales",
+        // prévia: fim
+        "apd.title": "ai_parse_document: Del PDF a la Tabla con Jobs Incrementales — CodaFy",
+        "apd.desc": "Las facturas de proveedores en PDF se vuelven tabla con ai_parse_document, ai_extract y AI Function tasks, que procesan solo los archivos nuevos en cada ejecución.",
+        "apd.time": "6 min de lectura",
+        "apd.p1": "Cada mes llegan cientos de facturas y boletos de pago de proveedores en PDF, foto y Word. Alguien abre archivo por archivo, copia el CNPJ, el número de la factura, el monto y el vencimiento en una hoja de cálculo, y finanzas solo descubre lo que vence esta semana después de que se cierra la hoja.",
+        "apd.p2": "Databricks resuelve este camino con tres funciones de IA en SQL: <code>ai_parse_document</code> lee el documento, <code>ai_extract</code> saca los campos y <code>ai_classify</code> dice qué tipo de documento es. Desde noviembre de 2026, las AI Function tasks (en beta) ejecutan las mismas funciones en un job, sin código de orquestación y procesando solo los archivos nuevos.",
+        "apd.p3": "A continuación: el flujo en SQL, el mismo flujo como job incremental en un bundle, el panel de DataOps, Genie sobre el resultado y cuándo no usarlo.",
+        "apd.h1": "Leer documentos se volvió una función SQL",
+        "apd.p4": "<code>ai_parse_document</code> pasó a GA en abril de 2026. Recibe el contenido binario del archivo y devuelve un VARIANT (tipo de Databricks para datos semiestructurados, como JSON) con la estructura del documento:",
+        "apd.l1": "<li><strong>Formatos:</strong> PDF, JPG/JPEG, PNG, TIFF, DOC/DOCX y PPT/PPTX.</li><li><strong>Elementos:</strong> cada fragmento viene con tipo (texto, título, tabla en HTML, figura, firma, pie de página y otros), contenido, posición en la página y puntuación de confianza.</li><li><strong>Errores por página:</strong> quedan en <code>error_status</code>, sin derribar toda la consulta.</li>",
+        "apd.p5": "A lo largo de 2026, Databricks mejoró la lectura de tablas complejas, formularios, casillas de verificación, texto manuscrito, firmas y gráficos, que pasan a salir como datos en JSON.",
+        "apd.h2": "El flujo en SQL: leer, extraer y clasificar",
+        "apd.p6": "El ejemplo usa un volumen de Unity Catalog (<code>/Volumes/financeiro/documentos/notas_fornecedores/</code>) con los archivos de los proveedores. Primero, la capa bronce guarda el documento leído, para no leer el mismo PDF dos veces:",
+        "apd.p7": "Después, la capa plata extrae los campos y clasifica el documento. El schema avanzado de <code>ai_extract</code> define el tipo de cada campo, y las puntuaciones de confianza ayudan a separar lo que necesita revisión humana:",
+        "apd.p8": "Por último, una vista deja todo en columnas comunes, listas para dashboard y Genie:",
+        "apd.p9": "Funciona, pero tiene un costo oculto: cada <code>CREATE OR REPLACE</code> lee y paga de nuevo todos los archivos del volumen, incluso los de hace meses.",
+        "apd.h3": "El job incremental procesa solo lo que cambió",
+        "apd.p10": "Las AI Function tasks resuelven este punto. Son un tipo de tarea de job que ejecuta <code>ai_parse_document</code>, <code>ai_extract</code> o <code>ai_classify</code> sobre un volumen o una tabla y graba el resultado en una tabla de Unity Catalog. En cada ejecución, solo se procesan los archivos o filas nuevos y modificados, y los resultados de los elementos borrados salen de la tabla.",
+        "apd.p11": "En el bundle (el paquete de configuración de jobs de Databricks, a partir de la CLI 1.24.0), el flujo completo queda así:",
+        "apd.p12": "Cada tarea crea y gestiona su propia tabla de salida, con la columna de ID, una columna <code>response</code> (VARIANT) y una columna <code>error</code>. La tarea siguiente encuentra la tabla anterior por la referencia <code>{{tasks.leitura.output.table_name}}</code>, sin nombre fijo en el código. En la pantalla de jobs, el grupo aparece como <strong>Document intelligence</strong>, y Genie Code puede sugerir los campos de la extracción.",
+        "apd.h4": "El panel de DataOps muestra lo que falló",
+        "apd.p13": "Con la columna <code>error</code> en cada tabla, un dashboard AI/BI sigue la salud del flujo sin ningún log:",
+        "apd.p14": "Un segundo bloque lista las filas de la vista con <code>menor_confianca</code> baja, para revisión humana; el corte depende del riesgo que finanzas acepta. Para el costo, las funciones <code>ai_parse_document</code>, <code>ai_extract</code> y <code>ai_classify</code> aparecen en <code>system.billing.usage</code> en el producto <code>AI_FUNCTIONS</code>:",
+        "apd.h5": "Genie responde sobre las facturas",
+        "apd.p15": "Con la vista en un Genie space, finanzas pregunta en portugués y recibe la respuesta sin escribir SQL:",
+        "apd.l2": "<li>\"¿Qué facturas vencen esta semana por encima de R$ 10 mil?\"</li><li>\"¿Qué proveedor tuvo el mayor monto total en noviembre?\"</li><li>\"¿Cuántos documentos quedaron con confianza baja en el vencimiento?\"</li>",
+        "apd.p16": "Conviene describir las columnas en Unity Catalog (por ejemplo, que <code>vencimento</code> es la fecha de pago del boleto) para que Genie entienda el vocabulario del equipo.",
+        "apd.see": "Lo que debes ver",
+        "apd.p17": "El resultado de abajo es lo que describe la documentación:",
+        "apd.l3": "<li>En la tabla bronce, un VARIANT por archivo, con <code>document.elements</code> trayendo el texto y las tablas de la factura, y <code>error_status</code> vacío cuando la lectura salió bien.</li><li>En plata, cada campo en el formato <code>{value, confidence_score}</code>, con <code>value</code> nulo cuando no se encontró el campo.</li><li>En el job, el panel de la ejecución con porcentaje, filas procesadas, éxitos, fallas y una muestra de los datos.</li><li>En la segunda ejecución sin archivos nuevos, nada reprocesado; con un PDF nuevo en el volumen, solo ese leído.</li>",
+        "apd.h6": "Puntos de atención",
+        "apd.l4": "<li><strong>Las tareas están en beta.</strong> Un admin activa <strong>Lakeflow AI Function Task</strong> en la página de Previews.</li><li><strong>Versión del runtime.</strong> <code>ai_parse_document</code> exige Databricks Runtime 17.3+ (en serverless, versión de entorno 3+) y solo existe en algunas regiones.</li><li><strong>Tamaño.</strong> Cada documento acepta hasta 500 páginas y 100 MB; por encima de eso, usa la opción <code>pageRange</code>.</li><li><strong>Cambiar la configuración no reprocesa.</strong> El nuevo schema solo vale para los próximos elementos. Para rehacer todo, dale un nombre nuevo a la tabla de salida, lo que genera costo de nuevo.</li><li><strong>La tabla de entrada necesita change data feed</strong> y, sin columna de ID ni columna FILE, row tracking.</li><li><strong>Capacidad compartida.</strong> Cada job hace una ejecución a la vez, y el workspace admite cerca de 20 ejecuciones de estas tareas activas al mismo tiempo.</li><li><strong>La IA puede equivocarse.</strong> Los alfabetos no latinos y los documentos con firma digital pueden salir con menos precisión; usa las puntuaciones de confianza y revisión humana.</li>",
+        "apd.h7": "Cuándo no usarlo",
+        "apd.l5": "<li><strong>Cuando el dato ya es estructurado.</strong> XML, CSV o una API de factura electrónica son más baratos y exactos que leer el PDF.</li><li><strong>Cuando la respuesta tiene que salir al instante, para una app.</strong> Para eso existen la REST API de las AI Functions, en GA desde agosto de 2026, y Document Intelligence en tiempo real, anunciado en GA en octubre de 2026.</li><li><strong>Cuando necesitas un modelo propio.</strong> El modelo de <code>ai_parse_document</code> no se puede personalizar.</li>",
+        "apd.tl1": "<code>ai_parse_document</code> está en GA desde abril de 2026 y, con <code>ai_extract</code> y <code>ai_classify</code>, lleva PDF, imagen y Word a una tabla en SQL.",
+        "apd.tl2": "Las AI Function tasks, en beta desde noviembre de 2026, ejecutan el mismo flujo en un job y procesan solo los archivos nuevos o modificados.",
+        "apd.tl3": "Las columnas <code>error</code> y las puntuaciones de confianza alimentan un panel de DataOps, y Genie responde sobre la tabla final.",
+        "apd.src": "Fuentes oficiales",
+        "apd.ref7": "Notas de la versión de abril de 2026: ai_parse_document GA",
+        "apd.ref8": "Notas de la versión de agosto de 2026: AI Functions REST API GA",
+        "apd.ref9": "Notas de la versión de noviembre de 2026: AI Function tasks for jobs (Beta)",
+        "apd.ref10": "Document Intelligence en tiempo real (blog de Databricks)"
+      }
+    };
+  </script>
+  <script src="../../assets/js/i18n.js"></script>
+</head>
+<body>
+
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
+        <a href="../../index.html" data-i18n="nav.home">Home</a>
+        <a href="../../sobre.html" data-i18n="nav.about">Sobre</a>
+        <a href="../../blog.html" aria-current="page">Blog</a>
+      </nav>
+      <div class="lang" data-lang-menu>
+        <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
+          <img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+          <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+        </button>
+        <ul class="lang-list" id="lang-list" role="menu" hidden>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="../../assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="../../assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+        </ul>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <article>
+      <header class="article-head">
+        <div class="wrap">
+          <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+          <p class="notice previa-faixa" role="note"><span data-i18n="previa.faixa">Prévia R8, não publicado</span><a href="index.html" data-i18n="previa.lista">Todas as prévias</a></p>
+          <!-- prévia: fim -->
+          <nav class="crumbs reveal" aria-label="Trilha" data-i18n-attr="aria-label:art.crumbs"><a href="../../blog.html">← Blog</a></nav>
+          <h1 class="reveal" data-i18n="post.apd.t">ai_parse_document: Do PDF à Tabela com Jobs Incrementais</h1>
+          <div class="byline reveal">
+            <img class="avatar" src="../../assets/img/editor-96.jpg" alt="" width="42" height="42">
+            <div>
+              <strong>Jean Martins</strong>
+              <span><time datetime="2026-12-17">17 dez 2026</time> · <span data-i18n="apd.time">6 min de leitura</span></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="wrap prose-wrap">
+        <div class="prose">
+          <p data-i18n="apd.p1">Todo mês chegam centenas de notas fiscais e boletos de fornecedores em PDF, foto e Word. Alguém abre arquivo por arquivo, copia CNPJ, número da nota, valor e vencimento para uma planilha, e o financeiro só descobre o que vence nesta semana depois que a planilha fecha.</p>
+
+          <p data-i18n="apd.p2">O Databricks resolve esse caminho com três funções de IA em SQL: <code>ai_parse_document</code> lê o documento, <code>ai_extract</code> tira os campos e <code>ai_classify</code> diz que tipo de documento é. Desde novembro de 2026, as AI Function tasks (em beta) rodam as mesmas funções num job, sem código de orquestração e processando só os arquivos novos.</p>
+
+          <p data-i18n="apd.p3">A seguir: o fluxo em SQL, o mesmo fluxo como job incremental num bundle, o painel de DataOps, o Genie sobre o resultado e quando não usar.</p>
+
+          <h2 data-i18n="apd.h1">Ler documentos virou uma função SQL</h2>
+
+          <p data-i18n="apd.p4">O <code>ai_parse_document</code> ficou GA em abril de 2026. Ele recebe o conteúdo binário do arquivo e devolve um VARIANT (tipo do Databricks para dados semiestruturados, como JSON) com a estrutura do documento:</p>
+
+          <ol data-i18n="apd.l1"><li><strong>Formatos:</strong> PDF, JPG/JPEG, PNG, TIFF, DOC/DOCX e PPT/PPTX.</li><li><strong>Elementos:</strong> cada pedaço vem com tipo (texto, título, tabela em HTML, figura, assinatura, rodapé e outros), conteúdo, posição na página e nota de confiança.</li><li><strong>Erros por página:</strong> ficam em <code>error_status</code>, sem derrubar a consulta inteira.</li></ol>
+
+          <p data-i18n="apd.p5">Ao longo de 2026, a Databricks melhorou a leitura de tabelas complexas, formulários, caixas de seleção, texto manuscrito, assinaturas e gráficos, que passam a sair como dados em JSON.</p>
+
+          <h2 data-i18n="apd.h2">O fluxo em SQL: ler, extrair e classificar</h2>
+
+          <p data-i18n="apd.p6">O exemplo usa um volume do Unity Catalog (<code>/Volumes/financeiro/documentos/notas_fornecedores/</code>) com os arquivos dos fornecedores. Primeiro, a camada bronze guarda o documento lido, para não ler o mesmo PDF duas vezes:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">CREATE</span> <span class="tok-k">OR</span> <span class="tok-k">REPLACE</span> <span class="tok-k">TABLE</span> financeiro.documentos.notas_bronze <span class="tok-k">AS</span>
+<span class="tok-k">SELECT</span>
+  path,
+  ai_parse_document(content, map(<span class="tok-s">'version'</span>, <span class="tok-s">'2.0'</span>)) <span class="tok-k">AS</span> doc
+<span class="tok-k">FROM</span> <span class="tok-k">READ_FILES</span>(
+  <span class="tok-s">'/Volumes/financeiro/documentos/notas_fornecedores/'</span>,
+  format =&gt; <span class="tok-s">'binaryFile'</span>
+);</code></pre>
+
+          <p data-i18n="apd.p7">Depois, a camada prata extrai os campos e classifica o documento. O schema avançado do <code>ai_extract</code> define o tipo de cada campo, e as notas de confiança ajudam a separar o que precisa de revisão humana:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">CREATE</span> <span class="tok-k">OR</span> <span class="tok-k">REPLACE</span> <span class="tok-k">TABLE</span> financeiro.documentos.notas_prata <span class="tok-k">AS</span>
+<span class="tok-k">SELECT</span>
+  path,
+  ai_extract(
+    doc,
+    <span class="tok-s">'{
+      "cnpj_fornecedor": {"type": "string", "description": "CNPJ do emitente, só números"},
+      "razao_social":    {"type": "string", "description": "Nome do fornecedor"},
+      "numero_nota":     {"type": "string", "description": "Número da nota ou do boleto"},
+      "valor_total":     {"type": "number", "description": "Valor total em reais"},
+      "vencimento":      {"type": "string", "description": "Data de vencimento em YYYY-MM-DD"}
+    }'</span>,
+    map(
+      <span class="tok-s">'version'</span>, <span class="tok-s">'2.1'</span>,
+      <span class="tok-s">'instructions'</span>, <span class="tok-s">'Documentos de fornecedores brasileiros. Valores em reais.'</span>,
+      <span class="tok-s">'enableConfidenceScores'</span>, <span class="tok-s">'true'</span>
+    )
+  ) <span class="tok-k">AS</span> campos,
+  ai_classify(
+    doc,
+    <span class="tok-s">'{"nota_fiscal": "Nota fiscal de produto ou serviço",
+      "boleto": "Boleto bancário",
+      "outro": "Qualquer outro documento"}'</span>,
+    map(<span class="tok-s">'version'</span>, <span class="tok-s">'2.1'</span>)
+  ) <span class="tok-k">AS</span> tipo
+<span class="tok-k">FROM</span> financeiro.documentos.notas_bronze;</code></pre>
+
+          <p data-i18n="apd.p8">Por fim, uma view deixa tudo em colunas comuns, prontas para dashboard e Genie:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">CREATE</span> <span class="tok-k">OR</span> <span class="tok-k">REPLACE</span> <span class="tok-k">VIEW</span> financeiro.documentos.notas_fornecedores <span class="tok-k">AS</span>
+<span class="tok-k">SELECT</span>
+  path,
+  tipo:response[<span class="tok-f">0</span>].value::string                     <span class="tok-k">AS</span> tipo_documento,
+  campos:response.cnpj_fornecedor.value::string      <span class="tok-k">AS</span> cnpj_fornecedor,
+  campos:response.razao_social.value::string         <span class="tok-k">AS</span> fornecedor,
+  campos:response.numero_nota.value::string          <span class="tok-k">AS</span> numero_nota,
+  campos:response.valor_total.value::decimal(<span class="tok-f">14</span>, <span class="tok-f">2</span>)  <span class="tok-k">AS</span> valor_total,
+  to_date(campos:response.vencimento.value::string)  <span class="tok-k">AS</span> vencimento,
+  least(
+    campos:response.valor_total.confidence_score::double,
+    campos:response.vencimento.confidence_score::double
+  )                                                  <span class="tok-k">AS</span> menor_confianca
+<span class="tok-k">FROM</span> financeiro.documentos.notas_prata;</code></pre>
+
+          <p data-i18n="apd.p9">Funciona, mas tem um custo escondido: cada <code>CREATE OR REPLACE</code> lê e paga de novo todos os arquivos do volume, inclusive os de meses atrás.</p>
+
+          <h2 data-i18n="apd.h3">O job incremental processa só o que mudou</h2>
+
+          <p data-i18n="apd.p10">As AI Function tasks resolvem esse ponto. São um tipo de tarefa de job que roda <code>ai_parse_document</code>, <code>ai_extract</code> ou <code>ai_classify</code> sobre um volume ou uma tabela e grava o resultado numa tabela do Unity Catalog. A cada execução, só os arquivos ou linhas novos e alterados são processados, e os resultados de itens apagados saem da tabela.</p>
+
+          <p data-i18n="apd.p11">No bundle (o pacote de configuração de jobs do Databricks, a partir da CLI 1.24.0), o fluxo inteiro fica assim:</p>
+
+          <div class="code-label"><span>YAML</span><span>Bundle</span></div>
+<pre><code>resources:
+  jobs:
+    notas_fornecedores:
+      name: notas_fornecedores
+      tasks:
+        - task_key: leitura
+          ai_function_task:
+            volume:
+              volume_path: /Volumes/financeiro/documentos/notas_fornecedores
+            output:
+              catalog: financeiro
+              schema: documentos
+            ai_parse_document:
+              version: <span class="tok-s">'2.0'</span>
+
+        - task_key: extracao
+          depends_on:
+            - task_key: leitura
+          ai_function_task:
+            delta_table:
+              table_name: <span class="tok-s">'{{tasks.leitura.output.table_name}}'</span>
+              input_column: response
+              merge_key_columns: [id]
+            output:
+              catalog: financeiro
+              schema: documentos
+              table: notas_campos
+            ai_extract:
+              version: <span class="tok-s">'2.1'</span>
+              schema: |
+                {
+                  <span class="tok-s">"cnpj_fornecedor"</span>: {<span class="tok-s">"type"</span>: <span class="tok-s">"string"</span>, <span class="tok-s">"description"</span>: <span class="tok-s">"CNPJ do emitente, só números"</span>},
+                  <span class="tok-s">"razao_social"</span>: {<span class="tok-s">"type"</span>: <span class="tok-s">"string"</span>, <span class="tok-s">"description"</span>: <span class="tok-s">"Nome do fornecedor"</span>},
+                  <span class="tok-s">"numero_nota"</span>: {<span class="tok-s">"type"</span>: <span class="tok-s">"string"</span>, <span class="tok-s">"description"</span>: <span class="tok-s">"Número da nota ou do boleto"</span>},
+                  <span class="tok-s">"valor_total"</span>: {<span class="tok-s">"type"</span>: <span class="tok-s">"number"</span>, <span class="tok-s">"description"</span>: <span class="tok-s">"Valor total em reais"</span>},
+                  <span class="tok-s">"vencimento"</span>: {<span class="tok-s">"type"</span>: <span class="tok-s">"string"</span>, <span class="tok-s">"description"</span>: <span class="tok-s">"Data de vencimento em YYYY-MM-DD"</span>}
+                }
+              instructions: Documentos de fornecedores brasileiros. Valores em reais.
+              enable_confidence_scores: true
+
+        - task_key: classificacao
+          depends_on:
+            - task_key: leitura
+          ai_function_task:
+            delta_table:
+              table_name: <span class="tok-s">'{{tasks.leitura.output.table_name}}'</span>
+              input_column: response
+              merge_key_columns: [id]
+            output:
+              catalog: financeiro
+              schema: documentos
+              table: notas_tipo
+            ai_classify:
+              version: <span class="tok-s">'2.1'</span>
+              inline_labels:
+                labels:
+                  - name: nota_fiscal
+                    description: Nota fiscal de produto ou serviço.
+                  - name: boleto
+                    description: Boleto bancário.
+                  - name: outro
+                    description: Qualquer outro documento.</code></pre>
+
+          <p data-i18n="apd.p12">Cada tarefa cria e gerencia a própria tabela de saída, com a coluna de ID, uma coluna <code>response</code> (VARIANT) e uma coluna <code>error</code>. A tarefa seguinte encontra a tabela anterior pela referência <code>{{tasks.leitura.output.table_name}}</code>, sem nome fixo no código. Na tela de jobs, o grupo aparece como <strong>Document intelligence</strong>, e o Genie Code pode sugerir os campos da extração.</p>
+
+          <h2 data-i18n="apd.h4">O painel de DataOps mostra o que falhou</h2>
+
+          <p data-i18n="apd.p13">Com a coluna <code>error</code> em cada tabela, um dashboard AI/BI acompanha a saúde do fluxo sem log nenhum:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">SELECT</span>
+  count(*)                       <span class="tok-k">AS</span> documentos,
+  count_if(error <span class="tok-k">IS</span> <span class="tok-k">NOT</span> <span class="tok-k">NULL</span>)    <span class="tok-k">AS</span> com_erro,
+  round(<span class="tok-f">100</span> * count_if(error <span class="tok-k">IS</span> <span class="tok-k">NOT</span> <span class="tok-k">NULL</span>) / count(*), <span class="tok-f">1</span>) <span class="tok-k">AS</span> pct_erro
+<span class="tok-k">FROM</span> financeiro.documentos.notas_campos;</code></pre>
+
+          <p data-i18n="apd.p14">Um segundo bloco lista as linhas da view com <code>menor_confianca</code> baixa, para revisão humana; o corte depende do risco que o financeiro aceita. Para o custo, as funções <code>ai_parse_document</code>, <code>ai_extract</code> e <code>ai_classify</code> aparecem na <code>system.billing.usage</code> no produto <code>AI_FUNCTIONS</code>:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">SELECT</span>
+  usage_date,
+  product_features.ai_functions.ai_function <span class="tok-k">AS</span> funcao,
+  <span class="tok-k">SUM</span>(usage_quantity)                      <span class="tok-k">AS</span> quantidade
+<span class="tok-k">FROM</span> system.billing.usage
+<span class="tok-k">WHERE</span> billing_origin_product = <span class="tok-s">'AI_FUNCTIONS'</span>
+  <span class="tok-k">AND</span> usage_date &gt;= current_date() - <span class="tok-f">30</span>
+<span class="tok-k">GROUP</span> <span class="tok-k">BY</span> <span class="tok-f">1</span>, <span class="tok-f">2</span>
+<span class="tok-k">ORDER</span> <span class="tok-k">BY</span> <span class="tok-f">1</span> <span class="tok-k">DESC</span>;</code></pre>
+
+          <h2 data-i18n="apd.h5">O Genie responde sobre as notas</h2>
+
+          <p data-i18n="apd.p15">Com a view num Genie space, o financeiro pergunta em português e recebe a resposta sem escrever SQL:</p>
+
+          <ol data-i18n="apd.l2"><li>"Quais notas vencem nesta semana acima de R$ 10 mil?"</li><li>"Qual fornecedor teve o maior valor total em novembro?"</li><li>"Quantos documentos ficaram com confiança baixa no vencimento?"</li></ol>
+
+          <p data-i18n="apd.p16">Vale descrever as colunas no Unity Catalog (por exemplo, que <code>vencimento</code> é a data de pagamento do boleto) para o Genie entender o vocabulário do time.</p>
+
+          <h2 data-i18n="apd.see">O que você deve ver</h2>
+
+          <p data-i18n="apd.p17">O resultado abaixo é o que a documentação descreve:</p>
+
+          <ol data-i18n="apd.l3"><li>Na tabela bronze, um VARIANT por arquivo, com <code>document.elements</code> trazendo o texto e as tabelas da nota, e <code>error_status</code> vazio quando a leitura deu certo.</li><li>Na prata, cada campo no formato <code>{value, confidence_score}</code>, com <code>value</code> nulo quando o campo não foi encontrado.</li><li>No job, o painel da execução com percentual, linhas processadas, sucessos, falhas e uma amostra dos dados.</li><li>Na segunda execução sem arquivos novos, nada reprocessado; com um PDF novo no volume, só ele lido.</li></ol>
+
+          <h2 data-i18n="apd.h6">Pontos de atenção</h2>
+
+          <ol data-i18n="apd.l4"><li><strong>As tarefas estão em beta.</strong> Um admin liga <strong>Lakeflow AI Function Task</strong> na página de Previews.</li><li><strong>Versão do runtime.</strong> O <code>ai_parse_document</code> exige Databricks Runtime 17.3+ (no serverless, ambiente versão 3+) e só existe em algumas regiões.</li><li><strong>Tamanho.</strong> Cada documento aceita até 500 páginas e 100 MB; acima disso, use a opção <code>pageRange</code>.</li><li><strong>Mudar a configuração não reprocessa.</strong> O novo schema vale só para os próximos itens. Para refazer tudo, dê um nome novo à tabela de saída, o que gera custo de novo.</li><li><strong>Tabela de entrada precisa de change data feed</strong> e, sem coluna de ID nem coluna FILE, de row tracking.</li><li><strong>Capacidade compartilhada.</strong> Cada job roda uma execução por vez, e o workspace comporta cerca de 20 execuções dessas tarefas ativas ao mesmo tempo.</li><li><strong>A IA pode errar.</strong> Alfabetos não latinos e documentos com assinatura digital podem sair com menos precisão; use as notas de confiança e revisão humana.</li></ol>
+
+          <h2 data-i18n="apd.h7">Quando não usar</h2>
+
+          <ol data-i18n="apd.l5"><li><strong>Quando o dado já é estruturado.</strong> XML, CSV ou API de nota fiscal eletrônica são mais baratos e exatos que ler o PDF.</li><li><strong>Quando a resposta precisa sair na hora, para um app.</strong> Para isso existem a REST API das AI Functions, em GA desde agosto de 2026, e o Document Intelligence em tempo real, anunciado em GA em outubro de 2026.</li><li><strong>Quando você precisa de um modelo próprio.</strong> O modelo do <code>ai_parse_document</code> não pode ser customizado.</li></ol>
+
+          <h2><span data-i18n="art.sum">Resumo</span> <span class="h-aside">(<abbr class="tip" tabindex="0" data-tip="Do inglês “Too Long; Didn’t Read”: longo demais, não li. É o resumo para quem tem pressa." data-i18n-attr="data-tip:art.sum.tip">TL;DR</abbr>)</span></h2>
+
+          <div class="tldr">
+            <div data-i18n="apd.tl1">O <code>ai_parse_document</code> está em GA desde abril de 2026 e, com <code>ai_extract</code> e <code>ai_classify</code>, leva PDF, imagem e Word a uma tabela em SQL.</div>
+            <div data-i18n="apd.tl2">As AI Function tasks, em beta desde novembro de 2026, rodam o mesmo fluxo num job e processam só os arquivos novos ou alterados.</div>
+            <div data-i18n="apd.tl3">As colunas <code>error</code> e as notas de confiança alimentam um painel de DataOps, e o Genie responde sobre a tabela final.</div>
+          </div>
+
+          <h2 data-i18n="apd.src">Fontes oficiais</h2>
+
+          <ul class="refs">
+            <li><a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_parse_document" rel="noopener" target="_blank">ai_parse_document function</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_extract" rel="noopener" target="_blank">ai_extract function</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_classify" rel="noopener" target="_blank">ai_classify function</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/jobs/tasks/ai-functions/" rel="noopener" target="_blank">AI Function tasks for jobs</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/dev-tools/bundles/job-task-types#ai-function-task" rel="noopener" target="_blank">Bundles: AI Function task</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/large-language-models/ai-functions#costs" rel="noopener" target="_blank">View costs for AI Function workloads</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/april#ai_parse_document-is-now-generally-available" rel="noopener" target="_blank" data-i18n="apd.ref7">Release notes de abril de 2026: ai_parse_document GA</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/august#ai-functions-rest-api-is-now-generally-available" rel="noopener" target="_blank" data-i18n="apd.ref8">Release notes de agosto de 2026: AI Functions REST API GA</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#ai-function-tasks-for-jobs-beta" rel="noopener" target="_blank" data-i18n="apd.ref9">Release notes de novembro de 2026: AI Function tasks for jobs (Beta)</a></li>
+            <li><a href="https://www.databricks.com/blog/power-real-time-applications-and-agents-document-intelligence" rel="noopener" target="_blank" data-i18n="apd.ref10">Document Intelligence em tempo real (blog Databricks)</a></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

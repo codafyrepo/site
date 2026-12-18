@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-previa>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <style>
+    .previa-faixa { display: flex; flex-wrap: wrap; gap: 4px 12px; width: fit-content; max-width: 100%; margin: 0 0 22px; border-color: var(--pink); color: var(--ink-2); }
+    .previa-faixa a { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; }
+  </style>
+  <!-- prévia: fim -->
+  <title data-i18n="atr.title">ai_transcribe: Do Áudio da Ligação à Tabela Delta com SQL — CodaFy</title>
+  <meta name="description" content="Você ouve só uma amostra das ligações gravadas, mas o ai_transcribe (Beta) põe o texto, o tempo e quem falou numa tabela Delta, direto em SQL." data-i18n-attr="content:atr.desc">
+  <meta name="author" content="Jean Martins">
+  <meta name="theme-color" content="#F3F2F5">
+  <link rel="icon" href="../../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script>
+    // Textos deste post em inglês e espanhol (o português fica no HTML). Ver assets/js/i18n.js.
+    window.CODAFY_I18N = {
+      en: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Preview R13, not published",
+        "previa.lista": "All previews",
+        "post.atr.t": "ai_transcribe: From Call Audio to Delta Table with SQL",
+        // prévia: fim
+        "atr.title": "ai_transcribe: From Call Audio to Delta Table with SQL — CodaFy",
+        "atr.desc": "You only listen to a sample of the recorded calls, but ai_transcribe (Beta) puts the text, the time and who spoke in a Delta table, directly in SQL.",
+        "atr.time": "6 min read",
+        "atr.p1": "A contact center records every call, but almost nobody listens. Supervisors listen to a sample, and the reason for contact ends up in a field filled in in a hurry.",
+        "atr.p2": "In August 2026, Databricks launched the SQL function <code>ai_transcribe</code>, in Beta. It takes an audio file and returns the text in segments, with the time of each one and who spoke. Since it is SQL, the transcription enters the pipeline like any table.",
+        "atr.p3": "The example is a Brazilian online store that serves customers from Mexico and Chile in Spanish, because in the Beta the function only transcribes English and Spanish.",
+        "atr.h1": "The function returns segments with time and speaker",
+        "atr.p4": "<code>ai_transcribe(content)</code> takes the bytes of the file, such as the <code>content</code> column of <code>read_files</code> in the <code>binaryFile</code> format, or a column of type FILE (also in Beta).",
+        "atr.p5": "The return is a VARIANT (a type for semi-structured data, similar to JSON):",
+        "atr.l1": "<li><strong><code>error_message</code>:</strong> null when it succeeded; the error text when it failed.</li><li><strong><code>response.duration_seconds</code>:</strong> the duration of the audio, in seconds.</li><li><strong><code>response.segments</code>:</strong> the list of segments, in time order. Each segment has <code>start</code> and <code>end</code> (in seconds), <code>speaker_id</code> and <code>text</code>.</li>",
+        "atr.p6": "Diarization (separating who speaks) is always on, with no configuration. Speakers get \"1\", \"2\", \"3\" in the order in which they first speak.",
+        "atr.h2": "What to prepare first",
+        "atr.l2": "<li><strong>The function turned on.</strong> A workspace admin turns on <strong>AI Transcribe</strong> on the Previews page.</li><li><strong>Region.</strong> The function only exists in some regions.</li><li><strong>Compute.</strong> On serverless, environment version 3 or higher, with SQL or Python.</li><li><strong>The audio files in a Unity Catalog volume.</strong> In the example: <code>/Volumes/atendimento/bruto/ligacoes/&lt;pais&gt;/&lt;dia&gt;/</code>, with <code>mx</code> and <code>cl</code> as the country.</li>",
+        "atr.h3": "Step 1: transcribe only what is new",
+        "atr.p7": "Each invocation is charged, so the load transcribes only new files or files that failed, with up to three attempts. The target table:",
+        "atr.p8": "The batch goes to a staging table, so the function runs once per file, and the MERGE copies the result:",
+        "atr.p9": "The two commands make up the SQL task of a scheduled job. <code>read_files</code> walks through the subfolders on its own.",
+        "atr.h4": "Step 2: one segment per row",
+        "atr.p10": "<code>variant_explode</code> opens the list of segments into rows:",
+        "atr.h5": "Step 3: the call becomes a row with reason and outcome",
+        "atr.p11": "The final table has one row per call. The column comments help Genie understand each field:",
+        "atr.p12": "The full text joins the segments in order, and <code>ai_classify</code> (GA since June 2026) picks the reason and the outcome from labels with descriptions:",
+        "atr.p13": "<code>array_sort</code> sorts by the first field, the position of the segment.",
+        "atr.h6": "Step 4: failures and cost in plain sight",
+        "atr.p14": "What failed, and how many times:",
+        "atr.p15": "The inference cost of the two functions is in the <code>AI_FUNCTIONS</code> product of the usage table:",
+        "atr.p16": "The compute that runs the query, warehouse or job, is charged separately.",
+        "atr.h7": "Step 5: dashboard and Genie on top of the table",
+        "atr.p17": "An AI/BI dashboard on <code>atendimento.ouro.ligacoes</code> with four charts:",
+        "atr.l3": "<li>Calls per day, stacked by reason.</li><li>Average duration by reason and country.</li><li>Outcome by reason, to find where the call ends without a solution.</li><li>Files with errors per day, read from <code>prata.transcricoes</code>, for the data team.</li>",
+        "atr.p18": "For open questions, a Genie Agent (the name of Genie Spaces since July 2026) with the same table and three instructions:",
+        "atr.l4": "<li>Reason and outcome come from AI and may be wrong.</li><li>Speaker \"1\" is whoever spoke first, not necessarily the attendant.</li><li>The duration is in minutes.</li>",
+        "atr.p19": "Example questions: \"What are the 3 most common reasons in the last week in Mexico?\", \"What is the average duration of exchange calls in Chile?\" and \"How many payment calls were left pending in December?\".",
+        "atr.see": "What you should see",
+        "atr.p20": "The result below is what the documentation describes:",
+        "atr.l5": "<li>In <code>prata.transcricoes</code>, <code>erro</code> null and a VARIANT with the duration and the list of segments for each accepted audio file.</li><li>In the segments view, one row per segment, in time order, with speakers \"1\", \"2\" and so on.</li><li>An audio file longer than 1 hour comes back with the <code>erro</code> column filled in.</li><li>In <code>motivo</code> and <code>desfecho</code>, always one of the labels passed, written the same way.</li>",
+        "atr.h8": "Points of attention",
+        "atr.l6": "<li><strong>It is Beta.</strong> It must be turned on in Previews, and behavior and limits may change until GA.</li><li><strong>Only English and Spanish.</strong> Audio in another language, Portuguese included, may come out with an inaccurate transcription.</li><li><strong>Limits per invocation.</strong> Up to 1 hour of audio and 512 MB per file, audio only (MP3, WAV, FLAC, Opus and M4A). Above that, the invocation returns an error.</li><li><strong>Speaker is not role.</strong> In a call with an IVR (the automated phone service) or a transfer, the recording may have more than two speakers.</li><li><strong>Region.</strong> In some of the regions, the function only works with cross-geography processing turned on.</li><li><strong>Reprocessing costs.</strong> Each invocation is charged again, hence the incremental load and the attempt limit.</li><li><strong>Sensitive data.</strong> Customers say ID numbers, addresses and card numbers. In the transcription, that becomes searchable text: restrict access to the tables and to Genie.</li>",
+        "atr.h9": "When not to use it",
+        "atr.l7": "<li><strong>Audio in Portuguese,</strong> while the language is not on the list.</li><li><strong>Video or recordings over 1 hour</strong> without cutting them first.</li><li><strong>Real-time transcription:</strong> the function runs in queries and batches.</li><li><strong>When you need to choose the language or turn off diarization:</strong> in the Beta, there are no options.</li>",
+        "atr.tl1": "<code>ai_transcribe</code> has been in Beta since August 2026: it turns audio into text with time and speaker, directly in SQL, and only transcribes English and Spanish.",
+        "atr.tl2": "Each invocation accepts up to 1 hour and 512 MB of audio; the incremental load avoids paying twice for the same file.",
+        "atr.tl3": "With <code>ai_classify</code> on the text, each call becomes a row with reason and outcome, ready for a dashboard and Genie, and the cost shows up in <code>AI_FUNCTIONS</code>.",
+        "atr.src": "Official sources",
+        "atr.ref2": "August 2026 release notes",
+        "atr.ref6": "AI Functions: costs",
+        "atr.ref7": "AI Functions availability by region"
+      },
+      es: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Vista previa R13, no publicado",
+        "previa.lista": "Todas las vistas previas",
+        "post.atr.t": "ai_transcribe: Del Audio de la Llamada a la Tabla Delta con SQL",
+        // prévia: fim
+        "atr.title": "ai_transcribe: Del Audio de la Llamada a la Tabla Delta con SQL — CodaFy",
+        "atr.desc": "Solo escuchas una muestra de las llamadas grabadas, pero ai_transcribe (Beta) pone el texto, el tiempo y quién habló en una tabla Delta, directo en SQL.",
+        "atr.time": "6 min de lectura",
+        "atr.p1": "Un centro de atención graba todas las llamadas, pero casi nadie las escucha. La supervisión escucha una muestra, y el motivo del contacto queda en un campo llenado con prisa.",
+        "atr.p2": "En agosto de 2026, Databricks lanzó la función SQL <code>ai_transcribe</code>, en Beta. Recibe un archivo de audio y devuelve el texto en fragmentos, con el tiempo de cada uno y quién habló. Como es SQL, la transcripción entra en el pipeline como cualquier tabla.",
+        "atr.p3": "El ejemplo es una tienda online brasileña que atiende a clientes de México y de Chile en español, porque en el Beta la función solo transcribe inglés y español.",
+        "atr.h1": "La función devuelve fragmentos con tiempo y hablante",
+        "atr.p4": "<code>ai_transcribe(content)</code> recibe los bytes del archivo, como la columna <code>content</code> de <code>read_files</code> en el formato <code>binaryFile</code>, o una columna de tipo FILE (también en Beta).",
+        "atr.p5": "El retorno es un VARIANT (tipo para datos semiestructurados, parecido a JSON):",
+        "atr.l1": "<li><strong><code>error_message</code>:</strong> nulo cuando salió bien; el texto del error cuando falló.</li><li><strong><code>response.duration_seconds</code>:</strong> la duración del audio, en segundos.</li><li><strong><code>response.segments</code>:</strong> la lista de fragmentos, en orden de tiempo. Cada fragmento tiene <code>start</code> y <code>end</code> (en segundos), <code>speaker_id</code> y <code>text</code>.</li>",
+        "atr.p6": "La diarización (separar quién habla) viene siempre activada, sin configuración. Los hablantes reciben \"1\", \"2\", \"3\" en el orden en que hablan por primera vez.",
+        "atr.h2": "Qué preparar antes",
+        "atr.l2": "<li><strong>La función activada.</strong> Un admin del workspace activa <strong>AI Transcribe</strong> en la página de Previews.</li><li><strong>Región.</strong> La función solo existe en algunas regiones.</li><li><strong>Cómputo.</strong> En serverless, entorno versión 3 o superior, con SQL o Python.</li><li><strong>Los audios en un volumen de Unity Catalog.</strong> En el ejemplo: <code>/Volumes/atendimento/bruto/ligacoes/&lt;pais&gt;/&lt;dia&gt;/</code>, con <code>mx</code> y <code>cl</code> como país.</li>",
+        "atr.h3": "Paso 1: transcribir solo lo que es nuevo",
+        "atr.p7": "Cada invocación se cobra, así que la carga transcribe solo archivos nuevos o que fallaron, con hasta tres intentos. La tabla de destino:",
+        "atr.p8": "El lote va a una tabla de apoyo, para que la función corra una vez por archivo, y el MERGE copia el resultado:",
+        "atr.p9": "Los dos comandos forman la tarea SQL de un job programado. <code>read_files</code> recorre las subcarpetas por su cuenta.",
+        "atr.h4": "Paso 2: un fragmento por fila",
+        "atr.p10": "<code>variant_explode</code> abre la lista de fragmentos en filas:",
+        "atr.h5": "Paso 3: la llamada se vuelve una fila con motivo y desenlace",
+        "atr.p11": "La tabla final tiene una fila por llamada. Los comentarios de las columnas ayudan a Genie a entender cada campo:",
+        "atr.p12": "El texto completo junta los fragmentos en orden, y <code>ai_classify</code> (GA desde junio de 2026) elige motivo y desenlace a partir de etiquetas con descripción:",
+        "atr.p13": "<code>array_sort</code> ordena por el primer campo, la posición del fragmento.",
+        "atr.h6": "Paso 4: fallas y costo a la vista",
+        "atr.p14": "Lo que falló, y cuántas veces:",
+        "atr.p15": "El costo de inferencia de las dos funciones queda en el producto <code>AI_FUNCTIONS</code> de la tabla de uso:",
+        "atr.p16": "El cómputo que ejecuta la consulta, warehouse o job, se cobra aparte.",
+        "atr.h7": "Paso 5: dashboard y Genie sobre la tabla",
+        "atr.p17": "Un dashboard AI/BI sobre <code>atendimento.ouro.ligacoes</code> con cuatro gráficos:",
+        "atr.l3": "<li>Llamadas por día, apiladas por motivo.</li><li>Duración promedio por motivo y país.</li><li>Desenlace por motivo, para encontrar dónde la llamada termina sin solución.</li><li>Archivos con error por día, leídos de <code>prata.transcricoes</code>, para el equipo de datos.</li>",
+        "atr.p18": "Para preguntas libres, un Genie Agent (el nombre de los Genie Spaces desde julio de 2026) con la misma tabla y tres instrucciones:",
+        "atr.l4": "<li>Motivo y desenlace vienen de IA y pueden equivocarse.</li><li>El hablante \"1\" es quien habló primero, no necesariamente el operador.</li><li>La duración está en minutos.</li>",
+        "atr.p19": "Preguntas de ejemplo: \"¿Cuáles son los 3 motivos más comunes de la última semana en México?\", \"¿Cuál es la duración promedio de las llamadas de cambio en Chile?\" y \"¿Cuántas llamadas de pago quedaron pendientes en diciembre?\".",
+        "atr.see": "Lo que debes ver",
+        "atr.p20": "El resultado de abajo es lo que describe la documentación:",
+        "atr.l5": "<li>En <code>prata.transcricoes</code>, <code>erro</code> nulo y un VARIANT con la duración y la lista de fragmentos para cada audio aceptado.</li><li>En la vista de segmentos, una fila por fragmento, en orden de tiempo, con hablantes \"1\", \"2\" y así sucesivamente.</li><li>Un audio de más de 1 hora vuelve con la columna <code>erro</code> llenada.</li><li>En <code>motivo</code> y <code>desfecho</code>, siempre una de las etiquetas pasadas, escrita igual.</li>",
+        "atr.h8": "Puntos de atención",
+        "atr.l6": "<li><strong>Es Beta.</strong> Hay que activarla en Previews, y el comportamiento y los límites pueden cambiar hasta el GA.</li><li><strong>Solo inglés y español.</strong> Un audio en otro idioma, portugués incluido, puede salir con una transcripción imprecisa.</li><li><strong>Límites por invocación.</strong> Hasta 1 hora de audio y 512 MB por archivo, solo audio (MP3, WAV, FLAC, Opus y M4A). Por encima de eso, la invocación devuelve error.</li><li><strong>Hablante no es rol.</strong> En una llamada con IVR (la atención electrónica) o transferencia, la grabación puede tener más de dos hablantes.</li><li><strong>Región.</strong> En parte de las regiones, la función solo funciona con el procesamiento entre geografías activado.</li><li><strong>Reprocesar cuesta.</strong> Cada invocación se cobra de nuevo, por eso la carga incremental y el límite de intentos.</li><li><strong>Datos sensibles.</strong> Los clientes dicen documento, dirección y tarjeta. En la transcripción, eso se vuelve texto buscable: restringe el acceso a las tablas y a Genie.</li>",
+        "atr.h9": "Cuándo no usarlo",
+        "atr.l7": "<li><strong>Audio en portugués,</strong> mientras el idioma no esté en la lista.</li><li><strong>Video o grabaciones de más de 1 hora</strong> sin cortarlas antes.</li><li><strong>Transcripción en tiempo real:</strong> la función corre en consultas y lotes.</li><li><strong>Cuando hay que elegir el idioma o desactivar la diarización:</strong> en el Beta, no hay opciones.</li>",
+        "atr.tl1": "<code>ai_transcribe</code> está en Beta desde agosto de 2026: transforma audio en texto con tiempo y hablante, directo en SQL, y solo transcribe inglés y español.",
+        "atr.tl2": "Cada invocación acepta hasta 1 hora y 512 MB de audio; la carga incremental evita pagar dos veces por el mismo archivo.",
+        "atr.tl3": "Con <code>ai_classify</code> sobre el texto, cada llamada se vuelve una fila con motivo y desenlace, lista para dashboard y Genie, y el costo aparece en <code>AI_FUNCTIONS</code>.",
+        "atr.src": "Fuentes oficiales",
+        "atr.ref2": "Notas de la versión de agosto de 2026",
+        "atr.ref6": "AI Functions: costos",
+        "atr.ref7": "Disponibilidad de las AI Functions por región"
+      }
+    };
+  </script>
+  <script src="../../assets/js/i18n.js"></script>
+</head>
+<body>
+
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
+        <a href="../../index.html" data-i18n="nav.home">Home</a>
+        <a href="../../sobre.html" data-i18n="nav.about">Sobre</a>
+        <a href="../../blog.html" aria-current="page">Blog</a>
+      </nav>
+      <div class="lang" data-lang-menu>
+        <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
+          <img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+          <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+        </button>
+        <ul class="lang-list" id="lang-list" role="menu" hidden>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="../../assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="../../assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+        </ul>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <article>
+      <header class="article-head">
+        <div class="wrap">
+          <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+          <p class="notice previa-faixa" role="note"><span data-i18n="previa.faixa">Prévia R13, não publicado</span><a href="index.html" data-i18n="previa.lista">Todas as prévias</a></p>
+          <!-- prévia: fim -->
+          <nav class="crumbs reveal" aria-label="Trilha" data-i18n-attr="aria-label:art.crumbs"><a href="../../blog.html">← Blog</a></nav>
+          <h1 class="reveal" data-i18n="post.atr.t">ai_transcribe: Do Áudio da Ligação à Tabela Delta com SQL</h1>
+          <div class="byline reveal">
+            <img class="avatar" src="../../assets/img/editor-96.jpg" alt="" width="42" height="42">
+            <div>
+              <strong>Jean Martins</strong>
+              <span><time datetime="2026-12-17">17 dez 2026</time> · <span data-i18n="atr.time">6 min de leitura</span></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="wrap prose-wrap">
+        <div class="prose">
+          <p data-i18n="atr.p1">Uma central de atendimento grava todas as ligações, mas quase ninguém ouve. A supervisão escuta uma amostra, e o motivo do contato fica num campo preenchido com pressa.</p>
+
+          <p data-i18n="atr.p2">Em agosto de 2026, a Databricks lançou a função SQL <code>ai_transcribe</code>, em Beta. Ela recebe um arquivo de áudio e devolve o texto em trechos, com o tempo de cada um e quem falou. Como é SQL, a transcrição entra no pipeline como qualquer tabela.</p>
+
+          <p data-i18n="atr.p3">O exemplo é uma loja online brasileira que atende clientes do México e do Chile em espanhol, porque no Beta a função só transcreve inglês e espanhol.</p>
+
+          <h2 data-i18n="atr.h1">A função devolve trechos com tempo e falante</h2>
+
+          <p data-i18n="atr.p4"><code>ai_transcribe(content)</code> recebe os bytes do arquivo, como a coluna <code>content</code> do <code>read_files</code> no formato <code>binaryFile</code>, ou uma coluna do tipo FILE (também em Beta).</p>
+
+          <p data-i18n="atr.p5">O retorno é um VARIANT (tipo para dados semiestruturados, parecido com JSON):</p>
+
+          <ol data-i18n="atr.l1"><li><strong><code>error_message</code>:</strong> nulo quando deu certo; o texto do erro quando falhou.</li><li><strong><code>response.duration_seconds</code>:</strong> a duração do áudio, em segundos.</li><li><strong><code>response.segments</code>:</strong> a lista de trechos, em ordem de tempo. Cada trecho tem <code>start</code> e <code>end</code> (em segundos), <code>speaker_id</code> e <code>text</code>.</li></ol>
+
+          <p data-i18n="atr.p6">A diarização (separar quem fala) vem sempre ligada, sem configuração. Os falantes recebem "1", "2", "3" na ordem em que falam pela primeira vez.</p>
+
+          <h2 data-i18n="atr.h2">O que preparar antes</h2>
+
+          <ol data-i18n="atr.l2"><li><strong>A função ligada.</strong> Um admin do workspace liga <strong>AI Transcribe</strong> na página de Previews.</li><li><strong>Região.</strong> A função existe só em algumas regiões.</li><li><strong>Compute.</strong> No serverless, ambiente versão 3 ou mais, com SQL ou Python.</li><li><strong>Os áudios num volume do Unity Catalog.</strong> No exemplo: <code>/Volumes/atendimento/bruto/ligacoes/&lt;pais&gt;/&lt;dia&gt;/</code>, com <code>mx</code> e <code>cl</code> como país.</li></ol>
+
+          <h2 data-i18n="atr.h3">Passo 1: transcrever só o que é novo</h2>
+
+          <p data-i18n="atr.p7">Cada chamada é cobrada, então a carga transcreve só arquivos novos ou que falharam, com até três tentativas. A tabela de destino:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">CREATE</span> <span class="tok-k">TABLE</span> <span class="tok-k">IF</span> <span class="tok-k">NOT</span> <span class="tok-k">EXISTS</span> atendimento.prata.transcricoes (
+  path          <span class="tok-k">STRING</span>,
+  pais          <span class="tok-k">STRING</span>,
+  recebido_em   <span class="tok-k">TIMESTAMP</span>,
+  tamanho_bytes <span class="tok-k">BIGINT</span>,
+  transcricao   <span class="tok-k">VARIANT</span>,
+  erro          <span class="tok-k">STRING</span>,
+  tentativas    <span class="tok-k">INT</span>,
+  transcrito_em <span class="tok-k">TIMESTAMP</span>
+);</code></pre>
+
+          <p data-i18n="atr.p8">O lote vai para uma tabela de apoio, para a função rodar uma vez por arquivo, e o MERGE copia o resultado:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">CREATE</span> <span class="tok-k">OR</span> <span class="tok-k">REPLACE</span> <span class="tok-k">TABLE</span> atendimento.prata.lote_transcricao <span class="tok-k">AS</span>
+<span class="tok-k">SELECT</span>
+  f.path,
+  regexp_extract(f.path, <span class="tok-s">'/ligacoes/([a-z]{2})/'</span>, <span class="tok-f">1</span>) <span class="tok-k">AS</span> pais,
+  f.modificationTime <span class="tok-k">AS</span> recebido_em,
+  f.length <span class="tok-k">AS</span> tamanho_bytes,
+  ai_transcribe(f.content) <span class="tok-k">AS</span> resultado
+<span class="tok-k">FROM</span> read_files(
+  <span class="tok-s">'/Volumes/atendimento/bruto/ligacoes/'</span>,
+  format =&gt; <span class="tok-s">'binaryFile'</span>,
+  fileNamePattern =&gt; <span class="tok-s">'*.{mp3,wav,flac,opus,m4a}'</span>
+) <span class="tok-k">AS</span> f
+<span class="tok-k">LEFT</span> <span class="tok-k">ANTI</span> <span class="tok-k">JOIN</span> atendimento.prata.transcricoes <span class="tok-k">AS</span> t
+  <span class="tok-k">ON</span> t.path = f.path
+ <span class="tok-k">AND</span> (t.erro <span class="tok-k">IS</span> <span class="tok-k">NULL</span> <span class="tok-k">OR</span> t.tentativas &gt;= <span class="tok-f">3</span>)
+<span class="tok-k">WHERE</span> f.length &lt;= <span class="tok-f">512</span> * <span class="tok-f">1024</span> * <span class="tok-f">1024</span>;
+
+<span class="tok-k">MERGE</span> <span class="tok-k">INTO</span> atendimento.prata.transcricoes <span class="tok-k">AS</span> t
+<span class="tok-k">USING</span> atendimento.prata.lote_transcricao <span class="tok-k">AS</span> l
+<span class="tok-k">ON</span> t.path = l.path
+<span class="tok-k">WHEN</span> <span class="tok-k">MATCHED</span> <span class="tok-k">THEN</span> <span class="tok-k">UPDATE</span> <span class="tok-k">SET</span>
+  transcricao   = l.resultado,
+  erro          = l.resultado:error_message::<span class="tok-k">STRING</span>,
+  tentativas    = t.tentativas + <span class="tok-f">1</span>,
+  transcrito_em = current_timestamp()
+<span class="tok-k">WHEN</span> <span class="tok-k">NOT</span> <span class="tok-k">MATCHED</span> <span class="tok-k">THEN</span> <span class="tok-k">INSERT</span>
+  (path, pais, recebido_em, tamanho_bytes, transcricao, erro, tentativas, transcrito_em)
+<span class="tok-k">VALUES</span>
+  (l.path, l.pais, l.recebido_em, l.tamanho_bytes, l.resultado,
+   l.resultado:error_message::<span class="tok-k">STRING</span>, <span class="tok-f">1</span>, current_timestamp());</code></pre>
+
+          <p data-i18n="atr.p9">Os dois comandos formam a tarefa SQL de um job agendado. O <code>read_files</code> percorre as subpastas sozinho.</p>
+
+          <h2 data-i18n="atr.h4">Passo 2: um trecho por linha</h2>
+
+          <p data-i18n="atr.p10">A <code>variant_explode</code> abre a lista de trechos em linhas:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">CREATE</span> <span class="tok-k">OR</span> <span class="tok-k">REPLACE</span> <span class="tok-k">VIEW</span> atendimento.prata.segmentos <span class="tok-k">AS</span>
+<span class="tok-k">SELECT</span>
+  t.path,
+  t.pais,
+  s.pos                       <span class="tok-k">AS</span> ordem,
+  s.value:start::<span class="tok-k">DOUBLE</span>       <span class="tok-k">AS</span> inicio_s,
+  s.value:end::<span class="tok-k">DOUBLE</span>         <span class="tok-k">AS</span> fim_s,
+  s.value:speaker_id::<span class="tok-k">STRING</span>  <span class="tok-k">AS</span> falante,
+  s.value:text::<span class="tok-k">STRING</span>        <span class="tok-k">AS</span> texto
+<span class="tok-k">FROM</span> atendimento.prata.transcricoes <span class="tok-k">AS</span> t,
+  <span class="tok-k">LATERAL</span> variant_explode(t.transcricao:response.segments) <span class="tok-k">AS</span> s
+<span class="tok-k">WHERE</span> t.erro <span class="tok-k">IS</span> <span class="tok-k">NULL</span>;</code></pre>
+
+          <h2 data-i18n="atr.h5">Passo 3: a ligação vira linha com motivo e desfecho</h2>
+
+          <p data-i18n="atr.p11">A tabela final tem uma linha por ligação. Os comentários das colunas ajudam o Genie a entender cada campo:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">CREATE</span> <span class="tok-k">TABLE</span> <span class="tok-k">IF</span> <span class="tok-k">NOT</span> <span class="tok-k">EXISTS</span> atendimento.ouro.ligacoes (
+  path           <span class="tok-k">STRING</span>,
+  pais           <span class="tok-k">STRING</span>  <span class="tok-k">COMMENT</span> <span class="tok-s">'mx = México, cl = Chile'</span>,
+  dia            <span class="tok-k">DATE</span>,
+  duracao_min    <span class="tok-k">DOUBLE</span>  <span class="tok-k">COMMENT</span> <span class="tok-s">'Duração da gravação, em minutos'</span>,
+  falantes       <span class="tok-k">INT</span>     <span class="tok-k">COMMENT</span> <span class="tok-s">'Pessoas distintas detectadas no áudio'</span>,
+  motivo         <span class="tok-k">STRING</span>  <span class="tok-k">COMMENT</span> <span class="tok-s">'Motivo do contato, classificado por IA'</span>,
+  desfecho       <span class="tok-k">STRING</span>  <span class="tok-k">COMMENT</span> <span class="tok-s">'Como a ligação terminou, classificado por IA'</span>,
+  texto_completo <span class="tok-k">STRING</span>  <span class="tok-k">COMMENT</span> <span class="tok-s">'Transcrição em espanhol, com o falante entre colchetes'</span>
+);</code></pre>
+
+          <p data-i18n="atr.p12">O texto completo junta os trechos na ordem, e a <code>ai_classify</code> (GA desde junho de 2026) escolhe motivo e desfecho a partir de rótulos com descrição:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">INSERT</span> <span class="tok-k">INTO</span> atendimento.ouro.ligacoes
+<span class="tok-k">WITH</span> novas <span class="tok-k">AS</span> (
+  <span class="tok-k">SELECT</span>
+    s.path,
+    count(<span class="tok-k">DISTINCT</span> s.falante) <span class="tok-k">AS</span> falantes,
+    array_join(
+      transform(
+        array_sort(collect_list(named_struct(
+          <span class="tok-s">'ordem'</span>, s.ordem,
+          <span class="tok-s">'linha'</span>, concat(<span class="tok-s">'['</span>, s.falante, <span class="tok-s">'] '</span>, s.texto)))),
+        x -&gt; x.linha),
+      chr(<span class="tok-f">10</span>)) <span class="tok-k">AS</span> texto_completo
+  <span class="tok-k">FROM</span> atendimento.prata.segmentos <span class="tok-k">AS</span> s
+  <span class="tok-k">LEFT</span> <span class="tok-k">ANTI</span> <span class="tok-k">JOIN</span> atendimento.ouro.ligacoes <span class="tok-k">AS</span> o <span class="tok-k">ON</span> o.path = s.path
+  <span class="tok-k">GROUP</span> <span class="tok-k">BY</span> s.path
+),
+classificadas <span class="tok-k">AS</span> (
+  <span class="tok-k">SELECT</span>
+    t.path,
+    t.pais,
+    to_date(t.recebido_em) <span class="tok-k">AS</span> dia,
+    round(t.transcricao:response.duration_seconds::<span class="tok-k">DOUBLE</span> / <span class="tok-f">60</span>, <span class="tok-f">1</span>) <span class="tok-k">AS</span> duracao_min,
+    n.falantes,
+    n.texto_completo,
+    ai_classify(
+      n.texto_completo,
+      <span class="tok-s">'{"entrega": "Atraso, rastreio ou extravio do pedido",
+        "troca_devolucao": "Troca, devolução ou reembolso",
+        "pagamento": "Cobrança, cartão ou estorno",
+        "produto": "Defeito, dúvida de uso ou especificação",
+        "outro": "Assunto fora dos anteriores"}'</span>,
+      <span class="tok-k">MAP</span>(<span class="tok-s">'version'</span>, <span class="tok-s">'2.1'</span>, <span class="tok-s">'instructions'</span>,
+          <span class="tok-s">'Ligação de atendimento de uma loja online, transcrita em espanhol. Classifique o motivo principal do contato.'</span>)
+    ) <span class="tok-k">AS</span> motivo_ia,
+    ai_classify(
+      n.texto_completo,
+      <span class="tok-s">'{"resolvido": "O problema foi resolvido na ligação",
+        "pendente": "Ficou um retorno, protocolo ou prazo combinado",
+        "sem_solucao": "O cliente encerrou sem solução"}'</span>,
+      <span class="tok-k">MAP</span>(<span class="tok-s">'version'</span>, <span class="tok-s">'2.1'</span>, <span class="tok-s">'instructions'</span>,
+          <span class="tok-s">'Ligação de atendimento, transcrita em espanhol. Classifique como a ligação terminou.'</span>)
+    ) <span class="tok-k">AS</span> desfecho_ia
+  <span class="tok-k">FROM</span> atendimento.prata.transcricoes <span class="tok-k">AS</span> t
+  <span class="tok-k">JOIN</span> novas <span class="tok-k">AS</span> n <span class="tok-k">ON</span> n.path = t.path
+)
+<span class="tok-k">SELECT</span>
+  path, pais, dia, duracao_min, falantes,
+  motivo_ia:response[<span class="tok-f">0</span>].value::<span class="tok-k">STRING</span>   <span class="tok-k">AS</span> motivo,
+  desfecho_ia:response[<span class="tok-f">0</span>].value::<span class="tok-k">STRING</span> <span class="tok-k">AS</span> desfecho,
+  texto_completo
+<span class="tok-k">FROM</span> classificadas;</code></pre>
+
+          <p data-i18n="atr.p13">O <code>array_sort</code> ordena pelo primeiro campo, a posição do trecho.</p>
+
+          <h2 data-i18n="atr.h6">Passo 4: falhas e custo à vista</h2>
+
+          <p data-i18n="atr.p14">O que falhou, e quantas vezes:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">SELECT</span> pais, erro, count(*) <span class="tok-k">AS</span> arquivos, max(tentativas) <span class="tok-k">AS</span> tentativas
+<span class="tok-k">FROM</span> atendimento.prata.transcricoes
+<span class="tok-k">WHERE</span> erro <span class="tok-k">IS</span> <span class="tok-k">NOT</span> <span class="tok-k">NULL</span>
+<span class="tok-k">GROUP</span> <span class="tok-k">BY</span> <span class="tok-k">ALL</span>
+<span class="tok-k">ORDER</span> <span class="tok-k">BY</span> arquivos <span class="tok-k">DESC</span>;</code></pre>
+
+          <p data-i18n="atr.p15">O custo de inferência das duas funções fica no produto <code>AI_FUNCTIONS</code> da tabela de uso:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">SELECT</span>
+  usage_date,
+  product_features.ai_functions.ai_function <span class="tok-k">AS</span> funcao,
+  sum(usage_quantity) <span class="tok-k">AS</span> dbus
+<span class="tok-k">FROM</span> system.billing.usage
+<span class="tok-k">WHERE</span> billing_origin_product = <span class="tok-s">'AI_FUNCTIONS'</span>
+  <span class="tok-k">AND</span> usage_date &gt;= current_date() - <span class="tok-f">30</span>
+<span class="tok-k">GROUP</span> <span class="tok-k">BY</span> <span class="tok-k">ALL</span>
+<span class="tok-k">ORDER</span> <span class="tok-k">BY</span> usage_date <span class="tok-k">DESC</span>, dbus <span class="tok-k">DESC</span>;</code></pre>
+
+          <p data-i18n="atr.p16">O compute que roda a consulta, warehouse ou job, é cobrado à parte.</p>
+
+          <h2 data-i18n="atr.h7">Passo 5: dashboard e Genie em cima da tabela</h2>
+
+          <p data-i18n="atr.p17">Um dashboard AI/BI sobre <code>atendimento.ouro.ligacoes</code> com quatro gráficos:</p>
+
+          <ol data-i18n="atr.l3"><li>Ligações por dia, empilhadas por motivo.</li><li>Duração média por motivo e país.</li><li>Desfecho por motivo, para achar onde a ligação termina sem solução.</li><li>Arquivos com erro por dia, lidos de <code>prata.transcricoes</code>, para o time de dados.</li></ol>
+
+          <p data-i18n="atr.p18">Para perguntas livres, um Genie Agent (o nome dos Genie Spaces desde julho de 2026) com a mesma tabela e três instruções:</p>
+
+          <ol data-i18n="atr.l4"><li>Motivo e desfecho vêm de IA e podem errar.</li><li>O falante "1" é quem falou primeiro, não necessariamente o atendente.</li><li>A duração está em minutos.</li></ol>
+
+          <p data-i18n="atr.p19">Perguntas de exemplo: "Quais os 3 motivos mais comuns na última semana no México?", "Qual a duração média das ligações de troca no Chile?" e "Quantas ligações de pagamento ficaram pendentes em dezembro?".</p>
+
+          <h2 data-i18n="atr.see">O que você deve ver</h2>
+
+          <p data-i18n="atr.p20">O resultado abaixo é o que a documentação descreve:</p>
+
+          <ol data-i18n="atr.l5"><li>Em <code>prata.transcricoes</code>, <code>erro</code> nulo e um VARIANT com a duração e a lista de trechos para cada áudio aceito.</li><li>Na view de segmentos, uma linha por trecho, em ordem de tempo, com falantes "1", "2" e assim por diante.</li><li>Um áudio com mais de 1 hora volta com a coluna <code>erro</code> preenchida.</li><li>Em <code>motivo</code> e <code>desfecho</code>, sempre um dos rótulos passados, escrito igual.</li></ol>
+
+          <h2 data-i18n="atr.h8">Pontos de atenção</h2>
+
+          <ol data-i18n="atr.l6"><li><strong>É Beta.</strong> Precisa ser ligada em Previews, e comportamento e limites podem mudar até o GA.</li><li><strong>Só inglês e espanhol.</strong> Áudio em outro idioma, português incluído, pode sair com transcrição imprecisa.</li><li><strong>Limites por chamada.</strong> Até 1 hora de áudio e 512 MB por arquivo, só áudio (MP3, WAV, FLAC, Opus e M4A). Acima disso, a chamada devolve erro.</li><li><strong>Falante não é papel.</strong> Numa ligação com URA (o atendimento eletrônico) ou transferência, a gravação pode ter mais de dois falantes.</li><li><strong>Região.</strong> Em parte das regiões, a função só funciona com o processamento entre geografias ligado.</li><li><strong>Reprocessar custa.</strong> Cada chamada é cobrada de novo, por isso a carga incremental e o limite de tentativas.</li><li><strong>Dados sensíveis.</strong> Clientes falam documento, endereço e cartão. Na transcrição, isso vira texto pesquisável: restrinja o acesso às tabelas e ao Genie.</li></ol>
+
+          <h2 data-i18n="atr.h9">Quando não usar</h2>
+
+          <ol data-i18n="atr.l7"><li><strong>Áudio em português,</strong> enquanto o idioma não estiver na lista.</li><li><strong>Vídeo ou gravações acima de 1 hora</strong> sem cortar antes.</li><li><strong>Transcrição em tempo real:</strong> a função roda em consultas e lotes.</li><li><strong>Quando é preciso escolher idioma ou desligar a diarização:</strong> no Beta, não há opções.</li></ol>
+
+          <h2><span data-i18n="art.sum">Resumo</span> <span class="h-aside">(<abbr class="tip" tabindex="0" data-tip="Do inglês “Too Long; Didn’t Read”: longo demais, não li. É o resumo para quem tem pressa." data-i18n-attr="data-tip:art.sum.tip">TL;DR</abbr>)</span></h2>
+
+          <div class="tldr">
+            <div data-i18n="atr.tl1">A <code>ai_transcribe</code> está em Beta desde agosto de 2026: transforma áudio em texto com tempo e falante, direto em SQL, e só transcreve inglês e espanhol.</div>
+            <div data-i18n="atr.tl2">Cada chamada aceita até 1 hora e 512 MB de áudio; a carga incremental evita pagar duas vezes pelo mesmo arquivo.</div>
+            <div data-i18n="atr.tl3">Com a <code>ai_classify</code> sobre o texto, cada ligação vira uma linha com motivo e desfecho, pronta para dashboard e Genie, e o custo aparece em <code>AI_FUNCTIONS</code>.</div>
+          </div>
+
+          <h2 data-i18n="atr.src">Fontes oficiais</h2>
+
+          <ul class="refs">
+            <li><a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_transcribe" rel="noopener" target="_blank">ai_transcribe function</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/august#ai_transcribe-function-beta" rel="noopener" target="_blank" data-i18n="atr.ref2">Release notes de agosto de 2026</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_classify" rel="noopener" target="_blank">ai_classify function</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/read_files" rel="noopener" target="_blank">read_files table-valued function</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/variant_explode" rel="noopener" target="_blank">variant_explode table-valued function</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/large-language-models/ai-functions#costs" rel="noopener" target="_blank" data-i18n="atr.ref6">AI Functions: custos</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/resources/feature-region-support#ai-functions-aws" rel="noopener" target="_blank" data-i18n="atr.ref7">Disponibilidade das AI Functions por região</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/genie-agents/" rel="noopener" target="_blank">Genie Agents</a></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

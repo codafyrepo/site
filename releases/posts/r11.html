@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-previa>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <style>
+    .previa-faixa { display: flex; flex-wrap: wrap; gap: 4px 12px; width: fit-content; max-width: 100%; margin: 0 0 22px; border-color: var(--pink); color: var(--ink-2); }
+    .previa-faixa a { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; }
+  </style>
+  <!-- prévia: fim -->
+  <title data-i18n="adc.title">ai_decide: Triagem de Chamados com Probabilidade em SQL — CodaFy</title>
+  <meta name="description" content="Sua triagem de chamados devolve só um rótulo, mas o ai_decide diz quanto confiar nele: equipe, escalonamento e urgência com probabilidade, em SQL." data-i18n-attr="content:adc.desc">
+  <meta name="author" content="Jean Martins">
+  <meta name="theme-color" content="#F3F2F5">
+  <link rel="icon" href="../../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script>
+    // Textos deste post em inglês e espanhol (o português fica no HTML). Ver assets/js/i18n.js.
+    window.CODAFY_I18N = {
+      en: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Preview R11, not published",
+        "previa.lista": "All previews",
+        "post.adc.t": "ai_decide: Ticket Triage with Probability in SQL",
+        // prévia: fim
+        "adc.title": "ai_decide: Ticket Triage with Probability in SQL — CodaFy",
+        "adc.desc": "Your ticket triage returns only a label, but ai_decide tells you how much to trust it: team, escalation and urgency with probability, in SQL.",
+        "adc.time": "8 min read",
+        "adc.p1": "Every support queue has the same question at 8 in the morning: which ticket goes to which team, which one needs someone now and which one can wait. A rule with <code>LIKE '%boleto%'</code> fails on the first message written a different way. And a classifier that returns only the label does not tell you when you can trust it.",
+        "adc.p2": "In November 2026, the <code>ai_decide</code> function became generally available (GA) in Databricks SQL. It answers several questions about the same text in a single call, and each answer comes with a probability.",
+        "adc.p3": "Next: the three question types, the difference from <code>ai_classify</code>, a complete example of ticket triage in Portuguese, the dashboard and the Genie space on top of the result, and a second use in DataOps.",
+        "adc.h1": "Three question types in a single call",
+        "adc.p4": "<code>ai_decide</code> takes a content, called <code>state</code>, and a set of questions. All questions look at the same content, and the types can be mixed:",
+        "adc.t1": "<thead><tr><th>Type</th><th>Question it answers</th><th>What it returns</th></tr></thead><tbody><tr><td><code>noul</code></td><td>\"Is this true?\"</td><td><code>probability</code>, from 0 to 1</td></tr><tr><td><code>choice</code></td><td>\"Which of these options?\" (from 1 to 255 options)</td><td><code>choice</code>, the most likely option, <code>probabilities</code> of each option and <code>confidence</code></td></tr><tr><td><code>score</code></td><td>\"Where does it sit on this scale?\" (from 2 to 10 levels, from lowest to highest)</td><td><code>score</code>, the average of the levels weighted by probability, <code>probabilities</code>, <code>legend</code> and <code>confidence</code></td></tr></tbody>",
+        "adc.p5": "<code>confidence</code> goes from 0 to 1 and says how much the content supports the answer. It is what lets you send to a person what the model cannot decide well.",
+        "adc.p6": "The content can be text, JSON or an image from a Unity Catalog volume. The current syntax is version 2.0, which must be requested explicitly with <code>options =&gt; map('version', '2.0')</code>.",
+        "adc.h2": "ai_decide or ai_classify",
+        "adc.p7": "Both functions classify text, but they solve different problems:",
+        "adc.t2": "<thead><tr><th></th><th><code>ai_decide</code></th><th><code>ai_classify</code> (version 2.1)</th></tr></thead><tbody><tr><td>Questions per call</td><td>Several, of different types</td><td>One classification</td></tr><tr><td>Output</td><td>Probability of each option, score on a scale, yes/no with probability</td><td>Label (or several, in multi-label mode), with optional confidence score and rationale</td></tr><tr><td>Options</td><td>Up to 255 per question</td><td>Up to 500 labels</td></tr><tr><td>Input</td><td>Text, JSON and images, in the same call</td><td>Text or the output of another AI function, such as <code>ai_parse_document</code></td></tr></tbody>",
+        "adc.p8": "Use <code>ai_classify</code> when the question is only \"which category\" and the list is large. Use <code>ai_decide</code> when the decision has more than one question or when you need the probability to set a threshold.",
+        "adc.h3": "Example: ticket triage for an online store",
+        "adc.p9": "The data is fictitious. The source table stores the ticket as it arrived:",
+        "adc.p10": "The target table receives only what matters for routing:",
+        "adc.p11": "The query below asks the three questions at once and writes only the tickets that have not yet gone through triage. The ticket text goes in as a <code>text</code> part; the channel and the plan, as a <code>json</code> part:",
+        "adc.p12": "With the triage written, routing is plain SQL. The thresholds of 0.6 for confidence and 0.8 for escalation are starting points, to be calibrated with your tickets:",
+        "adc.h4": "Run it every day, with reprocessing of failures",
+        "adc.p13": "To run the triage from time to time, put the two commands below in a SQL task of a Lakeflow Jobs job, in this order. The first deletes the rows that failed, so the triage query picks them up again:",
+        "adc.h5": "A dashboard for the coordination team and a Genie space for the questions",
+        "adc.p14": "The <code>chamados_triagem</code> table serves as the base for an AI/BI dashboard. This dataset shows volume, average confidence, human review and errors by day and team:",
+        "adc.p15": "If the average confidence drops from one week to the next, the tickets changed, for example with a new product, and the criteria of the questions need review. It is a quality alert that the label alone does not give.",
+        "adc.p16": "For those who prefer to ask, create a Genie space with the <code>chamados</code> and <code>chamados_triagem</code> tables and a text instruction that defines the terms: \"human review is confianca_equipe below 0.6; an escalated ticket is prob_escalar from 0.8 up\". The coordination team can then ask \"How many billing tickets were escalated yesterday?\" or \"Which team had the most human review this week?\", and Genie answers from the table.",
+        "adc.h6": "Another use: triage of job failures",
+        "adc.p17": "The same pattern works for DataOps. In a fictitious table <code>ops.monitor.falhas_jobs</code>, with the job name and the error message, two questions help decide who looks first:",
+        "adc.p18": "Failures with a high probability of being transient can go to a new run; permission ones, straight to whoever manages access.",
+        "adc.p19": "<code>ai_decide</code> is also in the AI Function operator of Lakeflow Designer, in Beta since October 2026, for those who build the flow on screen instead of writing SQL.",
+        "adc.see": "What you should see",
+        "adc.p20": "The result below is what the documentation describes:",
+        "adc.l1": "<li>A <code>decisao</code> column of type <code>VARIANT</code> with three fields: <code>response</code>, <code>metadata</code> and <code>error_message</code>.</li><li>In <code>response.answers</code>, one entry per question, with the same name used in <code>questions</code> (<code>equipe</code>, <code>escalar</code>, <code>urgencia</code>).</li><li>In <code>equipe</code>, the chosen option, the probability of each of the four options, adding up to 1, and the confidence.</li><li>In <code>escalar</code>, a number from 0 to 1. In <code>urgencia</code>, a number that can be fractional, from 0 to 2, and the legend with the three levels.</li><li>In <code>metadata.version</code>, the value <code>2.0</code>, and <code>error_message</code> null. When the call fails, <code>response</code> comes back null and <code>error_message</code> explains why.</li><li>Answers that may vary slightly between runs with the same text.</li>",
+        "adc.h7": "Points of attention",
+        "adc.l2": "<li><strong>Ask for version 2.0.</strong> The 1.0 syntax, from the Beta phase, stops being accepted in February 2027. Without <code>map('version', '2.0')</code>, old queries will stop working.</li><li><strong>The questions are the same for every row.</strong> <code>questions</code> is constant in the query; what changes per row is <code>state</code>.</li><li><strong>The score is an average, not a level.</strong> A <code>score</code> of 1.5 is neither level \"1\" nor \"2\": it is the weighted average. To show the most likely level, use the highest value of <code>probabilities</code>.</li><li><strong>Compute requirements.</strong> The function does not run on Databricks SQL Classic and requires Databricks Runtime 15.4 LTS or newer; Databricks has already announced that AI Functions will require 17.3 LTS and recommends 18.2 or newer.</li><li><strong>Available only in some regions.</strong> Images require the <code>FILE</code> preview, up to five per row and up to 4 MiB each.</li><li><strong>The jobs AI Function task does not cover ai_decide.</strong> That task (Beta) schedules <code>ai_parse_document</code>, <code>ai_extract</code> and <code>ai_classify</code>. For <code>ai_decide</code>, use a SQL task, as in the example.</li><li><strong>Language.</strong> The documentation does not mention language, and its examples are in English. Instructions and criteria in Portuguese need to be validated with real tickets before routing without review.</li><li><strong>Cost.</strong> The query compute is always charged, and task-specific AI functions have a separate inference cost. The function page points to Databricks SQL pricing and does not give a value per call.</li>",
+        "adc.h8": "When not to use it",
+        "adc.l3": "<li><strong>When a field solves it.</strong> If the form already has \"reason for contact\", a SQL rule is cheaper and always the same.</li><li><strong>When the list of options goes over 255.</strong> <code>ai_classify</code> accepts up to 500 labels.</li><li><strong>When you need text, not a decision.</strong> To extract fields, use <code>ai_extract</code>; for a rationale per label, <code>ai_classify</code> 2.1 with <code>enableRationales</code>; for a free-form answer, <code>ai_query</code>.</li>",
+        "adc.tl1": "Since November 2026, <code>ai_decide</code> is GA: in one SQL call, it answers yes/no, choice and scale questions about the same text, JSON or image.",
+        "adc.tl2": "Each answer brings a probability and, for choice and scale questions, confidence, which lets you send to human review only what the model does not decide well.",
+        "adc.tl3": "Use version 2.0 explicitly: the 1.0 syntax stops being accepted in February 2027.",
+        "adc.src": "Official sources",
+        "adc.ref4": "November 2026 release notes: ai_decide GA",
+        "adc.ref5": "October 2026 release notes: Lakeflow Designer",
+        "adc.ref6": "What's coming: end of the ai_decide 1.0 syntax"
+      },
+      es: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Vista previa R11, no publicado",
+        "previa.lista": "Todas las vistas previas",
+        "post.adc.t": "ai_decide: Triaje de Tickets con Probabilidad en SQL",
+        // prévia: fim
+        "adc.title": "ai_decide: Triaje de Tickets con Probabilidad en SQL — CodaFy",
+        "adc.desc": "Tu triaje de tickets devuelve solo una etiqueta, pero ai_decide dice cuánto confiar en ella: equipo, escalamiento y urgencia con probabilidad, en SQL.",
+        "adc.time": "8 min de lectura",
+        "adc.p1": "Toda cola de soporte tiene la misma duda a las 8 de la mañana: qué ticket va a qué equipo, cuál necesita a alguien ahora y cuál puede esperar. Una regla con <code>LIKE '%boleto%'</code> falla en el primer mensaje escrito de otra forma. Y un clasificador que devuelve solo la etiqueta no dice cuándo puedes confiar en él.",
+        "adc.p2": "En noviembre de 2026, la función <code>ai_decide</code> quedó disponible para todos (GA) en Databricks SQL. Responde varias preguntas sobre el mismo texto en una sola llamada, y cada respuesta viene con probabilidad.",
+        "adc.p3": "A continuación: los tres tipos de pregunta, la diferencia con <code>ai_classify</code>, un ejemplo completo de triaje de tickets en portugués, el panel y el espacio de Genie sobre el resultado, y un segundo uso en DataOps.",
+        "adc.h1": "Tres tipos de pregunta en una sola llamada",
+        "adc.p4": "<code>ai_decide</code> recibe un contenido, llamado <code>state</code>, y un conjunto de preguntas. Todas las preguntas miran el mismo contenido, y los tipos se pueden mezclar:",
+        "adc.t1": "<thead><tr><th>Tipo</th><th>Pregunta que responde</th><th>Lo que devuelve</th></tr></thead><tbody><tr><td><code>noul</code></td><td>\"¿Esto es verdad?\"</td><td><code>probability</code>, de 0 a 1</td></tr><tr><td><code>choice</code></td><td>\"¿Cuál de estas opciones?\" (de 1 a 255 opciones)</td><td><code>choice</code>, la opción más probable, <code>probabilities</code> de cada opción y <code>confidence</code></td></tr><tr><td><code>score</code></td><td>\"¿Dónde queda en esta escala?\" (de 2 a 10 niveles, del menor al mayor)</td><td><code>score</code>, el promedio de los niveles ponderado por la probabilidad, <code>probabilities</code>, <code>legend</code> y <code>confidence</code></td></tr></tbody>",
+        "adc.p5": "<code>confidence</code> va de 0 a 1 y dice cuánto sostiene el contenido la respuesta. Es lo que permite mandar a una persona lo que el modelo no logra decidir bien.",
+        "adc.p6": "El contenido puede ser texto, JSON o una imagen de un volumen de Unity Catalog. La sintaxis actual es la versión 2.0, que hay que pedir de forma explícita con <code>options =&gt; map('version', '2.0')</code>.",
+        "adc.h2": "ai_decide o ai_classify",
+        "adc.p7": "Las dos funciones clasifican texto, pero resuelven problemas diferentes:",
+        "adc.t2": "<thead><tr><th></th><th><code>ai_decide</code></th><th><code>ai_classify</code> (versión 2.1)</th></tr></thead><tbody><tr><td>Preguntas por llamada</td><td>Varias, de tipos diferentes</td><td>Una clasificación</td></tr><tr><td>Salida</td><td>Probabilidad de cada opción, nota en escala, sí/no con probabilidad</td><td>Etiqueta (o varias, en modo multietiqueta), con puntuación de confianza y justificación opcionales</td></tr><tr><td>Opciones</td><td>Hasta 255 por pregunta</td><td>Hasta 500 etiquetas</td></tr><tr><td>Entrada</td><td>Texto, JSON e imágenes, en la misma llamada</td><td>Texto o la salida de otra función de IA, como <code>ai_parse_document</code></td></tr></tbody>",
+        "adc.p8": "Usa <code>ai_classify</code> cuando la pregunta es solo \"qué categoría\" y la lista es grande. Usa <code>ai_decide</code> cuando la decisión tiene más de una pregunta o cuando necesitas la probabilidad para definir un umbral.",
+        "adc.h3": "Ejemplo: triaje de tickets de una tienda online",
+        "adc.p9": "Los datos son ficticios. La tabla de origen guarda el ticket como llegó:",
+        "adc.p10": "La tabla de destino recibe solo lo que interesa para enrutar:",
+        "adc.p11": "La consulta de abajo hace las tres preguntas a la vez y graba solo los tickets que todavía no pasaron por el triaje. El texto del ticket entra como parte <code>text</code>; el canal y el plan, como parte <code>json</code>:",
+        "adc.p12": "Con el triaje grabado, el enrutamiento es SQL común. El umbral de 0,6 para la confianza y el de 0,8 para escalar son puntos de partida, a calibrar con tus tickets:",
+        "adc.h4": "Ejecutar todos los días, con reproceso de fallas",
+        "adc.p13": "Para ejecutar el triaje cada cierto tiempo, pon los dos comandos de abajo en una tarea SQL de un job de Lakeflow Jobs, en este orden. El primero borra las filas que fallaron, para que la consulta de triaje las tome de nuevo:",
+        "adc.h5": "Un panel para la coordinación y un espacio de Genie para las preguntas",
+        "adc.p14": "La tabla <code>chamados_triagem</code> sirve de base para un dashboard de AI/BI. Este conjunto de datos muestra volumen, confianza promedio, revisión humana y errores por día y equipo:",
+        "adc.p15": "Si la confianza promedio cae de una semana a otra, los tickets cambiaron, por ejemplo con un producto nuevo, y los criterios de las preguntas necesitan revisión. Es una alerta de calidad que la etiqueta sola no da.",
+        "adc.p16": "Para quien prefiere preguntar, crea un espacio de Genie con las tablas <code>chamados</code> y <code>chamados_triagem</code> y una instrucción de texto que defina los términos: \"revisión humana es confianca_equipe por debajo de 0,6; ticket escalado es prob_escalar a partir de 0,8\". La coordinación puede entonces preguntar \"¿Cuántos tickets de cobranza se escalaron ayer?\" o \"¿Qué equipo tuvo más revisión humana esta semana?\", y Genie responde a partir de la tabla.",
+        "adc.h6": "Otro uso: triaje de fallas de jobs",
+        "adc.p17": "El mismo patrón sirve para DataOps. En una tabla ficticia <code>ops.monitor.falhas_jobs</code>, con el nombre del job y el mensaje de error, dos preguntas ayudan a decidir quién mira primero:",
+        "adc.p18": "Las fallas con probabilidad alta de ser transitorias pueden ir a una nueva ejecución; las de permisos, directo a quien administra el acceso.",
+        "adc.p19": "<code>ai_decide</code> también está en el operador AI Function de Lakeflow Designer, en Beta desde octubre de 2026, para quien arma el flujo en la pantalla en vez de escribir SQL.",
+        "adc.see": "Lo que debes ver",
+        "adc.p20": "El resultado de abajo es lo que describe la documentación:",
+        "adc.l1": "<li>Una columna <code>decisao</code> de tipo <code>VARIANT</code> con tres campos: <code>response</code>, <code>metadata</code> y <code>error_message</code>.</li><li>En <code>response.answers</code>, una entrada para cada pregunta, con el mismo nombre usado en <code>questions</code> (<code>equipe</code>, <code>escalar</code>, <code>urgencia</code>).</li><li>En <code>equipe</code>, la opción elegida, la probabilidad de cada una de las cuatro opciones, que suman 1, y la confianza.</li><li>En <code>escalar</code>, un número de 0 a 1. En <code>urgencia</code>, un número que puede ser fraccionario, de 0 a 2, y la leyenda con los tres niveles.</li><li>En <code>metadata.version</code>, el valor <code>2.0</code>, y <code>error_message</code> nulo. Cuando la llamada falla, <code>response</code> viene nulo y <code>error_message</code> explica el motivo.</li><li>Respuestas que pueden variar un poco entre ejecuciones con el mismo texto.</li>",
+        "adc.h7": "Puntos de atención",
+        "adc.l2": "<li><strong>Pide la versión 2.0.</strong> La sintaxis 1.0, de la fase Beta, deja de aceptarse en febrero de 2027. Sin <code>map('version', '2.0')</code>, las consultas antiguas van a dejar de funcionar.</li><li><strong>Las preguntas son las mismas para todas las filas.</strong> <code>questions</code> es constante en la consulta; lo que cambia por fila es <code>state</code>.</li><li><strong>La nota es un promedio, no un nivel.</strong> Un <code>score</code> de 1,5 no es el nivel \"1\" ni el \"2\": es el promedio ponderado. Para mostrar el nivel más probable, usa el mayor valor de <code>probabilities</code>.</li><li><strong>Requisitos de cómputo.</strong> La función no corre en Databricks SQL Classic y exige Databricks Runtime 15.4 LTS o más nuevo; Databricks ya anunció que las AI Functions van a exigir el 17.3 LTS y recomienda el 18.2 o más nuevo.</li><li><strong>Disponible solo en algunas regiones.</strong> Las imágenes exigen la vista previa de <code>FILE</code>, hasta cinco por fila y hasta 4 MiB cada una.</li><li><strong>La tarea AI Function de los jobs no cubre ai_decide.</strong> Esa tarea (Beta) agenda <code>ai_parse_document</code>, <code>ai_extract</code> y <code>ai_classify</code>. Para <code>ai_decide</code>, usa una tarea SQL, como en el ejemplo.</li><li><strong>Idioma.</strong> La documentación no habla de idioma, y sus ejemplos están en inglés. Las instrucciones y los criterios en portugués tienen que validarse con tickets reales antes de enrutar sin revisión.</li><li><strong>Costo.</strong> El cómputo de la consulta siempre se cobra, y las funciones de IA específicas de tarea tienen costo de inferencia aparte. La página de la función remite a los precios de Databricks SQL y no trae un valor por llamada.</li>",
+        "adc.h8": "Cuándo no usarlo",
+        "adc.l3": "<li><strong>Cuando un campo lo resuelve.</strong> Si el formulario ya tiene \"motivo del contacto\", una regla en SQL es más barata y siempre igual.</li><li><strong>Cuando la lista de opciones pasa de 255.</strong> <code>ai_classify</code> acepta hasta 500 etiquetas.</li><li><strong>Cuando necesitas texto, no una decisión.</strong> Para extraer campos, usa <code>ai_extract</code>; para una justificación por etiqueta, <code>ai_classify</code> 2.1 con <code>enableRationales</code>; para una respuesta libre, <code>ai_query</code>.</li>",
+        "adc.tl1": "Desde noviembre de 2026, <code>ai_decide</code> está en GA: en una llamada SQL, responde preguntas de sí/no, de elección y de escala sobre el mismo texto, JSON o imagen.",
+        "adc.tl2": "Cada respuesta trae probabilidad y, en las de elección y escala, confianza, lo que permite mandar a revisión humana solo lo que el modelo no decide bien.",
+        "adc.tl3": "Usa la versión 2.0 de forma explícita: la sintaxis 1.0 deja de aceptarse en febrero de 2027.",
+        "adc.src": "Fuentes oficiales",
+        "adc.ref4": "Notas de la versión de noviembre de 2026: ai_decide en GA",
+        "adc.ref5": "Notas de la versión de octubre de 2026: Lakeflow Designer",
+        "adc.ref6": "What's coming: fin de la sintaxis 1.0 de ai_decide"
+      }
+    };
+  </script>
+  <script src="../../assets/js/i18n.js"></script>
+</head>
+<body>
+
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
+        <a href="../../index.html" data-i18n="nav.home">Home</a>
+        <a href="../../sobre.html" data-i18n="nav.about">Sobre</a>
+        <a href="../../blog.html" aria-current="page">Blog</a>
+      </nav>
+      <div class="lang" data-lang-menu>
+        <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
+          <img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+          <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+        </button>
+        <ul class="lang-list" id="lang-list" role="menu" hidden>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="../../assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="../../assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+        </ul>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <article>
+      <header class="article-head">
+        <div class="wrap">
+          <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+          <p class="notice previa-faixa" role="note"><span data-i18n="previa.faixa">Prévia R11, não publicado</span><a href="index.html" data-i18n="previa.lista">Todas as prévias</a></p>
+          <!-- prévia: fim -->
+          <nav class="crumbs reveal" aria-label="Trilha" data-i18n-attr="aria-label:art.crumbs"><a href="../../blog.html">← Blog</a></nav>
+          <h1 class="reveal" data-i18n="post.adc.t">ai_decide: Triagem de Chamados com Probabilidade em SQL</h1>
+          <div class="byline reveal">
+            <img class="avatar" src="../../assets/img/editor-96.jpg" alt="" width="42" height="42">
+            <div>
+              <strong>Jean Martins</strong>
+              <span><time datetime="2026-12-17">17 dez 2026</time> · <span data-i18n="adc.time">8 min de leitura</span></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="wrap prose-wrap">
+        <div class="prose">
+          <p data-i18n="adc.p1">Toda fila de suporte tem a mesma dúvida às 8 da manhã: qual chamado vai para qual equipe, qual precisa de alguém agora e qual pode esperar. Regra com <code>LIKE '%boleto%'</code> erra na primeira mensagem escrita de outro jeito. E um classificador que devolve só o rótulo não diz quando você pode confiar nele.</p>
+
+          <p data-i18n="adc.p2">Em novembro de 2026, a função <code>ai_decide</code> ficou disponível para todos (GA) no Databricks SQL. Ela responde várias perguntas sobre o mesmo texto numa chamada só, e cada resposta vem com probabilidade.</p>
+
+          <p data-i18n="adc.p3">A seguir: os três tipos de pergunta, a diferença para o <code>ai_classify</code>, um exemplo completo de triagem de chamados em português, o painel e o espaço do Genie em cima do resultado, e um segundo uso em DataOps.</p>
+
+          <h2 data-i18n="adc.h1">Três tipos de pergunta numa chamada só</h2>
+
+          <p data-i18n="adc.p4">O <code>ai_decide</code> recebe um conteúdo, chamado <code>state</code>, e um conjunto de perguntas. Todas as perguntas olham o mesmo conteúdo, e os tipos podem ser misturados:</p>
+
+          <div class="table-scroll"><table data-i18n="adc.t1"><thead><tr><th>Tipo</th><th>Pergunta que responde</th><th>O que devolve</th></tr></thead><tbody><tr><td><code>noul</code></td><td>"Isto é verdade?"</td><td><code>probability</code>, de 0 a 1</td></tr><tr><td><code>choice</code></td><td>"Qual destas opções?" (de 1 a 255 opções)</td><td><code>choice</code>, a opção mais provável, <code>probabilities</code> de cada opção e <code>confidence</code></td></tr><tr><td><code>score</code></td><td>"Onde fica nesta escala?" (de 2 a 10 níveis, do menor ao maior)</td><td><code>score</code>, a média dos níveis ponderada pela probabilidade, <code>probabilities</code>, <code>legend</code> e <code>confidence</code></td></tr></tbody></table></div>
+
+          <p data-i18n="adc.p5">O <code>confidence</code> vai de 0 a 1 e diz o quanto o conteúdo sustenta a resposta. É ele que permite mandar para uma pessoa o que o modelo não consegue decidir bem.</p>
+
+          <p data-i18n="adc.p6">O conteúdo pode ser texto, JSON ou imagem de um volume do Unity Catalog. A sintaxe atual é a versão 2.0, que precisa ser pedida de forma explícita com <code>options =&gt; map('version', '2.0')</code>.</p>
+
+          <h2 data-i18n="adc.h2">ai_decide ou ai_classify</h2>
+
+          <p data-i18n="adc.p7">As duas funções classificam texto, mas resolvem problemas diferentes:</p>
+
+          <div class="table-scroll"><table data-i18n="adc.t2"><thead><tr><th></th><th><code>ai_decide</code></th><th><code>ai_classify</code> (versão 2.1)</th></tr></thead><tbody><tr><td>Perguntas por chamada</td><td>Várias, de tipos diferentes</td><td>Uma classificação</td></tr><tr><td>Saída</td><td>Probabilidade de cada opção, nota em escala, sim/não com probabilidade</td><td>Rótulo (ou vários, em modo multirrótulo), com nota de confiança e justificativa opcionais</td></tr><tr><td>Opções</td><td>Até 255 por pergunta</td><td>Até 500 rótulos</td></tr><tr><td>Entrada</td><td>Texto, JSON e imagens, na mesma chamada</td><td>Texto ou a saída de outra função de IA, como <code>ai_parse_document</code></td></tr></tbody></table></div>
+
+          <p data-i18n="adc.p8">Use o <code>ai_classify</code> quando a pergunta é só "qual categoria" e a lista é grande. Use o <code>ai_decide</code> quando a decisão tem mais de uma pergunta ou quando você precisa da probabilidade para definir um limite.</p>
+
+          <h2 data-i18n="adc.h3">Exemplo: triagem de chamados de uma loja online</h2>
+
+          <p data-i18n="adc.p9">Os dados são fictícios. A tabela de origem guarda o chamado como chegou:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">CREATE</span> <span class="tok-k">TABLE</span> <span class="tok-k">IF</span> <span class="tok-k">NOT</span> <span class="tok-k">EXISTS</span> suporte.atendimento.chamados (
+  chamado_id <span class="tok-k">BIGINT</span>,
+  aberto_em  <span class="tok-k">TIMESTAMP</span>,
+  canal      <span class="tok-k">STRING</span>,
+  plano      <span class="tok-k">STRING</span>,
+  assunto    <span class="tok-k">STRING</span>,
+  mensagem   <span class="tok-k">STRING</span>
+);
+
+<span class="tok-k">INSERT</span> <span class="tok-k">INTO</span> suporte.atendimento.chamados <span class="tok-k">VALUES</span>
+  (<span class="tok-f">1001</span>, current_timestamp(), <span class="tok-s">'chat'</span>,  <span class="tok-s">'empresa'</span>, <span class="tok-s">'Boleto em dobro'</span>,
+   <span class="tok-s">'Paguei o boleto de novembro e apareceu outra cobrança igual no cartão.'</span>),
+  (<span class="tok-f">1002</span>, current_timestamp(), <span class="tok-s">'email'</span>, <span class="tok-s">'basico'</span>,  <span class="tok-s">'Pedido parado'</span>,
+   <span class="tok-s">'Meu pedido está em separação há 6 dias e o rastreio não muda.'</span>),
+  (<span class="tok-f">1003</span>, current_timestamp(), <span class="tok-s">'chat'</span>,  <span class="tok-s">'empresa'</span>, <span class="tok-s">'Não consigo entrar'</span>,
+   <span class="tok-s">'Ninguém da equipe consegue fazer login desde as 7h. Estamos sem vender.'</span>),
+  (<span class="tok-f">1004</span>, current_timestamp(), <span class="tok-s">'email'</span>, <span class="tok-s">'basico'</span>,  <span class="tok-s">'Dúvida de tamanho'</span>,
+   <span class="tok-s">'A camiseta M serve em quem usa 40? Quero trocar antes de enviar.'</span>);</code></pre>
+
+          <p data-i18n="adc.p10">A tabela de destino recebe só o que interessa para rotear:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">CREATE</span> <span class="tok-k">TABLE</span> <span class="tok-k">IF</span> <span class="tok-k">NOT</span> <span class="tok-k">EXISTS</span> suporte.atendimento.chamados_triagem (
+  chamado_id        <span class="tok-k">BIGINT</span>,
+  aberto_em         <span class="tok-k">TIMESTAMP</span>,
+  equipe_destino    <span class="tok-k">STRING</span>,
+  confianca_equipe  <span class="tok-k">DOUBLE</span>,
+  prob_escalar      <span class="tok-k">DOUBLE</span>,
+  urgencia          <span class="tok-k">DOUBLE</span>,
+  erro              <span class="tok-k">STRING</span>,
+  decidido_em       <span class="tok-k">TIMESTAMP</span>
+);</code></pre>
+
+          <p data-i18n="adc.p11">A consulta abaixo faz as três perguntas de uma vez e grava só os chamados que ainda não passaram pela triagem. O texto do chamado entra como parte <code>text</code>; o canal e o plano, como parte <code>json</code>:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">INSERT</span> <span class="tok-k">INTO</span> suporte.atendimento.chamados_triagem
+<span class="tok-k">SELECT</span>
+  chamado_id,
+  aberto_em,
+  decisao:response.answers.equipe.choice::<span class="tok-k">STRING</span>       <span class="tok-k">AS</span> equipe_destino,
+  decisao:response.answers.equipe.confidence::<span class="tok-k">DOUBLE</span>   <span class="tok-k">AS</span> confianca_equipe,
+  decisao:response.answers.escalar.probability::<span class="tok-k">DOUBLE</span> <span class="tok-k">AS</span> prob_escalar,
+  decisao:response.answers.urgencia.score::<span class="tok-k">DOUBLE</span>      <span class="tok-k">AS</span> urgencia,
+  decisao:error_message::<span class="tok-k">STRING</span>                        <span class="tok-k">AS</span> erro,
+  current_timestamp()                                  <span class="tok-k">AS</span> decidido_em
+<span class="tok-k">FROM</span> (
+  <span class="tok-k">SELECT</span>
+    c.chamado_id,
+    c.aberto_em,
+    ai_decide(
+      state =&gt; to_variant_object(array(
+        to_variant_object(named_struct(
+          <span class="tok-s">'type'</span>, <span class="tok-s">'text'</span>,
+          <span class="tok-s">'text'</span>, concat(c.assunto, <span class="tok-s">': '</span>, c.mensagem)
+        )),
+        to_variant_object(named_struct(
+          <span class="tok-s">'type'</span>, <span class="tok-s">'json'</span>,
+          <span class="tok-s">'data'</span>, named_struct(<span class="tok-s">'canal'</span>, c.canal, <span class="tok-s">'plano'</span>, c.plano)
+        ))
+      )),
+      questions =&gt; parse_json(<span class="tok-s">'{
+        "equipe": {
+          "type": "choice",
+          "instructions": "Qual equipe deve atender este chamado?",
+          "criteria": {
+            "cobranca": "Pagamento, boleto, cartão, reembolso ou nota fiscal",
+            "logistica": "Entrega, rastreio, atraso ou troca de produto já enviado",
+            "acesso": "Login, senha, permissões ou conta bloqueada",
+            "produto": "Dúvidas sobre produto, tamanho ou uso antes da compra"
+          }
+        },
+        "escalar": {
+          "type": "noul",
+          "instructions": "Este chamado precisa ser escalado agora?",
+          "criteria": {
+            "true": "O cliente está impedido de trabalhar ou de vender, ou foi cobrado indevidamente.",
+            "false": "O cliente consegue seguir ou tem uma alternativa."
+          }
+        },
+        "urgencia": {
+          "type": "score",
+          "instructions": "Qual a urgência deste chamado?",
+          "criteria": [
+            "Dúvida sem prazo",
+            "Problema com prazo, mas com alternativa",
+            "Problema que bloqueia o cliente"
+          ]
+        }
+      }'</span>),
+      options =&gt; map(<span class="tok-s">'version'</span>, <span class="tok-s">'2.0'</span>)
+    ) <span class="tok-k">AS</span> decisao
+  <span class="tok-k">FROM</span> suporte.atendimento.chamados <span class="tok-k">AS</span> c
+  <span class="tok-k">LEFT</span> <span class="tok-k">ANTI</span> <span class="tok-k">JOIN</span> suporte.atendimento.chamados_triagem <span class="tok-k">AS</span> t
+    <span class="tok-k">ON</span> c.chamado_id = t.chamado_id
+);</code></pre>
+
+          <p data-i18n="adc.p12">Com a triagem gravada, o roteamento é SQL comum. O limite de 0,6 para a confiança e de 0,8 para escalar são pontos de partida, a calibrar com os seus chamados:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">SELECT</span>
+  chamado_id,
+  <span class="tok-k">CASE</span>
+    <span class="tok-k">WHEN</span> erro <span class="tok-k">IS</span> <span class="tok-k">NOT</span> <span class="tok-k">NULL</span> <span class="tok-k">OR</span> confianca_equipe &lt; <span class="tok-f">0.6</span> <span class="tok-k">THEN</span> <span class="tok-s">'revisao_humana'</span>
+    <span class="tok-k">ELSE</span> equipe_destino
+  <span class="tok-k">END</span> <span class="tok-k">AS</span> fila,
+  prob_escalar &gt;= <span class="tok-f">0.8</span> <span class="tok-k">OR</span> urgencia &gt;= <span class="tok-f">1.5</span> <span class="tok-k">AS</span> prioridade
+<span class="tok-k">FROM</span> suporte.atendimento.chamados_triagem
+<span class="tok-k">ORDER</span> <span class="tok-k">BY</span> prioridade <span class="tok-k">DESC</span>, urgencia <span class="tok-k">DESC</span>;</code></pre>
+
+          <h2 data-i18n="adc.h4">Rodar todo dia, com reprocesso de falhas</h2>
+
+          <p data-i18n="adc.p13">Para rodar a triagem de tempos em tempos, coloque os dois comandos abaixo numa tarefa SQL de um job do Lakeflow Jobs, nesta ordem. O primeiro apaga as linhas que falharam, para que a consulta de triagem as pegue de novo:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">DELETE</span> <span class="tok-k">FROM</span> suporte.atendimento.chamados_triagem
+<span class="tok-k">WHERE</span> erro <span class="tok-k">IS</span> <span class="tok-k">NOT</span> <span class="tok-k">NULL</span>;
+
+<span class="tok-c">-- em seguida, o INSERT INTO ... SELECT da seção anterior</span></code></pre>
+
+          <h2 data-i18n="adc.h5">Um painel para a coordenação e um espaço do Genie para as perguntas</h2>
+
+          <p data-i18n="adc.p14">A tabela <code>chamados_triagem</code> serve de base para um dashboard do AI/BI. Este conjunto de dados mostra volume, confiança média, revisão humana e erros por dia e equipe:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">SELECT</span>
+  date_trunc(<span class="tok-s">'DAY'</span>, aberto_em)                        <span class="tok-k">AS</span> dia,
+  coalesce(equipe_destino, <span class="tok-s">'sem_decisao'</span>)             <span class="tok-k">AS</span> equipe,
+  count(*)                                            <span class="tok-k">AS</span> chamados,
+  round(avg(confianca_equipe), <span class="tok-f">2</span>)                     <span class="tok-k">AS</span> confianca_media,
+  count_if(confianca_equipe &lt; <span class="tok-f">0.6</span> <span class="tok-k">OR</span> erro <span class="tok-k">IS</span> <span class="tok-k">NOT</span> <span class="tok-k">NULL</span>) <span class="tok-k">AS</span> revisao_humana,
+  count_if(prob_escalar &gt;= <span class="tok-f">0.8</span>)                       <span class="tok-k">AS</span> escalados,
+  count_if(erro <span class="tok-k">IS</span> <span class="tok-k">NOT</span> <span class="tok-k">NULL</span>)                          <span class="tok-k">AS</span> erros
+<span class="tok-k">FROM</span> suporte.atendimento.chamados_triagem
+<span class="tok-k">GROUP</span> <span class="tok-k">BY</span> <span class="tok-k">ALL</span>
+<span class="tok-k">ORDER</span> <span class="tok-k">BY</span> dia <span class="tok-k">DESC</span>, chamados <span class="tok-k">DESC</span>;</code></pre>
+
+          <p data-i18n="adc.p15">Se a confiança média cai de uma semana para outra, os chamados mudaram, por exemplo com um produto novo, e os critérios das perguntas precisam de revisão. É um alerta de qualidade que o rótulo sozinho não dá.</p>
+
+          <p data-i18n="adc.p16">Para quem prefere perguntar, crie um espaço do Genie com as tabelas <code>chamados</code> e <code>chamados_triagem</code> e uma instrução de texto que defina os termos: "revisão humana é confianca_equipe abaixo de 0,6; chamado escalado é prob_escalar a partir de 0,8". A coordenação pode então perguntar "Quantos chamados de cobrança foram escalados ontem?" ou "Qual equipe teve mais revisão humana nesta semana?", e o Genie responde a partir da tabela.</p>
+
+          <h2 data-i18n="adc.h6">Outro uso: triagem de falhas de jobs</h2>
+
+          <p data-i18n="adc.p17">O mesmo padrão serve para DataOps. Numa tabela fictícia <code>ops.monitor.falhas_jobs</code>, com o nome do job e a mensagem de erro, duas perguntas ajudam a decidir quem olha primeiro:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">SELECT</span>
+  job_nome,
+  decisao:response.answers.transitoria.probability::<span class="tok-k">DOUBLE</span> <span class="tok-k">AS</span> prob_transitoria,
+  decisao:response.answers.causa.choice::<span class="tok-k">STRING</span>            <span class="tok-k">AS</span> causa,
+  decisao:response.answers.causa.confidence::<span class="tok-k">DOUBLE</span>        <span class="tok-k">AS</span> confianca_causa
+<span class="tok-k">FROM</span> (
+  <span class="tok-k">SELECT</span>
+    job_nome,
+    ai_decide(
+      state =&gt; to_variant_object(array(
+        to_variant_object(named_struct(<span class="tok-s">'type'</span>, <span class="tok-s">'text'</span>, <span class="tok-s">'text'</span>, mensagem_erro))
+      )),
+      questions =&gt; parse_json(<span class="tok-s">'{
+        "transitoria": {
+          "type": "noul",
+          "instructions": "A falha parece transitória, de modo que uma nova execução deve resolver?",
+          "criteria": {
+            "true": "Timeout, queda de rede, limite de requisições ou recurso temporariamente indisponível.",
+            "false": "Erro de código, de permissão, de schema ou de dado inválido."
+          }
+        },
+        "causa": {
+          "type": "choice",
+          "instructions": "Qual a causa mais provável da falha?",
+          "criteria": {
+            "rede": "Conexão, timeout ou serviço externo fora do ar",
+            "permissao": "Falta de acesso a tabela, volume, segredo ou API",
+            "dados": "Schema mudou, coluna faltando ou valor inválido",
+            "codigo": "Erro de lógica, sintaxe ou biblioteca"
+          }
+        }
+      }'</span>),
+      options =&gt; map(<span class="tok-s">'version'</span>, <span class="tok-s">'2.0'</span>)
+    ) <span class="tok-k">AS</span> decisao
+  <span class="tok-k">FROM</span> ops.monitor.falhas_jobs
+);</code></pre>
+
+          <p data-i18n="adc.p18">Falhas com probabilidade alta de serem transitórias podem ir para uma nova execução; as de permissão, direto para quem administra o acesso.</p>
+
+          <p data-i18n="adc.p19">O <code>ai_decide</code> também está no operador AI Function do Lakeflow Designer, em Beta desde outubro de 2026, para quem monta o fluxo na tela em vez de escrever SQL.</p>
+
+          <h2 data-i18n="adc.see">O que você deve ver</h2>
+
+          <p data-i18n="adc.p20">O resultado abaixo é o que a documentação descreve:</p>
+
+          <ol data-i18n="adc.l1"><li>Uma coluna <code>decisao</code> do tipo <code>VARIANT</code> com três campos: <code>response</code>, <code>metadata</code> e <code>error_message</code>.</li><li>Em <code>response.answers</code>, uma entrada para cada pergunta, com o mesmo nome usado em <code>questions</code> (<code>equipe</code>, <code>escalar</code>, <code>urgencia</code>).</li><li>Em <code>equipe</code>, a opção escolhida, a probabilidade de cada uma das quatro opções, somando 1, e a confiança.</li><li>Em <code>escalar</code>, um número de 0 a 1. Em <code>urgencia</code>, um número que pode ser fracionado, de 0 a 2, e a legenda com os três níveis.</li><li>Em <code>metadata.version</code>, o valor <code>2.0</code>, e <code>error_message</code> nulo. Quando a chamada falha, <code>response</code> vem nulo e <code>error_message</code> explica o motivo.</li><li>Respostas que podem variar um pouco entre execuções com o mesmo texto.</li></ol>
+
+          <h2 data-i18n="adc.h7">Pontos de atenção</h2>
+
+          <ol data-i18n="adc.l2"><li><strong>Peça a versão 2.0.</strong> A sintaxe 1.0, da fase Beta, deixa de ser aceita em fevereiro de 2027. Sem <code>map('version', '2.0')</code>, consultas antigas vão parar de funcionar.</li><li><strong>As perguntas são as mesmas para todas as linhas.</strong> O <code>questions</code> é constante na consulta; o que muda por linha é o <code>state</code>.</li><li><strong>A nota é uma média, não um nível.</strong> Um <code>score</code> de 1,5 não é o nível "1" nem o "2": é a média ponderada. Para mostrar o nível mais provável, use o maior valor de <code>probabilities</code>.</li><li><strong>Requisitos de compute.</strong> A função não roda no Databricks SQL Classic e exige Databricks Runtime 15.4 LTS ou mais novo; a Databricks já anunciou que as AI Functions vão exigir o 17.3 LTS e recomenda o 18.2 ou mais novo.</li><li><strong>Disponível só em algumas regiões.</strong> Imagens exigem a prévia de <code>FILE</code>, até cinco por linha e até 4 MiB cada.</li><li><strong>A tarefa AI Function dos jobs não cobre o ai_decide.</strong> Essa tarefa (Beta) agenda <code>ai_parse_document</code>, <code>ai_extract</code> e <code>ai_classify</code>. Para o <code>ai_decide</code>, use uma tarefa SQL, como no exemplo.</li><li><strong>Idioma.</strong> A documentação não fala de idioma, e os exemplos dela são em inglês. Instruções e critérios em português precisam ser validados com chamados reais antes de rotear sem revisão.</li><li><strong>Custo.</strong> O compute da consulta é sempre cobrado, e as funções de IA específicas de tarefa têm custo de inferência à parte. A página da função remete aos preços do Databricks SQL e não traz um valor por chamada.</li></ol>
+
+          <h2 data-i18n="adc.h8">Quando não usar</h2>
+
+          <ol data-i18n="adc.l3"><li><strong>Quando um campo resolve.</strong> Se o formulário já tem "motivo do contato", uma regra em SQL é mais barata e sempre igual.</li><li><strong>Quando a lista de opções passa de 255.</strong> O <code>ai_classify</code> aceita até 500 rótulos.</li><li><strong>Quando você precisa de texto, não de decisão.</strong> Para extrair campos, use o <code>ai_extract</code>; para uma justificativa por rótulo, o <code>ai_classify</code> 2.1 com <code>enableRationales</code>; para resposta livre, o <code>ai_query</code>.</li></ol>
+
+          <h2><span data-i18n="art.sum">Resumo</span> <span class="h-aside">(<abbr class="tip" tabindex="0" data-tip="Do inglês “Too Long; Didn’t Read”: longo demais, não li. É o resumo para quem tem pressa." data-i18n-attr="data-tip:art.sum.tip">TL;DR</abbr>)</span></h2>
+
+          <div class="tldr">
+            <div data-i18n="adc.tl1">Desde novembro de 2026, o <code>ai_decide</code> está em GA: numa chamada SQL, ele responde perguntas de sim/não, de escolha e de escala sobre o mesmo texto, JSON ou imagem.</div>
+            <div data-i18n="adc.tl2">Cada resposta traz probabilidade e, nas de escolha e escala, confiança, o que permite mandar para revisão humana só o que o modelo não decide bem.</div>
+            <div data-i18n="adc.tl3">Use a versão 2.0 de forma explícita: a sintaxe 1.0 deixa de ser aceita em fevereiro de 2027.</div>
+          </div>
+
+          <h2 data-i18n="adc.src">Fontes oficiais</h2>
+
+          <ul class="refs">
+            <li><a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_decide" rel="noopener" target="_blank">ai_decide function</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_classify" rel="noopener" target="_blank">ai_classify function</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/large-language-models/ai-functions" rel="noopener" target="_blank">Transform unstructured data using AI Functions</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#ai_decide-is-now-generally-available" rel="noopener" target="_blank" data-i18n="adc.ref4">Release notes de novembro de 2026: ai_decide em GA</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/october#lakeflow-designer-october-release" rel="noopener" target="_blank" data-i18n="adc.ref5">Release notes de outubro de 2026: Lakeflow Designer</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/whats-coming#ai-decide-v1-deprecation" rel="noopener" target="_blank" data-i18n="adc.ref6">What's coming: fim da sintaxe 1.0 do ai_decide</a></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 {
-  "proximo_numero": 8,
+  "proximo_numero": 15,
   "releases": [
     {
       "numero": 3,
@@ -138,6 +138,202 @@
       "situacao": "em revisão",
       "data_prevista": null,
       "leitura_min": 11,
+      "bloqueado": false,
+      "motivo_bloqueio": null
+    },
+    {
+      "numero": 8,
+      "slug": "ai-parse-document-jobs",
+      "chave": "apd",
+      "previa": "posts/r8.html",
+      "titulo": {
+        "pt": "ai_parse_document: Do PDF à Tabela com Jobs Incrementais",
+        "en": "ai_parse_document: From PDF to Table with Incremental Jobs",
+        "es": "ai_parse_document: Del PDF a la Tabla con Jobs Incrementales"
+      },
+      "descricao": {
+        "pt": "Notas de fornecedores em PDF viram tabela com ai_parse_document, ai_extract e AI Function tasks, que processam só os arquivos novos a cada execução.",
+        "en": "Supplier invoices in PDF become a table with ai_parse_document, ai_extract and AI Function tasks, which process only the new files on each run.",
+        "es": "Las facturas de proveedores en PDF se vuelven tabla con ai_parse_document, ai_extract y AI Function tasks, que procesan solo los archivos nuevos en cada ejecución."
+      },
+      "categoria": "databricks",
+      "capa": "cover--parse-doc",
+      "idiomas": [
+        "pt",
+        "en",
+        "es"
+      ],
+      "situacao": "em revisão",
+      "data_prevista": null,
+      "leitura_min": 6,
+      "bloqueado": false,
+      "motivo_bloqueio": null
+    },
+    {
+      "numero": 9,
+      "slug": "unity-ontology-pages-genie",
+      "chave": "uop",
+      "previa": "posts/r9.html",
+      "titulo": {
+        "pt": "Unity Ontology e Pages: Uma Definição para Genie e Dashboard",
+        "en": "Unity Ontology and Pages: One Definition for Genie and Dashboard",
+        "es": "Unity Ontology y Pages: Una Definición para Genie y Dashboard"
+      },
+      "descricao": {
+        "pt": "Cada área calcula receita do seu jeito, mas uma Page na Unity Ontology dá ao Genie a mesma definição do dashboard, governada no Unity Catalog.",
+        "en": "Each area calculates revenue its own way, but a Page in Unity Ontology gives Genie the same definition as the dashboard, governed in Unity Catalog.",
+        "es": "Cada área calcula los ingresos a su manera, pero una Page en Unity Ontology le da a Genie la misma definición del dashboard, gobernada en Unity Catalog."
+      },
+      "categoria": "databricks",
+      "capa": "cover--ontology",
+      "idiomas": [
+        "pt",
+        "en",
+        "es"
+      ],
+      "situacao": "em revisão",
+      "data_prevista": null,
+      "leitura_min": 6,
+      "bloqueado": false,
+      "motivo_bloqueio": null
+    },
+    {
+      "numero": 10,
+      "slug": "ai-forecast-v2-previsao-sql",
+      "chave": "afc",
+      "previa": "posts/r10.html",
+      "titulo": {
+        "pt": "ai_forecast v2: Previsão com Feriados e Campanhas em SQL",
+        "en": "ai_forecast v2: Forecasting with Holidays and Campaigns in SQL",
+        "es": "ai_forecast v2: Pronóstico con Feriados y Campañas en SQL"
+      },
+      "descricao": {
+        "pt": "Você mantém um modelo em Python só para prever vendas? O ai_forecast v2 faz isso numa consulta SQL, com feriados, campanhas e faixas de confiança.",
+        "en": "Do you keep a Python model just to forecast sales? ai_forecast v2 does it in a SQL query, with holidays, campaigns and confidence bands.",
+        "es": "¿Mantienes un modelo en Python solo para pronosticar ventas? ai_forecast v2 lo hace en una consulta SQL, con feriados, campañas y bandas de confianza."
+      },
+      "categoria": "databricks",
+      "capa": "cover--forecast",
+      "idiomas": [
+        "pt",
+        "en",
+        "es"
+      ],
+      "situacao": "em revisão",
+      "data_prevista": null,
+      "leitura_min": 7,
+      "bloqueado": false,
+      "motivo_bloqueio": null
+    },
+    {
+      "numero": 11,
+      "slug": "ai-decide-triagem-chamados",
+      "chave": "adc",
+      "previa": "posts/r11.html",
+      "titulo": {
+        "pt": "ai_decide: Triagem de Chamados com Probabilidade em SQL",
+        "en": "ai_decide: Ticket Triage with Probability in SQL",
+        "es": "ai_decide: Triaje de Tickets con Probabilidad en SQL"
+      },
+      "descricao": {
+        "pt": "Sua triagem de chamados devolve só um rótulo, mas o ai_decide diz quanto confiar nele: equipe, escalonamento e urgência com probabilidade, em SQL.",
+        "en": "Your ticket triage returns only a label, but ai_decide tells you how much to trust it: team, escalation and urgency with probability, in SQL.",
+        "es": "Tu triaje de tickets devuelve solo una etiqueta, pero ai_decide dice cuánto confiar en ella: equipo, escalamiento y urgencia con probabilidad, en SQL."
+      },
+      "categoria": "databricks",
+      "capa": "cover--decide",
+      "idiomas": [
+        "pt",
+        "en",
+        "es"
+      ],
+      "situacao": "em revisão",
+      "data_prevista": null,
+      "leitura_min": 8,
+      "bloqueado": false,
+      "motivo_bloqueio": null
+    },
+    {
+      "numero": 12,
+      "slug": "genie-slack-teams",
+      "chave": "gst",
+      "previa": "posts/r12.html",
+      "titulo": {
+        "pt": "Genie no Slack e no Teams: Dados Respondidos no Canal",
+        "en": "Genie in Slack and in Teams: Data Answered in the Channel",
+        "es": "Genie en Slack y en Teams: Datos Respondidos en el Canal"
+      },
+      "descricao": {
+        "pt": "Seu time pergunta de dados no chat e abre chamado. Veja como pôr o Genie no Slack e no Teams, receber alertas no canal e manter o acesso governado.",
+        "en": "Your team asks about data in chat and opens a ticket. See how to put Genie in Slack and in Teams, receive alerts in the channel and keep access governed.",
+        "es": "Tu equipo pregunta por datos en el chat y abre un ticket. Mira cómo poner Genie en Slack y en Teams, recibir alertas en el canal y mantener el acceso gobernado."
+      },
+      "categoria": "databricks",
+      "capa": "cover--genie-chat",
+      "idiomas": [
+        "pt",
+        "en",
+        "es"
+      ],
+      "situacao": "em revisão",
+      "data_prevista": null,
+      "leitura_min": 6,
+      "bloqueado": false,
+      "motivo_bloqueio": null
+    },
+    {
+      "numero": 13,
+      "slug": "ai-transcribe-ligacoes-sql",
+      "chave": "atr",
+      "previa": "posts/r13.html",
+      "titulo": {
+        "pt": "ai_transcribe: Do Áudio da Ligação à Tabela Delta com SQL",
+        "en": "ai_transcribe: From Call Audio to Delta Table with SQL",
+        "es": "ai_transcribe: Del Audio de la Llamada a la Tabla Delta con SQL"
+      },
+      "descricao": {
+        "pt": "Você ouve só uma amostra das ligações gravadas, mas o ai_transcribe (Beta) põe o texto, o tempo e quem falou numa tabela Delta, direto em SQL.",
+        "en": "You only listen to a sample of the recorded calls, but ai_transcribe (Beta) puts the text, the time and who spoke in a Delta table, directly in SQL.",
+        "es": "Solo escuchas una muestra de las llamadas grabadas, pero ai_transcribe (Beta) pone el texto, el tiempo y quién habló en una tabla Delta, directo en SQL."
+      },
+      "categoria": "databricks",
+      "capa": "cover--transcribe",
+      "idiomas": [
+        "pt",
+        "en",
+        "es"
+      ],
+      "situacao": "em revisão",
+      "data_prevista": null,
+      "leitura_min": 6,
+      "bloqueado": false,
+      "motivo_bloqueio": null
+    },
+    {
+      "numero": 14,
+      "slug": "databricks-apps-producao",
+      "chave": "dap",
+      "previa": "posts/r14.html",
+      "titulo": {
+        "pt": "Databricks Apps em Produção: Permissões, Telemetria e Escala",
+        "en": "Databricks Apps in Production: Permissions, Telemetry and Scaling",
+        "es": "Databricks Apps en Producción: Permisos, Telemetría y Escala"
+      },
+      "descricao": {
+        "pt": "Seu app interno funciona no protótipo, mas falta controle de acesso, log e disponibilidade. Veja como user authorization, telemetria e escala resolvem isso.",
+        "en": "Your internal app works in the prototype, but it lacks access control, logs and availability. See how user authorization, telemetry and scaling solve that.",
+        "es": "Tu app interna funciona en el prototipo, pero le faltan control de acceso, log y disponibilidad. Mira cómo user authorization, telemetría y escala resuelven eso."
+      },
+      "categoria": "databricks",
+      "capa": "cover--apps-prod",
+      "idiomas": [
+        "pt",
+        "en",
+        "es"
+      ],
+      "situacao": "em revisão",
+      "data_prevista": null,
+      "leitura_min": 6,
       "bloqueado": false,
       "motivo_bloqueio": null
     }

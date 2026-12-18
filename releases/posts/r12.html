@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-previa>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <style>
+    .previa-faixa { display: flex; flex-wrap: wrap; gap: 4px 12px; width: fit-content; max-width: 100%; margin: 0 0 22px; border-color: var(--pink); color: var(--ink-2); }
+    .previa-faixa a { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; }
+  </style>
+  <!-- prévia: fim -->
+  <title data-i18n="gst.title">Genie no Slack e no Teams: Dados Respondidos no Canal — CodaFy</title>
+  <meta name="description" content="Seu time pergunta de dados no chat e abre chamado. Veja como pôr o Genie no Slack e no Teams, receber alertas no canal e manter o acesso governado." data-i18n-attr="content:gst.desc">
+  <meta name="author" content="Jean Martins">
+  <meta name="theme-color" content="#F3F2F5">
+  <link rel="icon" href="../../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script>
+    // Textos deste post em inglês e espanhol (o português fica no HTML). Ver assets/js/i18n.js.
+    window.CODAFY_I18N = {
+      en: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Preview R12, not published",
+        "previa.lista": "All previews",
+        "post.gst.t": "Genie in Slack and in Teams: Data Answered in the Channel",
+        // prévia: fim
+        "gst.title": "Genie in Slack and in Teams: Data Answered in the Channel — CodaFy",
+        "gst.desc": "Your team asks about data in chat and opens a ticket. See how to put Genie in Slack and in Teams, receive alerts in the channel and keep access governed.",
+        "gst.time": "6 min read",
+        "gst.p1": "Every Monday someone from sales writes in the channel: \"how much did we sell this week?\". The question becomes a ticket, someone from the data team runs a query and pastes a screenshot. On Tuesday, the question changes a little and the cycle starts again.",
+        "gst.p2": "In November 2026, the Databricks Genie apps for Slack and for Microsoft Teams became GA. Genie is the Databricks assistant that answers questions in natural language by querying Unity Catalog tables. In December 2026, the same app also became an alert destination, in GA.",
+        "gst.p3": "Next: what each feature does, how the admin configures it, two examples (sales and DataOps), how to audit usage and when not to use it.",
+        "gst.h1": "Chatting, Receiving Alerts and Receiving Dashboards Are Different Things",
+        "gst.p4": "All three show up in the same channel, but each has its own configuration:",
+        "gst.t1": "<thead><tr><th>Feature</th><th>What it does</th><th>Uses the Genie app?</th><th>Status</th></tr></thead><tbody><tr><td>Conversation with Genie</td><td>Answers questions by direct message or mention in the channel</td><td>Yes</td><td>GA since November 2026</td></tr><tr><td>Notification destination</td><td>Delivers SQL alerts and Unity Catalog access requests in the channel</td><td>Yes</td><td>GA since December 2026</td></tr><tr><td>Dashboard subscription</td><td>Sends the image and the PDF of a dashboard on the defined schedule</td><td>No: in Slack it uses its own app; in Teams, its own bot</td><td>Slack with no preview label; Teams in Public Preview</td></tr></tbody>",
+        "gst.p5": "Job notifications do not go through the Genie app destination: they still go through the webhook destination.",
+        "gst.h2": "Who Answers and with Which Permission",
+        "gst.p6": "In chat, the one who answers is Genie One (the general assistant) or a pinned Genie Agent, which is a Genie space prepared over a set of tables, with instructions and examples. Pinning an agent gives more predictable answers for a subject.",
+        "gst.p7": "The answer always uses the credentials of whoever asked. Whoever does not have access to the table does not get the data. But, if the answer is public in the channel, all members read it, including those who would not have access.",
+        "gst.h3": "Admin Step by Step",
+        "gst.h4": "In the Databricks workspace",
+        "gst.l1": "<li><strong>Network.</strong> With an IP access list, allow the outbound IPs of the Databricks central service listed in the documentation. With Private Link, create a context-based ingress rule for the app.</li><li><strong>Allowed platforms.</strong> In <strong>Settings &gt; Security &gt; External access</strong>, choose between all platforms, Slack only, Teams only or none, and decide whether public messages in channels are allowed. The change takes up to 1 hour to apply.</li>",
+        "gst.h5": "In Slack",
+        "gst.l2": "<li>A Slack admin installs the app through the installation link in the documentation and approves access.</li><li>Each person opens the app, goes to <strong>Home &gt; Connect to Databricks</strong> and signs in to the workspace. The Databricks e-mail must be the same as the Slack one.</li><li>In the channel, someone invites the app and runs <code>/databricks-genie config</code> to choose the workspace, visibility (public or private) and agent. The channel owner saves it as the configuration for the whole channel.</li>",
+        "gst.h6": "In Microsoft Teams",
+        "gst.l3": "<li>A Microsoft 365 admin installs the \"Databricks Genie\" app from the Microsoft app store and approves the permissions.</li><li>Each person opens the conversation with the app, clicks <strong>Configure</strong> and enters the workspace URL. The e-mail also needs to match.</li><li>In the channel, mention the app and type <code>config</code> to set visibility and agent.</li>",
+        "gst.h7": "Example 1: Sales Asks in the Channel",
+        "gst.p8": "The owner of the <code>#vendas-sul</code> channel pins the Genie Agent \"Vendas Varejo\", built on <code>comercial.vendas.pedidos</code>, and makes the answers public. A manager writes (illustrative example, fictitious data):",
+        "gst.q1": "@Genie how much did we sell this week in the South region, by state?",
+        "gst.p9": "Genie replies in the thread with a table: Paraná, R$ 482 thousand; Santa Catarina, R$ 365 thousand; Rio Grande do Sul, R$ 391 thousand. With visualizations turned on, a bar chart comes too. The <strong>View conversation</strong> button opens the conversation in Databricks with the generated SQL.",
+        "gst.p10": "For the Monday report, the manager asks in a direct message: \"every Monday at 8 a.m., send me the previous week's sales by state\". Genie creates a scheduled task and delivers the result in the same direct message.",
+        "gst.h8": "Example 2: DataOps Gets the Alert and Asks in the Thread",
+        "gst.p11": "The data team wants to know when the orders load is late. First, the destination:",
+        "gst.l4": "<li>With the app installed and added to the <code>#dados-ops</code> channel, go to <strong>Settings &gt; Notifications &gt; Manage &gt; Add destination</strong>.</li><li>Choose the Slack (or Microsoft Teams) type and the <strong>Using Databricks App</strong> option.</li><li>Name it <code>dados-ops-slack</code>, choose the Slack workspace (or the Teams tenant) and the channel, and click <strong>Create</strong>.</li>",
+        "gst.p12": "Then, a SQL alert on this query, which fires when the value goes over 120 minutes:",
+        "gst.p13": "In the alert notifications, choose the <code>dados-ops-slack</code> destination. When the alert reaches the channel, the on-call analyst mentions Genie in the thread: \"which stores have not sent orders in the last 3 hours?\". The answer comes with their permissions, without opening another tool.",
+        "gst.h9": "Dashboard Subscriptions in the Channel",
+        "gst.p14": "For the manager who wants the ready-made dashboard, the dashboard subscription is still the way. In Slack, the admin creates a dedicated app with permission to send messages and files and registers the destination in <strong>Settings &gt; Notifications</strong>. In Teams, the feature is in Public Preview and requires registering a bot.",
+        "gst.p15": "Whoever has CAN EDIT permission on the dashboard adds the channel as a subscriber. The channel receives the dashboard image, and the link and the PDF come in the thread. Since September 2026, the subscription can also attach the data in CSV, TSV or Excel.",
+        "gst.h10": "Who Is Using It: Audit by Source",
+        "gst.p16": "Each Genie answer generates an event in the audit table, with the source of the question. This query counts answers and people per day in Slack and in Teams:",
+        "gst.p17": "Use of Genie One and Genie Agents is free until the end of January 2027. After that, billing becomes usage-based, with a free monthly allowance.",
+        "gst.see": "What You Should See",
+        "gst.p18": "The result below is what the documentation describes:",
+        "gst.l5": "<li>A mention of Genie in a configured channel generates the answer in the thread, public or private according to the channel configuration.</li><li>With an agent pinned for the whole channel, the answer comes from that agent; in the personal configuration, it comes from Genie One.</li><li>When it fires, the SQL alert appears in the chosen channel, with the link to investigate.</li><li>In the audit query, rows with source <code>slack</code> or <code>teams</code>.</li>",
+        "gst.h11": "Points of Attention",
+        "gst.l6": "<li><strong>A public answer is public.</strong> In a channel with public answers, everyone reads the result, even without access to the table. For sensitive data, use private answers or the direct message.</li><li><strong>Same e-mail on both sides.</strong> If the Slack or Teams e-mail is different from the Databricks e-mail, the login does not work.</li><li><strong>No choice of SQL warehouse.</strong> The warehouse is chosen automatically.</li><li><strong>Charts only in public answers.</strong> Visualizations are in Public Preview, do not appear in private messages and, in Slack, those who already had the app need to reinstall it.</li><li><strong>Feedback in Slack.</strong> Feedback given on the answer always goes to Genie One, even with a pinned agent.</li><li><strong>Files only in Teams.</strong> Sending a PDF, Word or CSV to Genie only works in a Teams direct message and without a pinned agent.</li>",
+        "gst.h12": "When Not to Use It",
+        "gst.l7": "<li><strong>When the question needs a fixed dashboard.</strong> An indicator everyone follows the same way fits better in a dashboard subscription.</li><li><strong>When the channel mixes people with different access</strong> and the data is sensitive: prefer private answers or turn off public messages in the workspace.</li><li><strong>When the notice comes from a job.</strong> Job notifications go through the Slack or Teams webhook, not through the Genie app destination.</li>",
+        "gst.tl1": "The Genie apps for Slack and Microsoft Teams have been GA since November 2026: questions by direct message or mention, with the permissions of whoever asks.",
+        "gst.tl2": "Since December 2026, the same app delivers SQL alerts and access requests in the channel; jobs stay on the webhook and dashboards use the subscription.",
+        "gst.tl3": "The admin controls platforms and public messages in the workspace, and the audit table shows usage by source.",
+        "gst.src": "Official Sources",
+        "gst.ref9": "November 2026 release notes: Genie for Slack",
+        "gst.ref10": "November 2026 release notes: Genie in Microsoft Teams",
+        "gst.ref11": "December 2026 release notes: notification destinations through the Genie app"
+      },
+      es: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Vista previa R12, no publicado",
+        "previa.lista": "Todas las vistas previas",
+        "post.gst.t": "Genie en Slack y en Teams: Datos Respondidos en el Canal",
+        // prévia: fim
+        "gst.title": "Genie en Slack y en Teams: Datos Respondidos en el Canal — CodaFy",
+        "gst.desc": "Tu equipo pregunta por datos en el chat y abre un ticket. Mira cómo poner Genie en Slack y en Teams, recibir alertas en el canal y mantener el acceso gobernado.",
+        "gst.time": "6 min de lectura",
+        "gst.p1": "Cada lunes alguien de comercial escribe en el canal: \"¿cuánto vendimos en la semana?\". La pregunta se vuelve un ticket, alguien del equipo de datos ejecuta una consulta y pega una captura. El martes, la pregunta cambia un poco y el ciclo vuelve a empezar.",
+        "gst.p2": "En noviembre de 2026, las apps Databricks Genie para Slack y para Microsoft Teams pasaron a GA. Genie es el asistente de Databricks que responde preguntas en lenguaje natural consultando las tablas de Unity Catalog. En diciembre de 2026, la misma app pasó a ser también un destino de alertas, en GA.",
+        "gst.p3": "A continuación: qué hace cada recurso, cómo lo configura el admin, dos ejemplos (comercial y DataOps), cómo auditar el uso y cuándo no usarlo.",
+        "gst.h1": "Conversar, Recibir Alertas y Recibir Dashboards Son Cosas Diferentes",
+        "gst.p4": "Los tres aparecen en el mismo canal, pero tienen configuración propia:",
+        "gst.t1": "<thead><tr><th>Recurso</th><th>Qué hace</th><th>¿Usa la app Genie?</th><th>Estado</th></tr></thead><tbody><tr><td>Conversación con Genie</td><td>Responde preguntas por mensaje directo o mención en el canal</td><td>Sí</td><td>GA desde noviembre de 2026</td></tr><tr><td>Destino de notificación</td><td>Entrega SQL alerts y solicitudes de acceso de Unity Catalog en el canal</td><td>Sí</td><td>GA desde diciembre de 2026</td></tr><tr><td>Suscripción a dashboard</td><td>Envía la imagen y el PDF de un dashboard en la agenda definida</td><td>No: en Slack usa una app propia; en Teams, un bot propio</td><td>Slack sin marca de preview; Teams en Public Preview</td></tr></tbody>",
+        "gst.p5": "Las notificaciones de jobs no entran por el destino de la app Genie: siguen por el destino de webhook.",
+        "gst.h2": "Quién Responde y con Qué Permiso",
+        "gst.p6": "En el chat, quien responde es Genie One (el asistente general) o un Genie Agent fijado, que es un espacio de Genie preparado sobre un conjunto de tablas, con instrucciones y ejemplos. Fijar un agente da respuestas más previsibles para un tema.",
+        "gst.p7": "La respuesta siempre usa las credenciales de quien preguntó. Quien no tiene acceso a la tabla no recibe el dato. Pero, si la respuesta es pública en el canal, todos los miembros la leen, incluso quien no tendría acceso.",
+        "gst.h3": "Paso a Paso del Admin",
+        "gst.h4": "En el workspace de Databricks",
+        "gst.l1": "<li><strong>Red.</strong> Con lista de IPs de acceso, habilita las IPs de salida del servicio central de Databricks indicadas en la documentación. Con Private Link, crea una regla de ingreso por contexto para la app.</li><li><strong>Plataformas permitidas.</strong> En <strong>Settings &gt; Security &gt; External access</strong>, elige entre todas las plataformas, solo Slack, solo Teams o ninguna, y decide si se permiten mensajes públicos en canales. El cambio tarda hasta 1 hora en aplicarse.</li>",
+        "gst.h5": "En Slack",
+        "gst.l2": "<li>Un admin de Slack instala la app con el enlace de instalación de la documentación y aprueba el acceso.</li><li>Cada persona abre la app, va a <strong>Home &gt; Connect to Databricks</strong> y entra en el workspace. El correo de Databricks tiene que ser el mismo de Slack.</li><li>En el canal, alguien invita a la app y ejecuta <code>/databricks-genie config</code> para elegir workspace, visibilidad (pública o privada) y agente. El dueño del canal lo guarda como configuración de todo el canal.</li>",
+        "gst.h6": "En Microsoft Teams",
+        "gst.l3": "<li>Un admin de Microsoft 365 instala la app \"Databricks Genie\" desde la tienda de apps de Microsoft y aprueba los permisos.</li><li>Cada persona abre la conversación con la app, hace clic en <strong>Configure</strong> e informa la URL del workspace. El correo también tiene que ser igual.</li><li>En el canal, menciona la app y escribe <code>config</code> para definir visibilidad y agente.</li>",
+        "gst.h7": "Ejemplo 1: El Comercial Pregunta en el Canal",
+        "gst.p8": "El dueño del canal <code>#vendas-sul</code> fija el Genie Agent \"Vendas Varejo\", armado sobre <code>comercial.vendas.pedidos</code>, y deja las respuestas públicas. Una gerente escribe (ejemplo ilustrativo, datos ficticios):",
+        "gst.q1": "@Genie ¿cuánto vendimos esta semana en la regional Sur, por estado?",
+        "gst.p9": "Genie responde en el hilo con una tabla: Paraná, R$ 482 mil; Santa Catarina, R$ 365 mil; Rio Grande do Sul, R$ 391 mil. Con las visualizaciones activadas, viene también un gráfico de barras. El botón <strong>View conversation</strong> abre la conversación en Databricks con el SQL generado.",
+        "gst.p10": "Para el informe de cada lunes, la gerente pide en el mensaje directo: \"cada lunes a las 8h, mándame las ventas de la semana anterior por estado\". Genie crea una tarea programada y entrega el resultado en el mismo mensaje directo.",
+        "gst.h8": "Ejemplo 2: DataOps Recibe la Alerta y Pregunta en el Hilo",
+        "gst.p11": "El equipo de datos quiere saber cuándo se atrasa la carga de pedidos. Primero, el destino:",
+        "gst.l4": "<li>Con la app instalada y agregada al canal <code>#dados-ops</code>, ve a <strong>Settings &gt; Notifications &gt; Manage &gt; Add destination</strong>.</li><li>Elige el tipo Slack (o Microsoft Teams) y la opción <strong>Using Databricks App</strong>.</li><li>Ponle el nombre <code>dados-ops-slack</code>, elige el workspace de Slack (o el tenant de Teams) y el canal, y haz clic en <strong>Create</strong>.</li>",
+        "gst.p12": "Después, una SQL alert sobre esta consulta, que se dispara cuando el valor pasa de 120 minutos:",
+        "gst.p13": "En las notificaciones de la alerta, elige el destino <code>dados-ops-slack</code>. Cuando la alerta llega al canal, el analista de guardia menciona a Genie en el hilo: \"¿qué tiendas no enviaron pedidos en las últimas 3 horas?\". La respuesta sale con sus permisos, sin abrir otra herramienta.",
+        "gst.h9": "Suscripciones a Dashboards en el Canal",
+        "gst.p14": "Para el gestor que quiere el panel listo, la suscripción a dashboard sigue siendo el camino. En Slack, el admin crea una app propia con permiso para enviar mensajes y archivos y registra el destino en <strong>Settings &gt; Notifications</strong>. En Teams, el recurso está en Public Preview y exige registrar un bot.",
+        "gst.p15": "Quien tiene permiso CAN EDIT en el dashboard agrega el canal como suscriptor. El canal recibe la imagen del dashboard, y el enlace y el PDF vienen en el hilo. Desde septiembre de 2026, la suscripción también puede adjuntar los datos en CSV, TSV o Excel.",
+        "gst.h10": "Quién Lo Está Usando: Auditoría por Origen",
+        "gst.p16": "Cada respuesta de Genie genera un evento en la tabla de auditoría, con el origen de la pregunta. Esta consulta cuenta respuestas y personas por día en Slack y en Teams:",
+        "gst.p17": "El uso de Genie One y de los Genie Agents es gratuito hasta el final de enero de 2027. Después, el cobro pasa a ser por uso, con una franquicia mensual gratuita.",
+        "gst.see": "Lo Que Debes Ver",
+        "gst.p18": "El resultado de abajo es lo que describe la documentación:",
+        "gst.l5": "<li>Una mención a Genie en un canal configurado genera la respuesta en el hilo, pública o privada según la configuración del canal.</li><li>Con un agente fijado en todo el canal, la respuesta viene de ese agente; en la configuración personal, viene de Genie One.</li><li>Al dispararse, la SQL alert aparece en el canal elegido, con el enlace para investigar.</li><li>En la consulta de auditoría, filas con origen <code>slack</code> o <code>teams</code>.</li>",
+        "gst.h11": "Puntos de Atención",
+        "gst.l6": "<li><strong>Una respuesta pública es pública.</strong> En un canal con respuestas públicas, todos leen el resultado, incluso sin acceso a la tabla. Para datos sensibles, usa respuestas privadas o el mensaje directo.</li><li><strong>El mismo correo en los dos lados.</strong> Si el correo de Slack o de Teams es diferente del correo de Databricks, el inicio de sesión no funciona.</li><li><strong>Sin elección de SQL warehouse.</strong> El warehouse se elige automáticamente.</li><li><strong>Gráficos solo en respuestas públicas.</strong> Las visualizaciones están en Public Preview, no aparecen en mensajes privados y, en Slack, quien ya tenía la app tiene que reinstalarla.</li><li><strong>Feedback en Slack.</strong> El feedback dado en la respuesta va siempre a Genie One, incluso con un agente fijado.</li><li><strong>Archivos solo en Teams.</strong> El envío de PDF, Word o CSV a Genie funciona solo en el mensaje directo de Teams y sin agente fijado.</li>",
+        "gst.h12": "Cuándo No Usarlo",
+        "gst.l7": "<li><strong>Cuando la pregunta necesita un panel fijo.</strong> Un indicador que todos siguen igual cabe mejor en una suscripción a dashboard.</li><li><strong>Cuando el canal mezcla personas con accesos diferentes</strong> y el dato es sensible: prefiere respuestas privadas o desactiva los mensajes públicos en el workspace.</li><li><strong>Cuando el aviso viene de un job.</strong> La notificación de job sigue por el webhook de Slack o de Teams, no por el destino de la app Genie.</li>",
+        "gst.tl1": "Las apps de Genie para Slack y Microsoft Teams están en GA desde noviembre de 2026: preguntas por mensaje directo o mención, con los permisos de quien pregunta.",
+        "gst.tl2": "Desde diciembre de 2026, la misma app entrega SQL alerts y solicitudes de acceso en el canal; los jobs siguen en el webhook y los dashboards usan la suscripción.",
+        "gst.tl3": "El admin controla plataformas y mensajes públicos en el workspace, y la tabla de auditoría muestra el uso por origen.",
+        "gst.src": "Fuentes Oficiales",
+        "gst.ref9": "Notas de la versión de noviembre de 2026: Genie para Slack",
+        "gst.ref10": "Notas de la versión de noviembre de 2026: Genie en Microsoft Teams",
+        "gst.ref11": "Notas de la versión de diciembre de 2026: destinos de notificación por la app Genie"
+      }
+    };
+  </script>
+  <script src="../../assets/js/i18n.js"></script>
+</head>
+<body>
+
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
+        <a href="../../index.html" data-i18n="nav.home">Home</a>
+        <a href="../../sobre.html" data-i18n="nav.about">Sobre</a>
+        <a href="../../blog.html" aria-current="page">Blog</a>
+      </nav>
+      <div class="lang" data-lang-menu>
+        <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
+          <img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+          <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+        </button>
+        <ul class="lang-list" id="lang-list" role="menu" hidden>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="../../assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="../../assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+        </ul>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <article>
+      <header class="article-head">
+        <div class="wrap">
+          <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+          <p class="notice previa-faixa" role="note"><span data-i18n="previa.faixa">Prévia R12, não publicado</span><a href="index.html" data-i18n="previa.lista">Todas as prévias</a></p>
+          <!-- prévia: fim -->
+          <nav class="crumbs reveal" aria-label="Trilha" data-i18n-attr="aria-label:art.crumbs"><a href="../../blog.html">← Blog</a></nav>
+          <h1 class="reveal" data-i18n="post.gst.t">Genie no Slack e no Teams: Dados Respondidos no Canal</h1>
+          <div class="byline reveal">
+            <img class="avatar" src="../../assets/img/editor-96.jpg" alt="" width="42" height="42">
+            <div>
+              <strong>Jean Martins</strong>
+              <span><time datetime="2026-12-17">17 dez 2026</time> · <span data-i18n="gst.time">6 min de leitura</span></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="wrap prose-wrap">
+        <div class="prose">
+          <p data-i18n="gst.p1">Toda segunda-feira alguém do comercial escreve no canal: "quanto vendemos na semana?". A pergunta vira chamado, alguém do time de dados roda uma consulta e cola um print. Na terça, a pergunta muda um pouco e o ciclo recomeça.</p>
+
+          <p data-i18n="gst.p2">Em novembro de 2026, os apps Databricks Genie para Slack e para Microsoft Teams ficaram GA. Genie é o assistente do Databricks que responde perguntas em linguagem natural consultando as tabelas do Unity Catalog. Em dezembro de 2026, o mesmo app passou a ser também um destino de alertas, em GA.</p>
+
+          <p data-i18n="gst.p3">A seguir: o que cada recurso faz, como o admin configura, dois exemplos (comercial e DataOps), como auditar o uso e quando não usar.</p>
+
+          <h2 data-i18n="gst.h1">Conversar, Receber Alerta e Receber Dashboard São Coisas Diferentes</h2>
+
+          <p data-i18n="gst.p4">Os três aparecem no mesmo canal, mas têm configuração própria:</p>
+
+          <div class="table-scroll"><table data-i18n="gst.t1"><thead><tr><th>Recurso</th><th>O que faz</th><th>Usa o app Genie?</th><th>Estado</th></tr></thead><tbody><tr><td>Conversa com o Genie</td><td>Responde perguntas por mensagem direta ou menção no canal</td><td>Sim</td><td>GA desde novembro de 2026</td></tr><tr><td>Destino de notificação</td><td>Entrega SQL alerts e pedidos de acesso do Unity Catalog no canal</td><td>Sim</td><td>GA desde dezembro de 2026</td></tr><tr><td>Assinatura de dashboard</td><td>Envia a imagem e o PDF de um dashboard na agenda definida</td><td>Não: no Slack usa um app próprio; no Teams, um bot próprio</td><td>Slack sem marca de preview; Teams em Public Preview</td></tr></tbody></table></div>
+
+          <p data-i18n="gst.p5">Notificações de jobs não entram no destino pelo app Genie: continuam pelo destino de webhook.</p>
+
+          <h2 data-i18n="gst.h2">Quem Responde e com Qual Permissão</h2>
+
+          <p data-i18n="gst.p6">No chat, quem responde é o Genie One (o assistente geral) ou um Genie Agent fixado, que é um espaço do Genie preparado sobre um conjunto de tabelas, com instruções e exemplos. Fixar um agente dá respostas mais previsíveis para um assunto.</p>
+
+          <p data-i18n="gst.p7">A resposta sempre usa as credenciais de quem perguntou. Quem não tem acesso à tabela não recebe o dado. Mas, se a resposta for pública no canal, todos os membros a leem, inclusive quem não teria acesso.</p>
+
+          <h2 data-i18n="gst.h3">Passo a Passo do Admin</h2>
+
+          <h3 data-i18n="gst.h4">No workspace Databricks</h3>
+
+          <ol data-i18n="gst.l1"><li><strong>Rede.</strong> Com lista de IPs de acesso, libere os IPs de saída do serviço central da Databricks indicados na documentação. Com Private Link, crie uma regra de ingresso por contexto para o app.</li><li><strong>Plataformas permitidas.</strong> Em <strong>Settings &gt; Security &gt; External access</strong>, escolha entre todas as plataformas, só Slack, só Teams ou nenhuma, e decida se mensagens públicas em canais são permitidas. A mudança leva até 1 hora para valer.</li></ol>
+
+          <h3 data-i18n="gst.h5">No Slack</h3>
+
+          <ol data-i18n="gst.l2"><li>Um admin do Slack instala o app pelo link de instalação da documentação e aprova o acesso.</li><li>Cada pessoa abre o app, vai em <strong>Home &gt; Connect to Databricks</strong> e entra no workspace. O e-mail do Databricks precisa ser o mesmo do Slack.</li><li>No canal, alguém convida o app e roda <code>/databricks-genie config</code> para escolher workspace, visibilidade (pública ou privada) e agente. O dono do canal salva como configuração do canal inteiro.</li></ol>
+
+          <h3 data-i18n="gst.h6">No Microsoft Teams</h3>
+
+          <ol data-i18n="gst.l3"><li>Um admin do Microsoft 365 instala o app "Databricks Genie" pela loja de apps da Microsoft e aprova as permissões.</li><li>Cada pessoa abre a conversa com o app, clica em <strong>Configure</strong> e informa a URL do workspace. O e-mail também precisa ser igual.</li><li>No canal, mencione o app e digite <code>config</code> para definir visibilidade e agente.</li></ol>
+
+          <h2 data-i18n="gst.h7">Exemplo 1: o Comercial Pergunta no Canal</h2>
+
+          <p data-i18n="gst.p8">O dono do canal <code>#vendas-sul</code> fixa o Genie Agent "Vendas Varejo", montado sobre <code>comercial.vendas.pedidos</code>, e deixa as respostas públicas. Uma gerente escreve (exemplo ilustrativo, dados fictícios):</p>
+
+          <blockquote data-i18n="gst.q1">@Genie quanto vendemos nesta semana na regional Sul, por estado?</blockquote>
+
+          <p data-i18n="gst.p9">O Genie responde no fio com uma tabela: Paraná, R$ 482 mil; Santa Catarina, R$ 365 mil; Rio Grande do Sul, R$ 391 mil. Com as visualizações ligadas, vem também um gráfico de barras. O botão <strong>View conversation</strong> abre a conversa no Databricks com o SQL gerado.</p>
+
+          <p data-i18n="gst.p10">Para o relatório de toda segunda, a gerente pede na mensagem direta: "toda segunda às 8h, me mande as vendas da semana anterior por estado". O Genie cria uma tarefa agendada e entrega o resultado na própria mensagem direta.</p>
+
+          <h2 data-i18n="gst.h8">Exemplo 2: DataOps Recebe o Alerta e Pergunta no Fio</h2>
+
+          <p data-i18n="gst.p11">O time de dados quer saber quando a carga de pedidos atrasa. Primeiro, o destino:</p>
+
+          <ol data-i18n="gst.l4"><li>Com o app instalado e adicionado ao canal <code>#dados-ops</code>, vá em <strong>Settings &gt; Notifications &gt; Manage &gt; Add destination</strong>.</li><li>Escolha o tipo Slack (ou Microsoft Teams) e a opção <strong>Using Databricks App</strong>.</li><li>Dê o nome <code>dados-ops-slack</code>, escolha o workspace do Slack (ou o tenant do Teams) e o canal, e clique em <strong>Create</strong>.</li></ol>
+
+          <p data-i18n="gst.p12">Depois, um SQL alert sobre esta consulta, que dispara quando o valor passa de 120 minutos:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">SELECT</span> timestampdiff(<span class="tok-k">MINUTE</span>, <span class="tok-k">MAX</span>(atualizado_em), current_timestamp()) <span class="tok-k">AS</span> minutos_sem_carga
+<span class="tok-k">FROM</span> comercial.vendas.pedidos;</code></pre>
+
+          <p data-i18n="gst.p13">Nas notificações do alerta, escolha o destino <code>dados-ops-slack</code>. Quando o alerta chega ao canal, o analista de plantão menciona o Genie no fio: "quais lojas não enviaram pedidos nas últimas 3 horas?". A resposta sai com as permissões dele, sem abrir outra ferramenta.</p>
+
+          <h2 data-i18n="gst.h9">Assinaturas de Dashboard no Canal</h2>
+
+          <p data-i18n="gst.p14">Para o gestor que quer o painel pronto, a assinatura de dashboard continua sendo o caminho. No Slack, o admin cria um app próprio com permissão de enviar mensagens e arquivos e registra o destino em <strong>Settings &gt; Notifications</strong>. No Teams, o recurso está em Public Preview e exige registrar um bot.</p>
+
+          <p data-i18n="gst.p15">Quem tem permissão CAN EDIT no dashboard adiciona o canal como assinante. O canal recebe a imagem do dashboard, e o link e o PDF vêm no fio. Desde setembro de 2026, a assinatura também pode anexar os dados em CSV, TSV ou Excel.</p>
+
+          <h2 data-i18n="gst.h10">Quem Está Usando: Auditoria por Origem</h2>
+
+          <p data-i18n="gst.p16">Cada resposta do Genie gera um evento na tabela de auditoria, com a origem da pergunta. Esta consulta conta respostas e pessoas por dia no Slack e no Teams:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">SELECT</span>
+  event_date,
+  request_params.source <span class="tok-k">AS</span> origem,
+  <span class="tok-k">COUNT</span>(*) <span class="tok-k">AS</span> respostas,
+  <span class="tok-k">COUNT</span>(<span class="tok-k">DISTINCT</span> user_identity.email) <span class="tok-k">AS</span> pessoas
+<span class="tok-k">FROM</span> system.access.audit
+<span class="tok-k">WHERE</span> service_name = <span class="tok-s">'genieChat'</span>
+  <span class="tok-k">AND</span> action_name = <span class="tok-s">'createGenieChatResponse'</span>
+  <span class="tok-k">AND</span> request_params.source <span class="tok-k">IN</span> (<span class="tok-s">'slack'</span>, <span class="tok-s">'teams'</span>)
+  <span class="tok-k">AND</span> event_date &gt;= date_add(current_date(), -<span class="tok-f">30</span>)
+<span class="tok-k">GROUP</span> <span class="tok-k">BY</span> <span class="tok-k">ALL</span>
+<span class="tok-k">ORDER</span> <span class="tok-k">BY</span> event_date <span class="tok-k">DESC</span>, origem;</code></pre>
+
+          <p data-i18n="gst.p17">O uso do Genie One e dos Genie Agents é gratuito até o fim de janeiro de 2027. Depois disso, a cobrança passa a ser por uso, com uma franquia mensal gratuita.</p>
+
+          <h2 data-i18n="gst.see">O Que Você Deve Ver</h2>
+
+          <p data-i18n="gst.p18">O resultado abaixo é o que a documentação descreve:</p>
+
+          <ol data-i18n="gst.l5"><li>Uma menção ao Genie num canal configurado gera a resposta no fio, pública ou privada conforme a configuração do canal.</li><li>Com um agente fixado no canal inteiro, a resposta vem desse agente; na configuração pessoal, vem do Genie One.</li><li>Ao disparar, o SQL alert aparece no canal escolhido, com o link para investigar.</li><li>Na consulta de auditoria, linhas com origem <code>slack</code> ou <code>teams</code>.</li></ol>
+
+          <h2 data-i18n="gst.h11">Pontos de Atenção</h2>
+
+          <ol data-i18n="gst.l6"><li><strong>Resposta pública é pública.</strong> Num canal com respostas públicas, todos leem o resultado, mesmo sem acesso à tabela. Para dados sensíveis, use respostas privadas ou a mensagem direta.</li><li><strong>E-mail igual nos dois lados.</strong> Se o e-mail do Slack ou do Teams for diferente do e-mail do Databricks, o login não funciona.</li><li><strong>Sem escolha de SQL warehouse.</strong> O warehouse é escolhido automaticamente.</li><li><strong>Gráficos só em resposta pública.</strong> As visualizações estão em Public Preview, não aparecem em mensagens privadas e, no Slack, quem já tinha o app precisa reinstalar.</li><li><strong>Feedback no Slack.</strong> O feedback dado na resposta vai sempre para o Genie One, mesmo com agente fixado.</li><li><strong>Arquivos só no Teams.</strong> O envio de PDF, Word ou CSV para o Genie funciona só na mensagem direta do Teams e sem agente fixado.</li></ol>
+
+          <h2 data-i18n="gst.h12">Quando Não Usar</h2>
+
+          <ol data-i18n="gst.l7"><li><strong>Quando a pergunta precisa de um painel fixo.</strong> Indicador que todos acompanham igual cabe melhor numa assinatura de dashboard.</li><li><strong>Quando o canal mistura pessoas com acessos diferentes</strong> e o dado é sensível: prefira respostas privadas ou desligue as mensagens públicas no workspace.</li><li><strong>Quando o aviso vem de um job.</strong> Notificação de job segue pelo webhook do Slack ou do Teams, não pelo destino do app Genie.</li></ol>
+
+          <h2><span data-i18n="art.sum">Resumo</span> <span class="h-aside">(<abbr class="tip" tabindex="0" data-tip="Do inglês “Too Long; Didn’t Read”: longo demais, não li. É o resumo para quem tem pressa." data-i18n-attr="data-tip:art.sum.tip">TL;DR</abbr>)</span></h2>
+
+          <div class="tldr">
+            <div data-i18n="gst.tl1">Os apps do Genie para Slack e Microsoft Teams estão em GA desde novembro de 2026: perguntas por mensagem direta ou menção, com as permissões de quem pergunta.</div>
+            <div data-i18n="gst.tl2">Desde dezembro de 2026, o mesmo app entrega SQL alerts e pedidos de acesso no canal; jobs continuam no webhook e dashboards usam a assinatura.</div>
+            <div data-i18n="gst.tl3">O admin controla plataformas e mensagens públicas no workspace, e a tabela de auditoria mostra o uso por origem.</div>
+          </div>
+
+          <h2 data-i18n="gst.src">Fontes Oficiais</h2>
+
+          <ul class="refs">
+            <li><a href="https://docs.databricks.com/aws/en/genie-one/genie-slack" rel="noopener" target="_blank">Use Genie in Slack</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/integrations/msft-teams" rel="noopener" target="_blank">Databricks Genie app in Microsoft Teams</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/admin/workspace-settings/notification-destinations#databricks-app-destinations" rel="noopener" target="_blank">Notification destinations: Databricks app destinations</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/sql/user/alerts/create" rel="noopener" target="_blank">Create a SQL alert</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/ai-bi/admin/slack-subscriptions" rel="noopener" target="_blank">Slack subscriptions for dashboards</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/ai-bi/admin/teams-subscriptions" rel="noopener" target="_blank">Teams subscriptions for dashboards</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/dashboards/share/schedule-subscribe" rel="noopener" target="_blank">Schedule and subscribe to dashboards</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/genie/consumption-guide" rel="noopener" target="_blank">Genie consumption guide</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#databricks-genie-app-for-slack-is-now-generally-available" rel="noopener" target="_blank" data-i18n="gst.ref9">Release notes de novembro de 2026: Genie para Slack</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#databricks-genie-app-in-microsoft-teams-is-now-generally-available" rel="noopener" target="_blank" data-i18n="gst.ref10">Release notes de novembro de 2026: Genie no Microsoft Teams</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december#slack-and-microsoft-teams-genie-app-notification-destinations-are-generally-available" rel="noopener" target="_blank" data-i18n="gst.ref11">Release notes de dezembro de 2026: destinos de notificação pelo app Genie</a></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

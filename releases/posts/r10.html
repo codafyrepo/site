@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-previa>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <style>
+    .previa-faixa { display: flex; flex-wrap: wrap; gap: 4px 12px; width: fit-content; max-width: 100%; margin: 0 0 22px; border-color: var(--pink); color: var(--ink-2); }
+    .previa-faixa a { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; }
+  </style>
+  <!-- prévia: fim -->
+  <title data-i18n="afc.title">ai_forecast v2: Previsão com Feriados e Campanhas em SQL — CodaFy</title>
+  <meta name="description" content="Você mantém um modelo em Python só para prever vendas? O ai_forecast v2 faz isso numa consulta SQL, com feriados, campanhas e faixas de confiança." data-i18n-attr="content:afc.desc">
+  <meta name="author" content="Jean Martins">
+  <meta name="theme-color" content="#F3F2F5">
+  <link rel="icon" href="../../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script>
+    // Textos deste post em inglês e espanhol (o português fica no HTML). Ver assets/js/i18n.js.
+    window.CODAFY_I18N = {
+      en: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Preview R10, not published",
+        "previa.lista": "All previews",
+        "post.afc.t": "ai_forecast v2: Forecasting with Holidays and Campaigns in SQL",
+        // prévia: fim
+        "afc.title": "ai_forecast v2: Forecasting with Holidays and Campaigns in SQL — CodaFy",
+        "afc.desc": "Do you keep a Python model just to forecast sales? ai_forecast v2 does it in a SQL query, with holidays, campaigns and confidence bands.",
+        "afc.time": "7 min read",
+        "afc.p1": "Every Monday someone asks how much each store will sell in the month. The answer usually comes from a Python notebook that only one person understands, or from a moving average that ignores next week's holiday. In November 2026, version 2 of the <code>ai_forecast</code> function became generally available (GA) in Databricks SQL. With it, the forecast fits in one query: it considers holidays, takes the campaigns you have already planned and returns confidence bands ready for the dashboard.",
+        "afc.p2": "In this post, we build a complete case with fictitious data from a retail chain: a daily forecast written by a job, an actual-versus-forecast dashboard, questions in Genie and two alerts, one for the business and one for DataOps.",
+        "afc.h1": "v2 Changes the Model and Gains Four Parameters",
+        "afc.p3": "<code>ai_forecast</code> is a table function: it takes a query with the history and returns one row per future date, with the forecast and the lower and upper bounds. v1 has existed since July 2024. v2 changes the engine and what you can pass to it.",
+        "afc.t1": "<thead><tr><th></th><th>v1</th><th>v2</th></tr></thead><tbody><tr><td>Status</td><td>Public Preview</td><td>GA (November 2026)</td></tr><tr><td>Model</td><td>Piecewise linear, with seasonality</td><td>Time series foundation model</td></tr><tr><td>Holidays</td><td>No</td><td><code>holiday_region</code></td></tr><tr><td>External variables</td><td>No</td><td><code>covariate_col</code></td></tr><tr><td>No negative values</td><td>Through <code>parameters</code> (floor)</td><td><code>positive_only</code></td></tr><tr><td>Multiple confidence bands</td><td>No</td><td>Array in <code>prediction_interval_width</code></td></tr><tr><td>How to call</td><td>Current default</td><td><code>version =&gt; '2'</code></td></tr></tbody>",
+        "afc.p4": "The detail that trips people up the most: <strong>v1 is still the default</strong>. Without <code>version =&gt; '2'</code>, the query runs on v1. The documentation warns that the default will switch to v2 in a future version, so it is worth pinning the version in both directions: <code>'2'</code> in new code, <code>'1'</code> in old code you do not want to change yet.",
+        "afc.p5": "To run it, you need a Pro or Serverless SQL warehouse. In workspaces with a compliance security profile, an admin turns on <strong>AI Forecast V2</strong> on the Previews page. The function runs on the compute that called it, with no separate inference charge.",
+        "afc.h2": "Forecasting Revenue by Store with Holidays and Campaigns",
+        "afc.p6": "The scenario has two fictitious tables:",
+        "afc.l1": "<li><code>varejo.vendas.vendas_diarias</code>: one row per day and store, with <code>receita</code> and <code>campanha</code> (1 if there was a campaign that day, 0 if not).</li><li><code>varejo.vendas.campanhas_planejadas</code>: one row per day and store for the next 30 days, with the same <code>campanha</code> column.</li>",
+        "afc.p7": "The future covariate is the new point. You append to the history the rows of the period to forecast, with the campaign filled in and the revenue null. The function understands that the Black Friday campaign is already scheduled and adjusts the forecast for those days.",
+        "afc.p8": "The job below runs every day, writes the forecast with the date it was generated and can run again without duplicating.",
+        "afc.p9": "What each parameter does:",
+        "afc.l2": "<li><code>horizon</code>: how far to forecast. The limit is exclusive, so the forecast goes from today to today plus 29 days.</li><li><code>group_col =&gt; 'loja'</code>: one series per store, in a single call.</li><li><code>prediction_interval_width =&gt; ARRAY(0.8, 0.95)</code>: two bands. The column names use the digits after the decimal point: <code>_8</code> for 80% and <code>_95</code> for 95%.</li><li><code>holiday_region</code>: the holiday region. The documentation uses <code>'US'</code> in the example and does not publish the list of codes.</li><li><code>positive_only</code>: revenue does not go negative, not even in the lower bound.</li>",
+        "afc.h3": "Dashboard: Actual Versus Forecast with Confidence Band",
+        "afc.p10": "For each past day, the fair comparison is with the forecast made on that same day, before sales closed. For future days, the most recent forecast applies.",
+        "afc.p11": "In the dashboard, use a line chart with <code>data</code> on the X axis, the four metrics on Y and a filter by <code>loja</code>. Actual revenue ends yesterday, and the forecast continues 30 days ahead, between the two lines of the band.",
+        "afc.h4": "Genie: Questions About the Forecast in Portuguese",
+        "afc.p12": "Add <code>varejo.previsao.receita_lojas</code> to a Genie space and register this query as an example, with the <code>:loja</code> parameter. Parameterized queries and Unity Catalog SQL functions count as <em>trusted assets</em>: Genie uses the logic you validated instead of inventing its own.",
+        "afc.p13": "In the space instructions, make it clear that <code>receita_forecast</code> is a forecast, not a target, and that <code>_8</code> and <code>_95</code> are the 80% and 95% bands. That way, \"how much should the Centro store sell next week?\" becomes this query, and \"what is the worst case?\" uses the lower bound.",
+        "afc.h5": "Business Alert: Stores Outside the Band",
+        "afc.p14": "This SQL alert counts the stores whose revenue yesterday fell outside the 95% band forecast on that same day. The condition is <code>lojas_fora_da_faixa &gt; 0</code>.",
+        "afc.p15": "Since June 2026, the SQL alert task in Lakeflow Jobs is GA. You can add the alert as a task right after the sales load, in the same job as the forecast.",
+        "afc.h6": "DataOps: Load Volume Outside Expectations",
+        "afc.p16": "The same reasoning works for data. A control table <code>ops.monitoramento.cargas</code> stores how many rows each load brought per day. A load with half the rows, or with double, passes as \"job finished successfully\" and breaks the next day's dashboard.",
+        "afc.p17": "With a single band, the columns have no suffix: <code>linhas_lower</code> and <code>linhas_upper</code>. For the alert, replace the final <code>SELECT</code> with <code>SELECT COUNT(*) AS cargas_fora_da_faixa</code> and use the condition greater than 0.",
+        "afc.see": "What You Should See",
+        "afc.p18": "According to the documentation:",
+        "afc.l3": "<li>The output brings only the forecast dates, after the last observation, and never repeats the history.</li><li>For each group, the columns appear in this order: <code>receita_forecast</code>, then <code>receita_upper_8</code> and <code>receita_lower_8</code>, then <code>receita_upper_95</code> and <code>receita_lower_95</code>, all DOUBLE.</li><li>Since both bands come from the same call, the 95% one contains the 80% one.</li><li>With <code>positive_only =&gt; true</code>, no forecast value falls below zero.</li>",
+        "afc.h7": "Points of Attention",
+        "afc.l4": "<li><strong>v1 is still the default.</strong> Without <code>version =&gt; '2'</code>, none of the new parameters apply.</li><li><strong>Bands from different calls do not fit together.</strong> An 80% band from one query may come out wider than the 95% band from another. Ask for both in the same call.</li><li><strong>Days without sales need to become rows.</strong> The function does not fill in zero on missing days. Complete the series with <code>COALESCE</code> beforehand and pass <code>frequency</code>, because with sparse data the inferred frequency is misleading.</li><li><strong>The list of holiday regions is not published.</strong> The official example uses <code>'US'</code>. Validate the code you use before putting it in production.</li><li><strong>The future covariate needs a row for every day of the horizon.</strong> If <code>campanhas_planejadas</code> does not have one row per store per day, the campaign only applies to the history, with no error.</li><li><strong>The error arrives at the end of a Python traceback.</strong> v2 runs as a Python function under the hood. Read the last line of the message.</li><li><strong>A load that did not happen does not show up in the join.</strong> The DataOps alert only sees what arrived. Monitor separately the tables with no row for the day.</li>",
+        "afc.h8": "When Not to Use It",
+        "afc.l5": "<li><strong>To find anomalies in the history:</strong> <code>ai_detect_anomalies</code>, in Beta, does that directly.</li><li><strong>For a quick look:</strong> the dashboard line chart has the AI Forecast option, in Public Preview, without writing SQL.</li><li><strong>When you need to choose or tune the model:</strong> v2 has a single model and does not accept hyperparameters. For that, use AutoML or your own model.</li>",
+        "afc.tl1": "<code>ai_forecast</code> v2 has been GA since November 2026 and brings holidays, covariates, forecasts without negatives and multiple bands in one call.",
+        "afc.tl2": "v1 is still the default: use <code>version =&gt; '2'</code>.",
+        "afc.tl3": "Written by a job, the forecast feeds dashboard, Genie and business and DataOps alerts.",
+        "afc.src": "Official Sources",
+        "afc.ref1": "ai_forecast function",
+        "afc.ref2": "Release notes: ai_forecast version 2 GA",
+        "afc.ref3": "What's coming: v2 as the default in workspaces with a compliance profile",
+        "afc.ref6": "SQL alert task in Lakeflow Jobs",
+        "afc.ref7": "AI Forecast in dashboard visualizations",
+        "afc.ref8": "ai_detect_anomalies function"
+      },
+      es: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Vista previa R10, no publicado",
+        "previa.lista": "Todas las vistas previas",
+        "post.afc.t": "ai_forecast v2: Pronóstico con Feriados y Campañas en SQL",
+        // prévia: fim
+        "afc.title": "ai_forecast v2: Pronóstico con Feriados y Campañas en SQL — CodaFy",
+        "afc.desc": "¿Mantienes un modelo en Python solo para pronosticar ventas? ai_forecast v2 lo hace en una consulta SQL, con feriados, campañas y bandas de confianza.",
+        "afc.time": "7 min de lectura",
+        "afc.p1": "Cada lunes alguien pregunta cuánto va a vender cada tienda en el mes. La respuesta suele salir de un notebook en Python que solo una persona entiende, o de una media móvil que ignora el feriado de la semana que viene. En noviembre de 2026, la versión 2 de la función <code>ai_forecast</code> quedó disponible para uso general (GA) en Databricks SQL. Con ella, el pronóstico cabe en una consulta: considera feriados, recibe las campañas que ya planificaste y devuelve bandas de confianza listas para el dashboard.",
+        "afc.p2": "En este post, armamos un caso completo con datos ficticios de una cadena minorista: pronóstico diario grabado por un job, dashboard de real contra pronosticado, preguntas en Genie y dos alertas, una de negocio y una de DataOps.",
+        "afc.h1": "La v2 Cambia el Modelo y Gana Cuatro Parámetros",
+        "afc.p3": "<code>ai_forecast</code> es una función de tabla: recibe una consulta con el historial y devuelve una fila por fecha futura, con el pronóstico y los límites inferior y superior. La v1 existe desde julio de 2024. La v2 cambia el motor y lo que se le puede pasar.",
+        "afc.t1": "<thead><tr><th></th><th>v1</th><th>v2</th></tr></thead><tbody><tr><td>Estado</td><td>Public Preview</td><td>GA (noviembre de 2026)</td></tr><tr><td>Modelo</td><td>Lineal por tramos, con estacionalidad</td><td>Modelo fundacional de series temporales</td></tr><tr><td>Feriados</td><td>No</td><td><code>holiday_region</code></td></tr><tr><td>Variables externas</td><td>No</td><td><code>covariate_col</code></td></tr><tr><td>Sin valores negativos</td><td>Por <code>parameters</code> (piso)</td><td><code>positive_only</code></td></tr><tr><td>Varias bandas de confianza</td><td>No</td><td>Array en <code>prediction_interval_width</code></td></tr><tr><td>Cómo llamar</td><td>Predeterminado actual</td><td><code>version =&gt; '2'</code></td></tr></tbody>",
+        "afc.p4": "El detalle que más confunde: <strong>la v1 todavía es la predeterminada</strong>. Sin <code>version =&gt; '2'</code>, la consulta corre en la v1. La documentación avisa que la predeterminada va a pasar a la v2 en una versión futura, así que conviene fijar la versión en las dos direcciones: <code>'2'</code> en código nuevo, <code>'1'</code> en código antiguo que todavía no quieres cambiar.",
+        "afc.p5": "Para ejecutarla, se necesita un SQL warehouse Pro o Serverless. En workspaces con perfil de seguridad de compliance, un admin activa <strong>AI Forecast V2</strong> en la página de Previews. La función corre en el cómputo que la llamó, sin cobro de inferencia aparte.",
+        "afc.h2": "Pronosticando los Ingresos por Tienda con Feriados y Campañas",
+        "afc.p6": "El escenario tiene dos tablas ficticias:",
+        "afc.l1": "<li><code>varejo.vendas.vendas_diarias</code>: una fila por día y tienda, con <code>receita</code> y <code>campanha</code> (1 si hubo campaña ese día, 0 si no).</li><li><code>varejo.vendas.campanhas_planejadas</code>: una fila por día y tienda para los próximos 30 días, con la misma columna <code>campanha</code>.</li>",
+        "afc.p7": "La covariable futura es el punto nuevo. Juntas al historial las filas del período a pronosticar, con la campaña completada y los ingresos nulos. La función entiende que la campaña del Black Friday ya está agendada y ajusta el pronóstico de esos días.",
+        "afc.p8": "El job de abajo corre todos los días, graba el pronóstico con la fecha en que se generó y puede correr de nuevo sin duplicar.",
+        "afc.p9": "Lo que hace cada parámetro:",
+        "afc.l2": "<li><code>horizon</code>: hasta dónde pronosticar. El límite es exclusivo, así que el pronóstico va de hoy a hoy más 29 días.</li><li><code>group_col =&gt; 'loja'</code>: una serie por tienda, en una sola llamada.</li><li><code>prediction_interval_width =&gt; ARRAY(0.8, 0.95)</code>: dos bandas. Los nombres de las columnas usan los dígitos después de la coma decimal: <code>_8</code> para 80% y <code>_95</code> para 95%.</li><li><code>holiday_region</code>: la región de los feriados. La documentación usa <code>'US'</code> en el ejemplo y no publica la lista de códigos.</li><li><code>positive_only</code>: los ingresos no quedan negativos, ni en el límite inferior.</li>",
+        "afc.h3": "Dashboard: Real Contra Pronosticado con Banda de Confianza",
+        "afc.p10": "Para cada día pasado, la comparación justa es con el pronóstico hecho ese mismo día, antes de que cerraran las ventas. Para los días futuros, vale el pronóstico más reciente.",
+        "afc.p11": "En el dashboard, usa un gráfico de líneas con <code>data</code> en el eje X, las cuatro métricas en el Y y un filtro por <code>loja</code>. Los ingresos reales terminan ayer, y el pronóstico sigue 30 días hacia adelante, entre las dos líneas de la banda.",
+        "afc.h4": "Genie: Preguntas Sobre el Pronóstico en Portugués",
+        "afc.p12": "Agrega <code>varejo.previsao.receita_lojas</code> a un espacio de Genie y registra esta consulta como ejemplo, con el parámetro <code>:loja</code>. Las consultas parametrizadas y las funciones SQL de Unity Catalog entran como <em>trusted assets</em>: Genie usa la lógica que validaste en vez de inventar la suya.",
+        "afc.p13": "En las instrucciones del espacio, deja claro que <code>receita_forecast</code> es pronóstico, no meta, y que <code>_8</code> y <code>_95</code> son las bandas de 80% y 95%. Así, \"¿cuánto debe vender la tienda Centro la próxima semana?\" se vuelve esta consulta, y \"¿cuál es el peor escenario?\" usa el límite inferior.",
+        "afc.h5": "Alerta de Negocio: Tiendas Fuera de la Banda",
+        "afc.p14": "Esta alerta SQL cuenta las tiendas cuyos ingresos de ayer quedaron fuera de la banda de 95% pronosticada ese mismo día. La condición es <code>lojas_fora_da_faixa &gt; 0</code>.",
+        "afc.p15": "Desde junio de 2026, la tarea de alerta SQL en Lakeflow Jobs es GA. Se puede poner la alerta como tarea justo después de la carga de ventas, en el mismo job del pronóstico.",
+        "afc.h6": "DataOps: Volumen de Carga Fuera de lo Esperado",
+        "afc.p16": "El mismo razonamiento sirve para datos. Una tabla de control <code>ops.monitoramento.cargas</code> guarda cuántas filas trajo cada carga por día. Una carga con la mitad de las filas, o con el doble, pasa como \"job terminó con éxito\" y rompe el dashboard del día siguiente.",
+        "afc.p17": "Con una sola banda, las columnas no llevan sufijo: <code>linhas_lower</code> y <code>linhas_upper</code>. Para la alerta, cambia el <code>SELECT</code> final por <code>SELECT COUNT(*) AS cargas_fora_da_faixa</code> y usa la condición mayor que 0.",
+        "afc.see": "Lo Que Debes Ver",
+        "afc.p18": "Según la documentación:",
+        "afc.l3": "<li>La salida trae solo las fechas pronosticadas, después de la última observación, y nunca repite el historial.</li><li>Para cada grupo, las columnas aparecen en este orden: <code>receita_forecast</code>, después <code>receita_upper_8</code> y <code>receita_lower_8</code>, después <code>receita_upper_95</code> y <code>receita_lower_95</code>, todas DOUBLE.</li><li>Como las dos bandas salen de la misma llamada, la de 95% contiene a la de 80%.</li><li>Con <code>positive_only =&gt; true</code>, ningún valor pronosticado queda por debajo de cero.</li>",
+        "afc.h7": "Puntos de Atención",
+        "afc.l4": "<li><strong>La v1 sigue siendo la predeterminada.</strong> Sin <code>version =&gt; '2'</code>, ninguno de los parámetros nuevos vale.</li><li><strong>Las bandas de llamadas diferentes no encajan.</strong> Una banda de 80% de una consulta puede salir más ancha que la de 95% de otra. Pide las dos en la misma llamada.</li><li><strong>Los días sin ventas tienen que volverse fila.</strong> La función no rellena cero en los días que faltan. Completa la serie con <code>COALESCE</code> antes y pasa <code>frequency</code>, porque con datos dispersos la frecuencia inferida engaña.</li><li><strong>La lista de regiones de feriados no está publicada.</strong> El ejemplo oficial usa <code>'US'</code>. Valida el código que uses antes de ponerlo en producción.</li><li><strong>La covariable futura necesita una fila para cada día del horizonte.</strong> Si <code>campanhas_planejadas</code> no tiene una fila por tienda por día, la campaña pasa a valer solo para el historial, sin error.</li><li><strong>El error llega al final de un traceback de Python.</strong> La v2 corre como función Python por debajo. Lee la última línea del mensaje.</li><li><strong>Una carga que no ocurrió no aparece en el join.</strong> La alerta de DataOps solo ve lo que llegó. Monitorea aparte las tablas sin fila en el día.</li>",
+        "afc.h8": "Cuándo No Usarlo",
+        "afc.l5": "<li><strong>Para encontrar anomalías en el historial:</strong> <code>ai_detect_anomalies</code>, en Beta, lo hace directamente.</li><li><strong>Para una mirada rápida:</strong> el gráfico de líneas del dashboard tiene la opción AI Forecast, en Public Preview, sin escribir SQL.</li><li><strong>Cuando necesitas elegir o ajustar el modelo:</strong> la v2 tiene un único modelo y no acepta hiperparámetros. Para eso, usa AutoML o un modelo propio.</li>",
+        "afc.tl1": "<code>ai_forecast</code> v2 es GA desde noviembre de 2026 y trae feriados, covariables, pronóstico sin negativos y varias bandas en una llamada.",
+        "afc.tl2": "La v1 todavía es la predeterminada: usa <code>version =&gt; '2'</code>.",
+        "afc.tl3": "Grabado por un job, el pronóstico alimenta dashboard, Genie y alertas de negocio y de DataOps.",
+        "afc.src": "Fuentes Oficiales",
+        "afc.ref1": "Función ai_forecast",
+        "afc.ref2": "Notas de la versión: ai_forecast versión 2 GA",
+        "afc.ref3": "What's coming: v2 como predeterminada en workspaces con perfil de compliance",
+        "afc.ref6": "Tarea de alerta SQL en Lakeflow Jobs",
+        "afc.ref7": "AI Forecast en visualizaciones de dashboard",
+        "afc.ref8": "Función ai_detect_anomalies"
+      }
+    };
+  </script>
+  <script src="../../assets/js/i18n.js"></script>
+</head>
+<body>
+
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
+        <a href="../../index.html" data-i18n="nav.home">Home</a>
+        <a href="../../sobre.html" data-i18n="nav.about">Sobre</a>
+        <a href="../../blog.html" aria-current="page">Blog</a>
+      </nav>
+      <div class="lang" data-lang-menu>
+        <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
+          <img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+          <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+        </button>
+        <ul class="lang-list" id="lang-list" role="menu" hidden>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="../../assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="../../assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+        </ul>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <article>
+      <header class="article-head">
+        <div class="wrap">
+          <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+          <p class="notice previa-faixa" role="note"><span data-i18n="previa.faixa">Prévia R10, não publicado</span><a href="index.html" data-i18n="previa.lista">Todas as prévias</a></p>
+          <!-- prévia: fim -->
+          <nav class="crumbs reveal" aria-label="Trilha" data-i18n-attr="aria-label:art.crumbs"><a href="../../blog.html">← Blog</a></nav>
+          <h1 class="reveal" data-i18n="post.afc.t">ai_forecast v2: Previsão com Feriados e Campanhas em SQL</h1>
+          <div class="byline reveal">
+            <img class="avatar" src="../../assets/img/editor-96.jpg" alt="" width="42" height="42">
+            <div>
+              <strong>Jean Martins</strong>
+              <span><time datetime="2026-12-17">17 dez 2026</time> · <span data-i18n="afc.time">7 min de leitura</span></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="wrap prose-wrap">
+        <div class="prose">
+          <p data-i18n="afc.p1">Toda segunda-feira alguém pergunta quanto cada loja vai vender no mês. A resposta costuma sair de um notebook em Python que só uma pessoa entende, ou de uma média móvel que ignora o feriado da semana que vem. Em novembro de 2026, a versão 2 da função <code>ai_forecast</code> ficou disponível para uso geral (GA) no Databricks SQL. Com ela, a previsão cabe numa consulta: considera feriados, recebe as campanhas que você já planejou e devolve faixas de confiança prontas para o dashboard.</p>
+
+          <p data-i18n="afc.p2">Neste post, montamos um caso completo com dados fictícios de uma rede de varejo: previsão diária gravada por um job, dashboard de real contra previsto, perguntas no Genie e dois alertas, um de negócio e um de DataOps.</p>
+
+          <h2 data-i18n="afc.h1">A v2 Troca o Modelo e Ganha Quatro Parâmetros</h2>
+
+          <p data-i18n="afc.p3">A <code>ai_forecast</code> é uma função de tabela: recebe uma consulta com o histórico e devolve uma linha por data futura, com a previsão e os limites inferior e superior. A v1 existe desde julho de 2024. A v2 muda o motor e o que dá para passar a ele.</p>
+
+          <div class="table-scroll"><table data-i18n="afc.t1"><thead><tr><th></th><th>v1</th><th>v2</th></tr></thead><tbody><tr><td>Estado</td><td>Public Preview</td><td>GA (novembro de 2026)</td></tr><tr><td>Modelo</td><td>Linear por partes, com sazonalidade</td><td>Modelo fundacional de séries temporais</td></tr><tr><td>Feriados</td><td>Não</td><td><code>holiday_region</code></td></tr><tr><td>Variáveis externas</td><td>Não</td><td><code>covariate_col</code></td></tr><tr><td>Sem valores negativos</td><td>Por <code>parameters</code> (piso)</td><td><code>positive_only</code></td></tr><tr><td>Várias faixas de confiança</td><td>Não</td><td>Array em <code>prediction_interval_width</code></td></tr><tr><td>Como chamar</td><td>Padrão atual</td><td><code>version =&gt; '2'</code></td></tr></tbody></table></div>
+
+          <p data-i18n="afc.p4">O detalhe que mais pega: <strong>a v1 ainda é o padrão</strong>. Sem <code>version =&gt; '2'</code>, a consulta roda na v1. A documentação avisa que o padrão vai passar para a v2 numa versão futura, então vale fixar a versão nas duas direções: <code>'2'</code> em código novo, <code>'1'</code> em código antigo que você ainda não quer mudar.</p>
+
+          <p data-i18n="afc.p5">Para rodar, é preciso um SQL warehouse Pro ou Serverless. Em workspaces com perfil de segurança de compliance, um admin liga <strong>AI Forecast V2</strong> na página de Previews. A função roda no compute que a chamou, sem cobrança de inferência à parte.</p>
+
+          <h2 data-i18n="afc.h2">Prevendo a Receita por Loja com Feriados e Campanhas</h2>
+
+          <p data-i18n="afc.p6">O cenário tem duas tabelas fictícias:</p>
+
+          <ul data-i18n="afc.l1"><li><code>varejo.vendas.vendas_diarias</code>: uma linha por dia e loja, com <code>receita</code> e <code>campanha</code> (1 se houve campanha no dia, 0 se não).</li><li><code>varejo.vendas.campanhas_planejadas</code>: uma linha por dia e loja para os próximos 30 dias, com a mesma coluna <code>campanha</code>.</li></ul>
+
+          <p data-i18n="afc.p7">A covariável futura é o ponto novo. Você junta ao histórico as linhas do período a prever, com a campanha preenchida e a receita nula. A função entende que a campanha da Black Friday já está marcada e ajusta a previsão daqueles dias.</p>
+
+          <p data-i18n="afc.p8">O job abaixo roda todo dia, grava a previsão com a data em que foi gerada e pode rodar de novo sem duplicar.</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">CREATE</span> <span class="tok-k">TABLE</span> <span class="tok-k">IF</span> <span class="tok-k">NOT</span> <span class="tok-k">EXISTS</span> varejo.previsao.receita_lojas (
+  data <span class="tok-k">DATE</span>,
+  loja <span class="tok-k">STRING</span>,
+  receita_forecast <span class="tok-k">DOUBLE</span>,
+  receita_upper_8 <span class="tok-k">DOUBLE</span>,
+  receita_lower_8 <span class="tok-k">DOUBLE</span>,
+  receita_upper_95 <span class="tok-k">DOUBLE</span>,
+  receita_lower_95 <span class="tok-k">DOUBLE</span>,
+  gerado_em <span class="tok-k">DATE</span>
+);
+
+<span class="tok-k">DELETE</span> <span class="tok-k">FROM</span> varejo.previsao.receita_lojas
+<span class="tok-k">WHERE</span> gerado_em = current_date();
+
+<span class="tok-k">INSERT</span> <span class="tok-k">INTO</span> varejo.previsao.receita_lojas
+  (data, loja, receita_forecast, receita_upper_8, receita_lower_8,
+   receita_upper_95, receita_lower_95, gerado_em)
+<span class="tok-k">SELECT</span> data, loja, receita_forecast, receita_upper_8, receita_lower_8,
+       receita_upper_95, receita_lower_95, current_date()
+<span class="tok-k">FROM</span> <span class="tok-k">AI_FORECAST</span>(
+  <span class="tok-k">TABLE</span>(
+    <span class="tok-k">SELECT</span> data, loja, <span class="tok-k">CAST</span>(receita <span class="tok-k">AS</span> <span class="tok-k">DOUBLE</span>) <span class="tok-k">AS</span> receita, <span class="tok-k">CAST</span>(campanha <span class="tok-k">AS</span> <span class="tok-k">INT</span>) <span class="tok-k">AS</span> campanha
+    <span class="tok-k">FROM</span> varejo.vendas.vendas_diarias
+    <span class="tok-k">WHERE</span> data &gt;= date_sub(current_date(), <span class="tok-f">730</span>)
+      <span class="tok-k">AND</span> data &lt; current_date()
+    <span class="tok-k">UNION</span> <span class="tok-k">ALL</span>
+    <span class="tok-k">SELECT</span> data, loja, <span class="tok-k">CAST</span>(<span class="tok-k">NULL</span> <span class="tok-k">AS</span> <span class="tok-k">DOUBLE</span>) <span class="tok-k">AS</span> receita, <span class="tok-k">CAST</span>(campanha <span class="tok-k">AS</span> <span class="tok-k">INT</span>) <span class="tok-k">AS</span> campanha
+    <span class="tok-k">FROM</span> varejo.vendas.campanhas_planejadas
+    <span class="tok-k">WHERE</span> data &gt;= current_date()
+      <span class="tok-k">AND</span> data &lt; date_add(current_date(), <span class="tok-f">30</span>)
+  ),
+  horizon =&gt; date_add(current_date(), <span class="tok-f">30</span>),
+  time_col =&gt; <span class="tok-s">'data'</span>,
+  value_col =&gt; <span class="tok-s">'receita'</span>,
+  group_col =&gt; <span class="tok-s">'loja'</span>,
+  covariate_col =&gt; <span class="tok-s">'campanha'</span>,
+  prediction_interval_width =&gt; <span class="tok-k">ARRAY</span>(<span class="tok-f">0.8</span>, <span class="tok-f">0.95</span>),
+  frequency =&gt; <span class="tok-s">'D'</span>,
+  holiday_region =&gt; <span class="tok-s">'BR'</span>,
+  positive_only =&gt; true,
+  version =&gt; <span class="tok-s">'2'</span>
+);</code></pre>
+
+          <p data-i18n="afc.p9">O que cada parâmetro faz:</p>
+
+          <ol data-i18n="afc.l2"><li><code>horizon</code>: até onde prever. O limite é exclusivo, então a previsão vai de hoje a hoje mais 29 dias.</li><li><code>group_col =&gt; 'loja'</code>: uma série por loja, numa só chamada.</li><li><code>prediction_interval_width =&gt; ARRAY(0.8, 0.95)</code>: duas faixas. Os nomes das colunas usam os dígitos depois da vírgula: <code>_8</code> para 80% e <code>_95</code> para 95%.</li><li><code>holiday_region</code>: a região dos feriados. A documentação usa <code>'US'</code> no exemplo e não publica a lista de códigos.</li><li><code>positive_only</code>: receita não fica negativa, nem no limite inferior.</li></ol>
+
+          <h2 data-i18n="afc.h3">Dashboard: Real Contra Previsto com Faixa de Confiança</h2>
+
+          <p data-i18n="afc.p10">Para cada dia passado, a comparação justa é com a previsão feita naquele mesmo dia, antes de as vendas fecharem. Para os dias futuros, vale a previsão mais recente.</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">WITH</span> ultima <span class="tok-k">AS</span> (
+  <span class="tok-k">SELECT</span> <span class="tok-k">MAX</span>(gerado_em) <span class="tok-k">AS</span> g <span class="tok-k">FROM</span> varejo.previsao.receita_lojas
+),
+previsao <span class="tok-k">AS</span> (
+  <span class="tok-k">SELECT</span> p.data, p.loja, p.receita_forecast, p.receita_lower_95, p.receita_upper_95
+  <span class="tok-k">FROM</span> varejo.previsao.receita_lojas p <span class="tok-k">CROSS</span> <span class="tok-k">JOIN</span> ultima u
+  <span class="tok-k">WHERE</span> (p.data &lt; u.g <span class="tok-k">AND</span> p.gerado_em = p.data)
+     <span class="tok-k">OR</span> p.gerado_em = u.g
+),
+real <span class="tok-k">AS</span> (
+  <span class="tok-k">SELECT</span> data, loja, receita <span class="tok-k">AS</span> receita_real
+  <span class="tok-k">FROM</span> varejo.vendas.vendas_diarias
+  <span class="tok-k">WHERE</span> data &gt;= date_sub(current_date(), <span class="tok-f">90</span>)
+)
+<span class="tok-k">SELECT</span> data, loja, receita_real, receita_forecast, receita_lower_95, receita_upper_95
+<span class="tok-k">FROM</span> real
+<span class="tok-k">FULL</span> <span class="tok-k">OUTER</span> <span class="tok-k">JOIN</span> previsao <span class="tok-k">USING</span> (data, loja)
+<span class="tok-k">WHERE</span> data &gt;= date_sub(current_date(), <span class="tok-f">90</span>)
+<span class="tok-k">ORDER</span> <span class="tok-k">BY</span> loja, data;</code></pre>
+
+          <p data-i18n="afc.p11">No dashboard, use um gráfico de linhas com <code>data</code> no eixo X, as quatro métricas no Y e um filtro por <code>loja</code>. A receita real termina em ontem, e a previsão segue 30 dias à frente, entre as duas linhas da faixa.</p>
+
+          <h2 data-i18n="afc.h4">Genie: Perguntas sobre a Previsão em Português</h2>
+
+          <p data-i18n="afc.p12">Adicione <code>varejo.previsao.receita_lojas</code> a um espaço do Genie e cadastre esta consulta como exemplo, com o parâmetro <code>:loja</code>. Consultas parametrizadas e funções SQL do Unity Catalog entram como <em>trusted assets</em>: o Genie usa a lógica que você validou em vez de inventar a sua.</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">SELECT</span> data, receita_forecast,
+       receita_lower_8, receita_upper_8,
+       receita_lower_95, receita_upper_95
+<span class="tok-k">FROM</span> varejo.previsao.receita_lojas
+<span class="tok-k">WHERE</span> loja = :loja
+  <span class="tok-k">AND</span> gerado_em = (<span class="tok-k">SELECT</span> <span class="tok-k">MAX</span>(gerado_em) <span class="tok-k">FROM</span> varejo.previsao.receita_lojas)
+<span class="tok-k">ORDER</span> <span class="tok-k">BY</span> data;</code></pre>
+
+          <p data-i18n="afc.p13">Nas instruções do espaço, deixe claro que <code>receita_forecast</code> é previsão, não meta, e que <code>_8</code> e <code>_95</code> são as faixas de 80% e 95%. Assim, "quanto a loja Centro deve vender na próxima semana?" vira essa consulta, e "qual o pior cenário?" usa o limite inferior.</p>
+
+          <h2 data-i18n="afc.h5">Alerta de Negócio: Lojas Fora da Faixa</h2>
+
+          <p data-i18n="afc.p14">Este alerta SQL conta as lojas cuja receita de ontem ficou fora da faixa de 95% prevista no próprio dia. A condição é <code>lojas_fora_da_faixa &gt; 0</code>.</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">SELECT</span> <span class="tok-k">COUNT</span>(*) <span class="tok-k">AS</span> lojas_fora_da_faixa
+<span class="tok-k">FROM</span> varejo.vendas.vendas_diarias v
+<span class="tok-k">JOIN</span> varejo.previsao.receita_lojas p
+  <span class="tok-k">ON</span> p.data = v.data
+ <span class="tok-k">AND</span> p.loja = v.loja
+ <span class="tok-k">AND</span> p.gerado_em = v.data
+<span class="tok-k">WHERE</span> v.data = date_sub(current_date(), <span class="tok-f">1</span>)
+  <span class="tok-k">AND</span> (v.receita &lt; p.receita_lower_95 <span class="tok-k">OR</span> v.receita &gt; p.receita_upper_95);</code></pre>
+
+          <p data-i18n="afc.p15">Desde junho de 2026, a tarefa de alerta SQL no Lakeflow Jobs é GA. Dá para pôr o alerta como tarefa logo depois da carga de vendas, no mesmo job da previsão.</p>
+
+          <h2 data-i18n="afc.h6">DataOps: Volume de Carga Fora do Esperado</h2>
+
+          <p data-i18n="afc.p16">O mesmo raciocínio serve para dados. Uma tabela de controle <code>ops.monitoramento.cargas</code> guarda quantas linhas cada carga trouxe por dia. Uma carga com metade das linhas, ou com o dobro, passa no "job terminou com sucesso" e quebra o dashboard do dia seguinte.</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">WITH</span> previsao <span class="tok-k">AS</span> (
+  <span class="tok-k">SELECT</span> tabela, linhas_forecast, linhas_lower, linhas_upper
+  <span class="tok-k">FROM</span> <span class="tok-k">AI_FORECAST</span>(
+    <span class="tok-k">TABLE</span>(
+      <span class="tok-k">SELECT</span> data_carga, tabela, <span class="tok-k">CAST</span>(linhas <span class="tok-k">AS</span> <span class="tok-k">DOUBLE</span>) <span class="tok-k">AS</span> linhas
+      <span class="tok-k">FROM</span> ops.monitoramento.cargas
+      <span class="tok-k">WHERE</span> data_carga &gt;= date_sub(current_date(), <span class="tok-f">180</span>)
+        <span class="tok-k">AND</span> data_carga &lt; current_date()
+    ),
+    horizon =&gt; date_add(current_date(), <span class="tok-f">1</span>),
+    time_col =&gt; <span class="tok-s">'data_carga'</span>,
+    value_col =&gt; <span class="tok-s">'linhas'</span>,
+    group_col =&gt; <span class="tok-s">'tabela'</span>,
+    prediction_interval_width =&gt; <span class="tok-f">0.95</span>,
+    frequency =&gt; <span class="tok-s">'D'</span>,
+    positive_only =&gt; true,
+    version =&gt; <span class="tok-s">'2'</span>
+  )
+)
+<span class="tok-k">SELECT</span> c.tabela, c.linhas, p.linhas_forecast, p.linhas_lower, p.linhas_upper
+<span class="tok-k">FROM</span> ops.monitoramento.cargas c
+<span class="tok-k">JOIN</span> previsao p <span class="tok-k">ON</span> p.tabela = c.tabela
+<span class="tok-k">WHERE</span> c.data_carga = current_date()
+  <span class="tok-k">AND</span> (c.linhas &lt; p.linhas_lower <span class="tok-k">OR</span> c.linhas &gt; p.linhas_upper);</code></pre>
+
+          <p data-i18n="afc.p17">Com uma só faixa, as colunas não levam sufixo: <code>linhas_lower</code> e <code>linhas_upper</code>. Para o alerta, troque o <code>SELECT</code> final por <code>SELECT COUNT(*) AS cargas_fora_da_faixa</code> e use a condição maior que 0.</p>
+
+          <h2 data-i18n="afc.see">O Que Você Deve Ver</h2>
+
+          <p data-i18n="afc.p18">Segundo a documentação:</p>
+
+          <ol data-i18n="afc.l3"><li>A saída traz só as datas previstas, depois da última observação, e nunca repete o histórico.</li><li>Para cada grupo, as colunas aparecem na ordem: <code>receita_forecast</code>, depois <code>receita_upper_8</code> e <code>receita_lower_8</code>, depois <code>receita_upper_95</code> e <code>receita_lower_95</code>, todas DOUBLE.</li><li>Como as duas faixas saem da mesma chamada, a de 95% contém a de 80%.</li><li>Com <code>positive_only =&gt; true</code>, nenhum valor previsto fica abaixo de zero.</li></ol>
+
+          <h2 data-i18n="afc.h7">Pontos de Atenção</h2>
+
+          <ol data-i18n="afc.l4"><li><strong>A v1 continua sendo o padrão.</strong> Sem <code>version =&gt; '2'</code>, nenhum dos parâmetros novos vale.</li><li><strong>Faixas de chamadas diferentes não se encaixam.</strong> Uma faixa de 80% de uma consulta pode sair mais larga que a de 95% de outra. Peça as duas na mesma chamada.</li><li><strong>Dias sem venda precisam virar linha.</strong> A função não preenche zero nos dias que faltam. Complete a série com <code>COALESCE</code> antes e passe <code>frequency</code>, porque com dados esparsos a frequência inferida engana.</li><li><strong>A lista de regiões de feriado não é publicada.</strong> O exemplo oficial usa <code>'US'</code>. Valide o código que você usar antes de pôr em produção.</li><li><strong>A covariável futura precisa de linha para todo dia do horizonte.</strong> Se <code>campanhas_planejadas</code> não tiver uma linha por loja por dia, a campanha passa a valer só para o histórico, sem erro.</li><li><strong>O erro chega no fim de um traceback Python.</strong> A v2 roda como função Python por baixo. Leia a última linha da mensagem.</li><li><strong>Carga que não aconteceu não aparece no join.</strong> O alerta de DataOps só vê o que chegou. Monitore à parte as tabelas sem linha no dia.</li></ol>
+
+          <h2 data-i18n="afc.h8">Quando Não Usar</h2>
+
+          <ol data-i18n="afc.l5"><li><strong>Para achar anomalias no histórico:</strong> a <code>ai_detect_anomalies</code>, em Beta, faz isso direto.</li><li><strong>Para uma olhada rápida:</strong> o gráfico de linhas do dashboard tem a opção AI Forecast, em Public Preview, sem escrever SQL.</li><li><strong>Quando você precisa escolher ou ajustar o modelo:</strong> a v2 tem um único modelo e não aceita hiperparâmetros. Para isso, use AutoML ou um modelo próprio.</li></ol>
+
+          <h2><span data-i18n="art.sum">Resumo</span> <span class="h-aside">(<abbr class="tip" tabindex="0" data-tip="Do inglês “Too Long; Didn’t Read”: longo demais, não li. É o resumo para quem tem pressa." data-i18n-attr="data-tip:art.sum.tip">TL;DR</abbr>)</span></h2>
+
+          <div class="tldr">
+            <div data-i18n="afc.tl1">O <code>ai_forecast</code> v2 é GA desde novembro de 2026 e traz feriados, covariáveis, previsão sem negativos e várias faixas numa chamada.</div>
+            <div data-i18n="afc.tl2">A v1 ainda é o padrão: use <code>version =&gt; '2'</code>.</div>
+            <div data-i18n="afc.tl3">Gravada por um job, a previsão alimenta dashboard, Genie e alertas de negócio e de DataOps.</div>
+          </div>
+
+          <h2 data-i18n="afc.src">Fontes Oficiais</h2>
+
+          <ul class="refs">
+            <li><a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_forecast" rel="noopener" target="_blank" data-i18n="afc.ref1">Função ai_forecast</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#ai_forecast-version-2-is-now-generally-available" rel="noopener" target="_blank" data-i18n="afc.ref2">Release notes: ai_forecast versão 2 GA</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/whats-coming#ai-forecast-v2-csp-default" rel="noopener" target="_blank" data-i18n="afc.ref3">What's coming: v2 como padrão em workspaces com perfil de compliance</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/large-language-models/ai-functions" rel="noopener" target="_blank">AI Functions</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/genie-agents/tune-quality#trusted-assets" rel="noopener" target="_blank">Genie: trusted assets</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/jobs/tasks/alert" rel="noopener" target="_blank" data-i18n="afc.ref6">Tarefa de alerta SQL no Lakeflow Jobs</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/dashboards/manage/visualizations/#ai-forecast" rel="noopener" target="_blank" data-i18n="afc.ref7">AI Forecast em visualizações de dashboard</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_detect_anomalies" rel="noopener" target="_blank" data-i18n="afc.ref8">Função ai_detect_anomalies</a></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

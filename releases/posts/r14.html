@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-previa>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <style>
+    .previa-faixa { display: flex; flex-wrap: wrap; gap: 4px 12px; width: fit-content; max-width: 100%; margin: 0 0 22px; border-color: var(--pink); color: var(--ink-2); }
+    .previa-faixa a { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; }
+  </style>
+  <!-- prévia: fim -->
+  <title data-i18n="dap.title">Databricks Apps em Produção: Permissões, Telemetria e Escala — CodaFy</title>
+  <meta name="description" content="Seu app interno funciona no protótipo, mas falta controle de acesso, log e disponibilidade. Veja como user authorization, telemetria e escala resolvem isso." data-i18n-attr="content:dap.desc">
+  <meta name="author" content="Jean Martins">
+  <meta name="theme-color" content="#F3F2F5">
+  <link rel="icon" href="../../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script>
+    // Textos deste post em inglês e espanhol (o português fica no HTML). Ver assets/js/i18n.js.
+    window.CODAFY_I18N = {
+      en: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Preview R14, not published",
+        "previa.lista": "All previews",
+        "post.dap.t": "Databricks Apps in Production: Permissions, Telemetry and Scaling",
+        // prévia: fim
+        "dap.title": "Databricks Apps in Production: Permissions, Telemetry and Scaling — CodaFy",
+        "dap.desc": "Your internal app works in the prototype, but it lacks access control, logs and availability. See how user authorization, telemetry and scaling solve that.",
+        "dap.time": "6 min read",
+        "dap.p1": "An internal app on Databricks starts simple: a Streamlit dashboard, a query to the SQL warehouse, a Genie Agent for questions in natural language. The problem shows up when the whole department starts using it. Everyone sees the same data, the logs disappear when the app restarts and a single instance becomes a single point of failure.",
+        "dap.p2": "Three Databricks Apps features that became GA in 2026 tackle these three points:",
+        "dap.t1": "<thead><tr><th>Feature</th><th>What it solves</th><th>GA</th></tr></thead><tbody><tr><td>User authorization</td><td>The app queries with the permissions of whoever is using it</td><td>October 2026</td></tr><tr><td>Telemetry</td><td>Logs, traces and metrics written to Unity Catalog tables</td><td>September 2026</td></tr><tr><td>Horizontal scaling</td><td>From 1 to 5 instances behind the same URL</td><td>September 2026</td></tr></tbody>",
+        "dap.p3": "The example in this post is the sales dashboard of a fictional distributor, with managers in the South, Southeast and Northeast regional offices. The table <code>vendas.comercial.pedidos</code> already has a row filter in Unity Catalog: each manager only sees their own regional office.",
+        "dap.h1": "The app starts querying as the user",
+        "dap.p4": "Every app has its own service principal (a technical identity). By default, the app queries with it, and every user sees what that service principal sees. With user authorization, Databricks forwards the token of whoever is logged in in the <code>x-forwarded-access-token</code> header, and the query runs with that person's permissions.",
+        "dap.p5": "The gain is that Unity Catalog row filters and column masks start to apply inside the app without a single line of permission code. If the admin changes the policy, the app follows.",
+        "dap.p6": "The app needs to declare scopes, which limit what it can do on behalf of the user. To query the warehouse, <code>sql</code> is enough:",
+        "dap.p7": "On the first access, the user sees a consent screen, once per app and set of scopes. With no scope chosen, the app only reads the user's basic identity, with no access to data.",
+        "dap.h2": "A dashboard with Genie and two access modes",
+        "dap.p8": "The app.yaml declares the resources. The Genie Agent comes in with the default key <code>genie-space</code> and the warehouse with <code>sql-warehouse</code>:",
+        "dap.p9": "In <code>app.py</code>, the orders table is read with the user's token, and the open question goes to Genie:",
+        "dap.p10": "The two modes coexist on purpose. The detailed table uses the user's token. Genie, as it stands, answers with the access of the app's service principal. So give that service principal only <code>USE CATALOG</code>, <code>USE SCHEMA</code> and <code>SELECT</code> on data that all users of the app can see, such as a view aggregated by month. If Genie also needs to respect each person's permissions, user authorization has the <code>genie</code> scope for that.",
+        "dap.h3": "Telemetry writes to Unity Catalog tables",
+        "dap.p11": "Without telemetry, the app log stays in the Logs tab and is lost when the compute shuts down. With it turned on, OpenTelemetry writes to three Delta tables: <code>otel_logs</code>, <code>otel_spans</code> and <code>otel_metrics</code>. You can turn it on in <strong>Settings &gt; App telemetry</strong> or through the CLI, and then redeploy:",
+        "dap.p12": "<code>otel_logs</code> fills up on its own. Spans and metrics only show up with instrumentation, which is the <code>opentelemetry-instrument</code> in the app.yaml above plus these lines in <code>requirements.txt</code>:",
+        "dap.p13": "Setting <code>OTEL_TRACES_SAMPLER</code> to <code>always_on</code> makes OpenTelemetry record every trace. Without it, <code>otel_spans</code> may end up incomplete or empty.",
+        "dap.h4": "A DataOps dashboard for the app itself",
+        "dap.p14": "Since everything becomes a table, the health of the app becomes an ordinary dashboard. Errors in the last hour:",
+        "dap.p15": "Logins to the app, through the system event <code>app.auth</code>:",
+        "dap.p16": "For auditing, the actions taken on behalf of the user appear in <code>system.access.audit</code> with <code>identity_metadata.acting_resource</code> filled in, and the app's daily compute cost comes from <code>system.billing.usage</code> with <code>billing_origin_product = 'APPS'</code>. Putting these queries together, the data team tracks the app's errors, usage and cost in the same place where it tracks the pipelines.",
+        "dap.h5": "Horizontal scaling removes the single point of failure",
+        "dap.p17": "With horizontal scaling, the app runs on up to 5 instances behind the same URL. The documentation recommends at least 2, so that an instance going down or restarting does not take the app down. Deployment also becomes zero-downtime: the new version comes up first on a build instance, and the others are only swapped after it succeeds.",
+        "dap.p18": "An existing app is converted in <strong>Settings &gt; Compute</strong>, with no downtime and reversibly, always with 1 instance at the time of conversion. Afterwards, the count goes up through the CLI:",
+        "dap.p19": "Session affinity sends the requests of the same user to the same instance: in the browser, through the <code>__Host-databricks-app-router</code> cookie, and in API clients, through the <code>X-Routing-Key</code> header. It is best effort. The session may change instance during a deploy, an outage or when the count changes. An in-memory cache can stay on the instance; whatever needs to last goes to a Unity Catalog table or to Lakebase.",
+        "dap.see": "What you should see",
+        "dap.p20": "The result below is what the documentation describes:",
+        "dap.l1": "<li>On the first access, the consent screen asking for the <code>sql</code> scope.</li><li>The South regional manager seeing only the South branches in the revenue table, with no filter in the app code.</li><li>Rows in <code>ops.apps_telemetria.otel_logs</code> a few seconds after the redeploy and the first access, including <code>app.auth</code> events.</li><li>With 2 instances, the app responding at the same URL during a new deploy.</li>",
+        "dap.h6": "Points of attention",
+        "dap.l2": "<li><strong>The user's token is only valid in the app's workspace.</strong> For a warehouse in another workspace, publish the app there or use a service principal, losing per-user control.</li><li><strong>Ask only for the scopes you need.</strong> The admin can restrict the scopes allowed in the workspace, and the app is blocked outside what it declared, even if the user has permission.</li><li><strong>Never write the token to a log.</strong> With telemetry turned on, every log becomes a table row.</li><li><strong>Telemetry permissions.</strong> To create the tables, the app's service principal needs <code>USE CATALOG</code> on the catalog and <code>USE SCHEMA</code>, <code>SELECT</code> and <code>MODIFY</code> on the schema. The tables are managed Delta tables, in the same region as the workspace.</li><li><strong>Telemetry is billed separately.</strong> It is billed as Lakeflow Connect, on the Jobs Serverless SKU, apart from the app's compute. Each log row goes up to 1 MB.</li><li><strong>Each instance is billed.</strong> The compute cost grows in the same proportion as the number of instances.</li><li><strong>Scaling limits.</strong> There are up to 20 scaled apps per workspace and a default quota of 5 instances per app. The Logs tab shows one instance at a time; to see all of them, use telemetry.</li><li><strong>Declared dependencies.</strong> Scaled apps created from scratch do not come with the Python libraries preinstalled: everything goes in <code>requirements.txt</code> or <code>pyproject.toml</code>.</li><li><strong>Test the conversion on a copy.</strong> The documentation recommends duplicating the app, converting the copy and only then converting the production one.</li>",
+        "dap.h7": "When not to use it",
+        "dap.l3": "<li><strong>When everyone can see the same data.</strong> App authorization, with the service principal, is simpler and enough.</li><li><strong>When the app is personal or for testing.</strong> Telemetry and multiple instances add cost with no return.</li><li><strong>When state needs to last between requests.</strong> Horizontal scaling does not replace a database: use a table or Lakebase.</li>",
+        "dap.tl1": "With user authorization, GA in October 2026, the app queries with the token of whoever is logged in, and Unity Catalog row filters and column masks apply with no extra code.",
+        "dap.tl2": "Telemetry, GA in September 2026, writes logs, traces and metrics to Unity Catalog <code>otel_*</code> tables, which becomes a DataOps dashboard with ordinary SQL.",
+        "dap.tl3": "Horizontal scaling, GA in September 2026, runs the app on up to 5 instances behind the same URL, with zero-downtime deployment and best-effort session affinity.",
+        "dap.src": "Official sources",
+        "dap.ref6": "September 2026 release notes: telemetry",
+        "dap.ref7": "September 2026 release notes: horizontal scaling"
+      },
+      es: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Vista previa R14, no publicado",
+        "previa.lista": "Todas las vistas previas",
+        "post.dap.t": "Databricks Apps en Producción: Permisos, Telemetría y Escala",
+        // prévia: fim
+        "dap.title": "Databricks Apps en Producción: Permisos, Telemetría y Escala — CodaFy",
+        "dap.desc": "Tu app interna funciona en el prototipo, pero le faltan control de acceso, log y disponibilidad. Mira cómo user authorization, telemetría y escala resuelven eso.",
+        "dap.time": "6 min de lectura",
+        "dap.p1": "Una app interna en Databricks empieza simple: un panel en Streamlit, una consulta al SQL warehouse, un Genie Agent para preguntas en lenguaje natural. El problema aparece cuando toda el área empieza a usarla. Todos ven los mismos datos, los logs desaparecen cuando la app se reinicia y una sola instancia se vuelve un punto único de falla.",
+        "dap.p2": "Tres recursos de las Databricks Apps que quedaron GA en 2026 atacan esos tres puntos:",
+        "dap.t1": "<thead><tr><th>Recurso</th><th>Qué resuelve</th><th>GA</th></tr></thead><tbody><tr><td>User authorization</td><td>La app consulta con los permisos de quien la está usando</td><td>octubre de 2026</td></tr><tr><td>Telemetría</td><td>Logs, traces y métricas grabados en tablas de Unity Catalog</td><td>septiembre de 2026</td></tr><tr><td>Escala horizontal</td><td>De 1 a 5 instancias detrás de la misma URL</td><td>septiembre de 2026</td></tr></tbody>",
+        "dap.p3": "El ejemplo de este post es el panel de ventas de una distribuidora ficticia, con gerentes en las regionales Sur, Sudeste y Nordeste. La tabla <code>vendas.comercial.pedidos</code> ya tiene un filtro de fila en Unity Catalog: cada gerente solo ve su regional.",
+        "dap.h1": "La app pasa a consultar como el usuario",
+        "dap.p4": "Toda app tiene un service principal propio (una identidad técnica). Por defecto, la app consulta con él, y todo usuario ve lo que ese service principal ve. Con la user authorization, Databricks reenvía el token de quien está conectado en el header <code>x-forwarded-access-token</code>, y la consulta corre con los permisos de esa persona.",
+        "dap.p5": "La ganancia es que los filtros de fila y las máscaras de columna de Unity Catalog pasan a valer dentro de la app sin ninguna línea de código de permisos. Si el admin cambia la política, la app la acompaña.",
+        "dap.p6": "La app necesita declarar scopes, que limitan lo que puede hacer en nombre del usuario. Para consultar el warehouse, basta <code>sql</code>:",
+        "dap.p7": "En el primer acceso, el usuario ve una pantalla de consentimiento, una vez por app y conjunto de scopes. Sin ningún scope elegido, la app solo lee la identidad básica del usuario, sin acceso a datos.",
+        "dap.h2": "Un panel con Genie y dos modos de acceso",
+        "dap.p8": "El app.yaml declara los recursos. El Genie Agent entra con la clave estándar <code>genie-space</code> y el warehouse con <code>sql-warehouse</code>:",
+        "dap.p9": "En <code>app.py</code>, la tabla de pedidos se lee con el token del usuario, y la pregunta libre va a Genie:",
+        "dap.p10": "Los dos modos conviven a propósito. La tabla detallada usa el token del usuario. Genie, tal como está, responde con el acceso del service principal de la app. Entonces dale a ese service principal solo <code>USE CATALOG</code>, <code>USE SCHEMA</code> y <code>SELECT</code> sobre datos que todos los usuarios de la app pueden ver, como una vista agregada por mes. Si Genie también necesita respetar los permisos de cada persona, la user authorization tiene el scope <code>genie</code> para eso.",
+        "dap.h3": "La telemetría graba en tablas de Unity Catalog",
+        "dap.p11": "Sin telemetría, el log de la app queda en la pestaña Logs y se pierde cuando el cómputo se apaga. Con ella activada, OpenTelemetry graba en tres tablas Delta: <code>otel_logs</code>, <code>otel_spans</code> y <code>otel_metrics</code>. Se puede activar en <strong>Settings &gt; App telemetry</strong> o por la CLI, y después hacer el redeploy:",
+        "dap.p12": "La <code>otel_logs</code> se llena sola. Spans y métricas solo aparecen con instrumentación, que es el <code>opentelemetry-instrument</code> del app.yaml de arriba más estas líneas en el <code>requirements.txt</code>:",
+        "dap.p13": "El <code>OTEL_TRACES_SAMPLER</code> como <code>always_on</code> hace que OpenTelemetry grabe todos los traces. Sin él, la <code>otel_spans</code> puede quedar incompleta o vacía.",
+        "dap.h4": "Un panel de DataOps para la propia app",
+        "dap.p14": "Como todo se vuelve tabla, la salud de la app se vuelve un dashboard común. Errores de la última hora:",
+        "dap.p15": "Logins en la app, por el evento de sistema <code>app.auth</code>:",
+        "dap.p16": "Para auditoría, las acciones hechas en nombre del usuario aparecen en <code>system.access.audit</code> con <code>identity_metadata.acting_resource</code> llenado, y el costo diario de cómputo de la app sale de <code>system.billing.usage</code> con <code>billing_origin_product = 'APPS'</code>. Juntando esas consultas, el equipo de datos sigue errores, uso y costo de la app en el mismo lugar donde sigue los pipelines.",
+        "dap.h5": "La escala horizontal quita el punto único de falla",
+        "dap.p17": "Con la escala horizontal, la app corre en hasta 5 instancias detrás de la misma URL. La documentación recomienda al menos 2, para que una instancia que se cae o se reinicia no tumbe la app. El deploy también pasa a ser sin interrupción: la versión nueva sube primero en una instancia de build, y las demás solo se cambian después de que ella funciona.",
+        "dap.p18": "Una app existente se convierte en <strong>Settings &gt; Compute</strong>, sin interrupción y de forma reversible, siempre con 1 instancia en el momento de la conversión. Después, el conteo sube por la CLI:",
+        "dap.p19": "La afinidad de sesión envía las solicitudes de un mismo usuario a la misma instancia: en el navegador, por la cookie <code>__Host-databricks-app-router</code>, y en clientes de API, por el header <code>X-Routing-Key</code>. Es de mejor esfuerzo. La sesión puede cambiar de instancia en un deploy, en una caída o cuando cambia el conteo. Una caché en memoria puede quedar en la instancia; lo que necesita durar va a una tabla de Unity Catalog o a Lakebase.",
+        "dap.see": "Lo que debes ver",
+        "dap.p20": "El resultado de abajo es lo que describe la documentación:",
+        "dap.l1": "<li>En el primer acceso, la pantalla de consentimiento pidiendo el scope <code>sql</code>.</li><li>El gerente de la regional Sur viendo solo las sucursales del Sur en la tabla de facturación, sin filtro en el código de la app.</li><li>Filas en la <code>ops.apps_telemetria.otel_logs</code> algunos segundos después del redeploy y del primer acceso, incluidos eventos <code>app.auth</code>.</li><li>Con 2 instancias, la app respondiendo en la misma URL durante un nuevo deploy.</li>",
+        "dap.h6": "Puntos de atención",
+        "dap.l2": "<li><strong>El token del usuario solo vale en el workspace de la app.</strong> Para un warehouse en otro workspace, publica la app allá o usa un service principal, perdiendo el control por usuario.</li><li><strong>Pide solo los scopes necesarios.</strong> El admin puede restringir los scopes permitidos en el workspace, y la app queda bloqueada fuera de lo que declaró, aunque el usuario tenga permiso.</li><li><strong>Nunca grabes el token en un log.</strong> Con la telemetría activada, todo log se vuelve fila de tabla.</li><li><strong>Permisos de la telemetría.</strong> Para crear las tablas, el service principal de la app necesita <code>USE CATALOG</code> en el catálogo y <code>USE SCHEMA</code>, <code>SELECT</code> y <code>MODIFY</code> en el schema. Las tablas son Delta gestionadas, en la misma región del workspace.</li><li><strong>La telemetría tiene cobro propio.</strong> Se cobra como Lakeflow Connect, en el SKU Jobs Serverless, aparte del cómputo de la app. Cada fila de log llega hasta 1 MB.</li><li><strong>Cada instancia cobra.</strong> El costo de cómputo crece en la misma proporción que el número de instancias.</li><li><strong>Límites de la escala.</strong> Son hasta 20 apps escaladas por workspace y una cuota estándar de 5 instancias por app. La pestaña Logs muestra una instancia a la vez; para ver todas, usa la telemetría.</li><li><strong>Dependencias declaradas.</strong> Las apps escaladas creadas desde cero no traen las bibliotecas Python preinstaladas: todo va en el <code>requirements.txt</code> o en el <code>pyproject.toml</code>.</li><li><strong>Prueba la conversión en una copia.</strong> La documentación recomienda duplicar la app, convertir la copia y solo después convertir la de producción.</li>",
+        "dap.h7": "Cuándo no usarlo",
+        "dap.l3": "<li><strong>Cuando todos pueden ver los mismos datos.</strong> La autorización de la app, con el service principal, es más simple y basta.</li><li><strong>Cuando la app es personal o de prueba.</strong> Telemetría y varias instancias suman costo sin retorno.</li><li><strong>Cuando el estado necesita durar entre solicitudes.</strong> La escala horizontal no sustituye una base de datos: usa una tabla o Lakebase.</li>",
+        "dap.tl1": "Con la user authorization, GA en octubre de 2026, la app consulta con el token de quien está conectado, y los filtros de fila y las máscaras de columna de Unity Catalog valen sin código extra.",
+        "dap.tl2": "La telemetría, GA en septiembre de 2026, graba logs, traces y métricas en tablas <code>otel_*</code> de Unity Catalog, lo que se vuelve un panel de DataOps con SQL común.",
+        "dap.tl3": "La escala horizontal, GA en septiembre de 2026, corre la app en hasta 5 instancias detrás de la misma URL, con deploy sin interrupción y afinidad de sesión de mejor esfuerzo.",
+        "dap.src": "Fuentes oficiales",
+        "dap.ref6": "Notas de la versión de septiembre de 2026: telemetría",
+        "dap.ref7": "Notas de la versión de septiembre de 2026: escala horizontal"
+      }
+    };
+  </script>
+  <script src="../../assets/js/i18n.js"></script>
+</head>
+<body>
+
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
+        <a href="../../index.html" data-i18n="nav.home">Home</a>
+        <a href="../../sobre.html" data-i18n="nav.about">Sobre</a>
+        <a href="../../blog.html" aria-current="page">Blog</a>
+      </nav>
+      <div class="lang" data-lang-menu>
+        <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
+          <img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+          <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+        </button>
+        <ul class="lang-list" id="lang-list" role="menu" hidden>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="../../assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="../../assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+        </ul>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <article>
+      <header class="article-head">
+        <div class="wrap">
+          <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+          <p class="notice previa-faixa" role="note"><span data-i18n="previa.faixa">Prévia R14, não publicado</span><a href="index.html" data-i18n="previa.lista">Todas as prévias</a></p>
+          <!-- prévia: fim -->
+          <nav class="crumbs reveal" aria-label="Trilha" data-i18n-attr="aria-label:art.crumbs"><a href="../../blog.html">← Blog</a></nav>
+          <h1 class="reveal" data-i18n="post.dap.t">Databricks Apps em Produção: Permissões, Telemetria e Escala</h1>
+          <div class="byline reveal">
+            <img class="avatar" src="../../assets/img/editor-96.jpg" alt="" width="42" height="42">
+            <div>
+              <strong>Jean Martins</strong>
+              <span><time datetime="2026-12-17">17 dez 2026</time> · <span data-i18n="dap.time">6 min de leitura</span></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="wrap prose-wrap">
+        <div class="prose">
+          <p data-i18n="dap.p1">Um app interno no Databricks começa simples: um painel em Streamlit, uma consulta ao SQL warehouse, um Genie Agent para perguntas em linguagem natural. O problema aparece quando a área inteira passa a usar. Todo mundo vê os mesmos dados, os logs somem quando o app reinicia e uma instância só vira ponto único de falha.</p>
+
+          <p data-i18n="dap.p2">Três recursos dos Databricks Apps que ficaram GA em 2026 atacam esses três pontos:</p>
+
+          <div class="table-scroll"><table data-i18n="dap.t1"><thead><tr><th>Recurso</th><th>O que resolve</th><th>GA</th></tr></thead><tbody><tr><td>User authorization</td><td>O app consulta com as permissões de quem está usando</td><td>outubro de 2026</td></tr><tr><td>Telemetria</td><td>Logs, traces e métricas gravados em tabelas do Unity Catalog</td><td>setembro de 2026</td></tr><tr><td>Escala horizontal</td><td>De 1 a 5 instâncias atrás da mesma URL</td><td>setembro de 2026</td></tr></tbody></table></div>
+
+          <p data-i18n="dap.p3">O exemplo deste post é o painel de vendas de uma distribuidora fictícia, com gerentes nas regionais Sul, Sudeste e Nordeste. A tabela <code>vendas.comercial.pedidos</code> já tem um filtro de linha no Unity Catalog: cada gerente só enxerga a sua regional.</p>
+
+          <h2 data-i18n="dap.h1">O app passa a consultar como o usuário</h2>
+
+          <p data-i18n="dap.p4">Todo app tem um service principal próprio (uma identidade técnica). Por padrão, o app consulta com ele, e todo usuário vê o que esse service principal vê. Com a user authorization, o Databricks encaminha o token de quem está logado no header <code>x-forwarded-access-token</code>, e a consulta roda com as permissões dessa pessoa.</p>
+
+          <p data-i18n="dap.p5">O ganho é que filtros de linha e máscaras de coluna do Unity Catalog passam a valer dentro do app sem nenhuma linha de código de permissão. Se o admin mudar a política, o app acompanha.</p>
+
+          <p data-i18n="dap.p6">O app precisa declarar scopes, que limitam o que ele pode fazer em nome do usuário. Para consultar o warehouse, basta <code>sql</code>:</p>
+
+          <div class="code-label"><span>Bash</span><span>Databricks CLI</span></div>
+<pre><code>databricks apps create-update painel-vendas --json <span class="tok-s">'{
+  "update_mask": "user_api_scopes",
+  "app": {"user_api_scopes": ["sql"]}
+}'</span></code></pre>
+
+          <p data-i18n="dap.p7">No primeiro acesso, o usuário vê uma tela de consentimento, uma vez por app e conjunto de scopes. Sem nenhum scope escolhido, o app só lê a identidade básica do usuário, sem acesso a dados.</p>
+
+          <h2 data-i18n="dap.h2">Um painel com Genie e dois modos de acesso</h2>
+
+          <p data-i18n="dap.p8">O app.yaml declara os recursos. O Genie Agent entra com a chave padrão <code>genie-space</code> e o warehouse com <code>sql-warehouse</code>:</p>
+
+          <div class="code-label"><span>YAML</span><span>app.yaml</span></div>
+<pre><code>command: [<span class="tok-s">'opentelemetry-instrument'</span>, <span class="tok-s">'streamlit'</span>, <span class="tok-s">'run'</span>, <span class="tok-s">'app.py'</span>]
+env:
+  - name: GENIE_SPACE_ID
+    valueFrom: genie-space
+  - name: SQL_WAREHOUSE_ID
+    valueFrom: sql-warehouse
+  - name: OTEL_TRACES_SAMPLER
+    value: <span class="tok-s">'always_on'</span></code></pre>
+
+          <p data-i18n="dap.p9">No <code>app.py</code>, a tabela de pedidos é lida com o token do usuário, e a pergunta livre vai para o Genie:</p>
+
+          <div class="code-label"><span>Python</span><span>app.py</span></div>
+<pre><code><span class="tok-k">import</span> os
+<span class="tok-k">import</span> streamlit <span class="tok-k">as</span> st
+<span class="tok-k">from</span> databricks <span class="tok-k">import</span> sql
+<span class="tok-k">from</span> databricks.sdk <span class="tok-k">import</span> WorkspaceClient
+<span class="tok-k">from</span> databricks.sdk.core <span class="tok-k">import</span> Config
+
+cfg = Config()
+token_usuario = st.context.headers.get(<span class="tok-s">"x-forwarded-access-token"</span>)
+
+<span class="tok-c"># Consulta com as permissões de quem está logado: o filtro de linha vale aqui</span>
+conn = sql.connect(
+    server_hostname=cfg.host,
+    http_path=f<span class="tok-s">"/sql/1.0/warehouses/{os.getenv('SQL_WAREHOUSE_ID')}"</span>,
+    access_token=token_usuario,
+)
+<span class="tok-k">with</span> conn.cursor() <span class="tok-k">as</span> cursor:
+    cursor.execute(<span class="tok-s">"""
+        SELECT regional, filial, SUM(valor_total) AS faturamento
+        FROM vendas.comercial.pedidos
+        WHERE data_pedido &gt;= date_trunc('MONTH', current_date())
+        GROUP BY regional, filial
+        ORDER BY faturamento DESC
+    """</span>)
+    st.dataframe(cursor.fetchall_arrow().to_pandas())
+conn.close()
+
+<span class="tok-c"># Pergunta livre ao Genie Agent, com o service principal do app</span>
+pergunta = st.text_input(<span class="tok-s">"Pergunte ao Genie"</span>)
+<span class="tok-k">if</span> pergunta:
+    w = WorkspaceClient()
+    resposta = w.genie.start_conversation_and_wait(
+        space_id=os.getenv(<span class="tok-s">"GENIE_SPACE_ID"</span>), content=pergunta
+    )
+    <span class="tok-k">for</span> anexo <span class="tok-k">in</span> resposta.attachments:
+        <span class="tok-k">if</span> anexo.text:
+            st.write(anexo.text.content)</code></pre>
+
+          <p data-i18n="dap.p10">Os dois modos convivem de propósito. A tabela detalhada usa o token do usuário. O Genie, do jeito que está, responde com o acesso do service principal do app. Então dê a esse service principal só <code>USE CATALOG</code>, <code>USE SCHEMA</code> e <code>SELECT</code> em dados que todos os usuários do app podem ver, como uma visão agregada por mês. Se o Genie também precisar respeitar as permissões de cada pessoa, a user authorization tem o scope <code>genie</code> para isso.</p>
+
+          <h2 data-i18n="dap.h3">A telemetria grava em tabelas do Unity Catalog</h2>
+
+          <p data-i18n="dap.p11">Sem telemetria, o log do app fica na aba Logs e se perde quando o compute desliga. Com ela ligada, o OpenTelemetry grava em três tabelas Delta: <code>otel_logs</code>, <code>otel_spans</code> e <code>otel_metrics</code>. Dá para ligar em <strong>Settings &gt; App telemetry</strong> ou pela CLI, e depois fazer o redeploy:</p>
+
+          <div class="code-label"><span>Bash</span><span>Databricks CLI</span></div>
+<pre><code>databricks apps update painel-vendas --json <span class="tok-s">'{
+  "telemetry_export_destinations": [{
+    "unity_catalog": {
+      "logs_table": "ops.apps_telemetria.otel_logs",
+      "metrics_table": "ops.apps_telemetria.otel_metrics",
+      "traces_table": "ops.apps_telemetria.otel_spans"
+    }
+  }]
+}'</span>
+databricks apps deploy painel-vendas</code></pre>
+
+          <p data-i18n="dap.p12">A <code>otel_logs</code> enche sozinha. Spans e métricas só aparecem com instrumentação, que é o <code>opentelemetry-instrument</code> do app.yaml acima mais estas linhas no <code>requirements.txt</code>:</p>
+
+          <div class="code-label"><span>pip</span><span>requirements.txt</span></div>
+<pre><code>opentelemetry-distro
+opentelemetry-exporter-otlp-proto-grpc
+opentelemetry-instrumentation-tornado
+opentelemetry-instrumentation-system-metrics</code></pre>
+
+          <p data-i18n="dap.p13">O <code>OTEL_TRACES_SAMPLER</code> como <code>always_on</code> faz o OpenTelemetry gravar todos os traces. Sem ele, a <code>otel_spans</code> pode ficar incompleta ou vazia.</p>
+
+          <h2 data-i18n="dap.h4">Um painel de DataOps para o próprio app</h2>
+
+          <p data-i18n="dap.p14">Como tudo vira tabela, a saúde do app vira um dashboard comum. Erros da última hora:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">SELECT</span> time, body
+<span class="tok-k">FROM</span> ops.apps_telemetria.otel_logs
+<span class="tok-k">WHERE</span> service_name = <span class="tok-s">'painel-vendas'</span>
+  <span class="tok-k">AND</span> severity_text = <span class="tok-s">'ERROR'</span>
+  <span class="tok-k">AND</span> time &gt;= current_timestamp() - <span class="tok-k">INTERVAL</span> <span class="tok-f">1</span> <span class="tok-k">HOUR</span>
+<span class="tok-k">ORDER</span> <span class="tok-k">BY</span> time <span class="tok-k">DESC</span>
+<span class="tok-k">LIMIT</span> <span class="tok-f">100</span>;</code></pre>
+
+          <p data-i18n="dap.p15">Logins no app, pelo evento de sistema <code>app.auth</code>:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">SELECT</span> time, attributes
+<span class="tok-k">FROM</span> ops.apps_telemetria.otel_logs
+<span class="tok-k">WHERE</span> service_name = <span class="tok-s">'painel-vendas'</span>
+  <span class="tok-k">AND</span> attributes:[<span class="tok-s">"event.name"</span>]::string = <span class="tok-s">'app.auth'</span>
+<span class="tok-k">ORDER</span> <span class="tok-k">BY</span> time <span class="tok-k">DESC</span>
+<span class="tok-k">LIMIT</span> <span class="tok-f">100</span>;</code></pre>
+
+          <p data-i18n="dap.p16">Para auditoria, as ações feitas em nome do usuário aparecem em <code>system.access.audit</code> com <code>identity_metadata.acting_resource</code> preenchido, e o custo diário de compute do app sai de <code>system.billing.usage</code> com <code>billing_origin_product = 'APPS'</code>. Juntando essas consultas, o time de dados acompanha erros, uso e custo do app no mesmo lugar onde acompanha os pipelines.</p>
+
+          <h2 data-i18n="dap.h5">A escala horizontal tira o ponto único de falha</h2>
+
+          <p data-i18n="dap.p17">Com a escala horizontal, o app roda em até 5 instâncias atrás da mesma URL. A documentação recomenda pelo menos 2, para que uma instância caindo ou reiniciando não derrube o app. O deploy também passa a ser sem parada: a versão nova sobe primeiro numa instância de build, e as demais só são trocadas depois que ela dá certo.</p>
+
+          <p data-i18n="dap.p18">Um app existente é convertido em <strong>Settings &gt; Compute</strong>, sem parada e de forma reversível, sempre com 1 instância no momento da conversão. Depois, a contagem sobe pela CLI:</p>
+
+          <div class="code-label"><span>Bash</span><span>Databricks CLI</span></div>
+<pre><code>databricks apps create-update painel-vendas --json <span class="tok-s">'{
+  "update_mask": "compute_min_instances,compute_max_instances",
+  "app": {"compute_min_instances": 2, "compute_max_instances": 2}
+}'</span></code></pre>
+
+          <p data-i18n="dap.p19">A afinidade de sessão manda as requisições de um mesmo usuário para a mesma instância: no navegador, pelo cookie <code>__Host-databricks-app-router</code>, e em clientes de API, pelo header <code>X-Routing-Key</code>. Ela é de melhor esforço. A sessão pode mudar de instância num deploy, numa queda ou quando a contagem muda. Cache em memória pode ficar na instância; o que precisa durar vai para uma tabela do Unity Catalog ou para o Lakebase.</p>
+
+          <h2 data-i18n="dap.see">O que você deve ver</h2>
+
+          <p data-i18n="dap.p20">O resultado abaixo é o que a documentação descreve:</p>
+
+          <ol data-i18n="dap.l1"><li>No primeiro acesso, a tela de consentimento pedindo o scope <code>sql</code>.</li><li>O gerente da regional Sul vendo só as filiais da Sul na tabela de faturamento, sem filtro no código do app.</li><li>Linhas na <code>ops.apps_telemetria.otel_logs</code> alguns segundos depois do redeploy e do primeiro acesso, incluindo eventos <code>app.auth</code>.</li><li>Com 2 instâncias, o app respondendo pela mesma URL durante um novo deploy.</li></ol>
+
+          <h2 data-i18n="dap.h6">Pontos de atenção</h2>
+
+          <ol data-i18n="dap.l2"><li><strong>O token do usuário só vale no workspace do app.</strong> Para um warehouse em outro workspace, publique o app lá ou use um service principal, perdendo o controle por usuário.</li><li><strong>Peça só os scopes necessários.</strong> O admin pode restringir os scopes permitidos no workspace, e o app fica bloqueado fora do que declarou, mesmo que o usuário tenha permissão.</li><li><strong>Nunca grave o token em log.</strong> Com a telemetria ligada, todo log vira linha de tabela.</li><li><strong>Permissões da telemetria.</strong> Para criar as tabelas, o service principal do app precisa de <code>USE CATALOG</code> no catálogo e de <code>USE SCHEMA</code>, <code>SELECT</code> e <code>MODIFY</code> no schema. As tabelas são Delta gerenciadas, na mesma região do workspace.</li><li><strong>A telemetria tem cobrança própria.</strong> Ela é cobrada como Lakeflow Connect, no SKU Jobs Serverless, à parte do compute do app. Cada linha de log vai até 1 MB.</li><li><strong>Cada instância cobra.</strong> O custo de compute cresce na mesma proporção do número de instâncias.</li><li><strong>Limites da escala.</strong> São até 20 apps escalados por workspace e cota padrão de 5 instâncias por app. A aba Logs mostra uma instância por vez; para ver todas, use a telemetria.</li><li><strong>Dependências declaradas.</strong> Apps escalados criados do zero não trazem as bibliotecas Python pré-instaladas: tudo vai no <code>requirements.txt</code> ou no <code>pyproject.toml</code>.</li><li><strong>Teste a conversão numa cópia.</strong> A documentação recomenda duplicar o app, converter a cópia e só depois converter o de produção.</li></ol>
+
+          <h2 data-i18n="dap.h7">Quando não usar</h2>
+
+          <ol data-i18n="dap.l3"><li><strong>Quando todos podem ver os mesmos dados.</strong> A autorização do app, com o service principal, é mais simples e basta.</li><li><strong>Quando o app é pessoal ou de teste.</strong> Telemetria e várias instâncias somam custo sem retorno.</li><li><strong>Quando o estado precisa durar entre requisições.</strong> Escala horizontal não substitui banco: use tabela ou Lakebase.</li></ol>
+
+          <h2><span data-i18n="art.sum">Resumo</span> <span class="h-aside">(<abbr class="tip" tabindex="0" data-tip="Do inglês “Too Long; Didn’t Read”: longo demais, não li. É o resumo para quem tem pressa." data-i18n-attr="data-tip:art.sum.tip">TL;DR</abbr>)</span></h2>
+
+          <div class="tldr">
+            <div data-i18n="dap.tl1">Com a user authorization, GA em outubro de 2026, o app consulta com o token de quem está logado, e filtros de linha e máscaras de coluna do Unity Catalog valem sem código extra.</div>
+            <div data-i18n="dap.tl2">A telemetria, GA em setembro de 2026, grava logs, traces e métricas em tabelas <code>otel_*</code> do Unity Catalog, o que vira um painel de DataOps com SQL comum.</div>
+            <div data-i18n="dap.tl3">A escala horizontal, GA em setembro de 2026, roda o app em até 5 instâncias atrás da mesma URL, com deploy sem parada e afinidade de sessão de melhor esforço.</div>
+          </div>
+
+          <h2 data-i18n="dap.src">Fontes oficiais</h2>
+
+          <ul class="refs">
+            <li><a href="https://docs.databricks.com/aws/en/dev-tools/databricks-apps/auth#user-authorization" rel="noopener" target="_blank">Configure authorization in a Databricks app</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/dev-tools/databricks-apps/genie" rel="noopener" target="_blank">Add a Genie Agent resource to a Databricks app</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/dev-tools/databricks-apps/observability" rel="noopener" target="_blank">Configure telemetry for Databricks Apps</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/dev-tools/databricks-apps/horizontal-scaling" rel="noopener" target="_blank">Horizontal scaling for Databricks apps</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/dev-tools/databricks-apps/monitor#apps-security-monitoring" rel="noopener" target="_blank">Logging and monitoring for Databricks Apps</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/september#databricks-apps-telemetry-is-now-generally-available" rel="noopener" target="_blank" data-i18n="dap.ref6">Release notes de setembro de 2026: telemetria</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/september#horizontal-scaling-for-databricks-apps-is-now-generally-available" rel="noopener" target="_blank" data-i18n="dap.ref7">Release notes de setembro de 2026: escala horizontal</a></li>
+            <li><a href="https://www.databricks.com/blog/now-ga-building-permission-aware-databricks-apps-behalf-user-authorization" rel="noopener" target="_blank">Now GA: building permission-aware Databricks Apps with on-behalf-of-user authorization</a></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../../assets/js/site.js" defer></script>
+</body>
+</html>
