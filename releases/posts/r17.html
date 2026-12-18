@@ -104,12 +104,12 @@
         "xnf.p12": "Por defecto, Auto Loader infiere todas las columnas de XML como string, incluso las anidadas. Para inferir tipos a partir de una muestra, la opción es <code>cloudFiles.inferColumnTypes</code>; para fijar solo algunas, <code>cloudFiles.schemaHints</code>.",
         "xnf.p13": "En el modo por defecto de evolución del esquema (<code>addNewColumns</code>), una columna nueva hace que el stream se detenga con <code>UnknownFieldException</code> después de actualizar el esquema, y la próxima ejecución sigue con el esquema nuevo. Con <code>cloudFiles.schemaEvolutionMode</code> en <code>rescue</code>, como en el ejemplo, el esquema no cambia, el stream no se detiene, y las columnas nuevas van a <code>_rescued_data</code>, que Auto Loader agrega solo cuando infiere el esquema.",
         "xnf.p14": "Eso permite seguir los pedidos que trajeron algo fuera del esquema:",
-        "xnf.h7": "La tabla plata tiene una fila por ítem",
-        "xnf.p16": "Para el análisis, la tabla plata <code>parceiros.pedidos.itens_pedido</code> abre el <code>array</code> <code>item</code> en una fila por ítem, con los datos del pedido repetidos en cada fila. Como Auto Loader graba todo como string, la misma consulta convierte los tipos:",
+        "xnf.h7": "La tabla silver tiene una fila por ítem",
+        "xnf.p16": "Para el análisis, la tabla silver <code>parceiros.pedidos.itens_pedido</code> abre el <code>array</code> <code>item</code> en una fila por ítem, con los datos del pedido repetidos en cada fila. Como Auto Loader graba todo como string, la misma consulta convierte los tipos:",
         "xnf.p17": "<code>explode</code> recibe un <code>array</code> (o un <code>map</code>) y devuelve una fila por elemento, y <code>LATERAL</code> le permite usar la columna <code>item</code> de la tabla que viene antes en el <code>FROM</code>. La fecha del pedido sale de los 10 primeros caracteres de <code>emissao</code>, como está escrita en el archivo.",
         "xnf.p18": "En un pedido con un solo ítem, <code>item</code> puede no volverse <code>array</code>. La documentación solo habla de elementos repetidos, y en los ejemplos de <code>schema_of_xml</code> un elemento que aparece una vez sale sin <code>array</code>, y el que aparece dos veces sale como <code>array</code>. Por deducción, si los archivos leídos tienen solo pedidos de un ítem, <code>item</code> saldría como <code>struct</code>, y <code>explode</code> no acepta <code>struct</code>: el resultado depende del formato de los archivos leídos.",
-        "xnf.p19": "Por eso, revisa el tipo de <code>item</code> en el esquema de la tabla bronze antes de crear la tabla plata. La opción para fijar el tipo de una columna es <code>cloudFiles.schemaHints</code>, pero la documentación no muestra el caso de un elemento XML único declarado como <code>array</code>.",
-        "xnf.p20": "Con la tabla plata, la consulta del dashboard suma por día y por producto:",
+        "xnf.p19": "Por eso, revisa el tipo de <code>item</code> en el esquema de la tabla bronze antes de crear la tabla silver. La opción para fijar el tipo de una columna es <code>cloudFiles.schemaHints</code>, pero la documentación no muestra el caso de un elemento XML único declarado como <code>array</code>.",
+        "xnf.p20": "Con la tabla silver, la consulta del dashboard suma por día y por producto:",
         "xnf.see": "Lo que debes ver",
         "xnf.p15": "El resultado de abajo es lo que describe la documentación:",
         "xnf.l2": "<li>En la consulta con <code>read_files</code>, una fila por pedido, con el atributo <code>numero</code> en la columna <code>_numero</code> y los hijos de <code>pedido</code> como columnas.</li><li>En la tabla <code>parceiros.pedidos.bronze_pedidos</code>, las columnas inferidas por Auto Loader como string, más la columna <code>_rescued_data</code>.</li><li>Los archivos que llegan durante una ejecución quedan para la próxima.</li><li>Con el modo <code>rescue</code>, un pedido con un elemento nuevo no detiene el stream: el elemento va a <code>_rescued_data</code>.</li><li>En la tabla <code>parceiros.pedidos.itens_pedido</code>, una fila por ítem: el pedido 5001 se vuelve dos filas, con los ítems 1 y 2.</li>",
@@ -267,9 +267,9 @@
 <span class="tok-k">FROM</span> parceiros.pedidos.bronze_pedidos
 <span class="tok-k">WHERE</span> _rescued_data <span class="tok-k">IS</span> <span class="tok-k">NOT</span> <span class="tok-k">NULL</span>;</code></pre>
 
-          <h2 data-i18n="xnf.h7">A tabela prata tem uma linha por item</h2>
+          <h2 data-i18n="xnf.h7">A tabela silver tem uma linha por item</h2>
 
-          <p data-i18n="xnf.p16">Para a análise, a tabela prata <code>parceiros.pedidos.itens_pedido</code> abre o <code>array</code> <code>item</code> em uma linha por item, com os dados do pedido repetidos em cada linha. Como o Auto Loader grava tudo como string, a mesma consulta converte os tipos:</p>
+          <p data-i18n="xnf.p16">Para a análise, a tabela silver <code>parceiros.pedidos.itens_pedido</code> abre o <code>array</code> <code>item</code> em uma linha por item, com os dados do pedido repetidos em cada linha. Como o Auto Loader grava tudo como string, a mesma consulta converte os tipos:</p>
 
           <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
 <pre><code><span class="tok-k">CREATE</span> <span class="tok-k">OR</span> <span class="tok-k">REPLACE</span> <span class="tok-k">TABLE</span> parceiros.pedidos.itens_pedido <span class="tok-k">AS</span>
@@ -290,9 +290,9 @@
 
           <p data-i18n="xnf.p18">Num pedido com um item só, <code>item</code> pode não virar <code>array</code>. A documentação só fala de elementos repetidos, e nos exemplos de <code>schema_of_xml</code> um elemento que aparece uma vez sai sem <code>array</code>, e o que aparece duas vezes sai como <code>array</code>. Por dedução, se os arquivos lidos tiverem só pedidos de um item, <code>item</code> sairia como <code>struct</code>, e o <code>explode</code> não aceita <code>struct</code>: o resultado depende do leiaute dos arquivos lidos.</p>
 
-          <p data-i18n="xnf.p19">Por isso, confira o tipo de <code>item</code> no esquema da tabela bronze antes de criar a tabela prata. A opção para fixar o tipo de uma coluna é <code>cloudFiles.schemaHints</code>, mas a documentação não mostra o caso de um elemento XML único declarado como <code>array</code>.</p>
+          <p data-i18n="xnf.p19">Por isso, confira o tipo de <code>item</code> no esquema da tabela bronze antes de criar a tabela silver. A opção para fixar o tipo de uma coluna é <code>cloudFiles.schemaHints</code>, mas a documentação não mostra o caso de um elemento XML único declarado como <code>array</code>.</p>
 
-          <p data-i18n="xnf.p20">Com a tabela prata, a consulta do dashboard soma por dia e por produto:</p>
+          <p data-i18n="xnf.p20">Com a tabela silver, a consulta do dashboard soma por dia e por produto:</p>
 
           <div class="code-label"><span>SQL</span><span>Dashboard</span></div>
 <pre><code><span class="tok-k">SELECT</span>
