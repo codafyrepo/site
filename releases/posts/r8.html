@@ -90,8 +90,8 @@
         "apd.l1": "<li><strong>Formatos:</strong> PDF, JPG/JPEG, PNG, TIFF, DOC/DOCX y PPT/PPTX.</li><li><strong>Elementos:</strong> cada fragmento viene con tipo (texto, título, tabla en HTML, figura, firma, pie de página y otros), contenido, posición en la página y puntuación de confianza.</li><li><strong>Errores por página:</strong> quedan en <code>error_status</code>, sin derribar toda la consulta.</li>",
         "apd.p5": "A lo largo de 2026, Databricks mejoró la lectura de tablas complejas, formularios, casillas de verificación, texto manuscrito, firmas y gráficos, que pasan a salir como datos en JSON.",
         "apd.h2": "El flujo en SQL: leer, extraer y clasificar",
-        "apd.p6": "El ejemplo usa un volumen de Unity Catalog (<code>/Volumes/financeiro/documentos/notas_fornecedores/</code>) con los archivos de los proveedores. Primero, la capa bronce guarda el documento leído, para no leer el mismo PDF dos veces:",
-        "apd.p7": "Después, la capa plata extrae los campos y clasifica el documento. El schema avanzado de <code>ai_extract</code> define el tipo de cada campo, y las puntuaciones de confianza ayudan a separar lo que necesita revisión humana:",
+        "apd.p6": "El ejemplo usa un volumen de Unity Catalog (<code>/Volumes/financeiro/documentos/notas_fornecedores/</code>) con los archivos de los proveedores. Primero, la capa bronze guarda el documento leído, para no leer el mismo PDF dos veces:",
+        "apd.p7": "Después, la capa silver extrae los campos y clasifica el documento. El schema avanzado de <code>ai_extract</code> define el tipo de cada campo, y las puntuaciones de confianza ayudan a separar lo que necesita revisión humana:",
         "apd.p8": "Por último, una vista deja todo en columnas comunes, listas para dashboard y Genie:",
         "apd.p9": "Funciona, pero tiene un costo oculto: cada <code>CREATE OR REPLACE</code> lee y paga de nuevo todos los archivos del volumen, incluso los de hace meses.",
         "apd.h3": "El job incremental procesa solo lo que cambió",
@@ -107,7 +107,7 @@
         "apd.p16": "Conviene describir las columnas en Unity Catalog (por ejemplo, que <code>vencimento</code> es la fecha de pago del boleto) para que Genie entienda el vocabulario del equipo.",
         "apd.see": "Lo que debes ver",
         "apd.p17": "El resultado de abajo es lo que describe la documentación:",
-        "apd.l3": "<li>En la tabla bronce, un VARIANT por archivo, con <code>document.elements</code> trayendo el texto y las tablas de la factura, y <code>error_status</code> vacío cuando la lectura salió bien.</li><li>En plata, cada campo en el formato <code>{value, confidence_score}</code>, con <code>value</code> nulo cuando no se encontró el campo.</li><li>En el job, el panel de la ejecución con porcentaje, filas procesadas, éxitos, fallas y una muestra de los datos.</li><li>En la segunda ejecución sin archivos nuevos, nada reprocesado; con un PDF nuevo en el volumen, solo ese leído.</li>",
+        "apd.l3": "<li>En la tabla bronze, un VARIANT por archivo, con <code>document.elements</code> trayendo el texto y las tablas de la factura, y <code>error_status</code> vacío cuando la lectura salió bien.</li><li>En silver, cada campo en el formato <code>{value, confidence_score}</code>, con <code>value</code> nulo cuando no se encontró el campo.</li><li>En el job, el panel de la ejecución con porcentaje, filas procesadas, éxitos, fallas y una muestra de los datos.</li><li>En la segunda ejecución sin archivos nuevos, nada reprocesado; con un PDF nuevo en el volumen, solo ese leído.</li>",
         "apd.h6": "Puntos de atención",
         "apd.l4": "<li><strong>Las tareas están en beta.</strong> Un admin activa <strong>Lakeflow AI Function Task</strong> en la página de Previews.</li><li><strong>Versión del runtime.</strong> <code>ai_parse_document</code> exige Databricks Runtime 17.3+ (en serverless, versión de entorno 3+) y solo existe en algunas regiones.</li><li><strong>Tamaño.</strong> Cada documento acepta hasta 500 páginas y 100 MB; por encima de eso, usa la opción <code>pageRange</code>.</li><li><strong>Cambiar la configuración no reprocesa.</strong> El nuevo schema solo vale para los próximos elementos. Para rehacer todo, dale un nombre nuevo a la tabla de salida, lo que genera costo de nuevo.</li><li><strong>La tabla de entrada necesita change data feed</strong> y, sin columna de ID ni columna FILE, row tracking.</li><li><strong>Capacidad compartida.</strong> Cada job hace una ejecución a la vez, y el workspace admite cerca de 20 ejecuciones de estas tareas activas al mismo tiempo.</li><li><strong>La IA puede equivocarse.</strong> Los alfabetos no latinos y los documentos con firma digital pueden salir con menos precisión; usa las puntuaciones de confianza y revisión humana.</li>",
         "apd.h7": "Cuándo no usarlo",
@@ -198,7 +198,7 @@
   format =&gt; <span class="tok-s">'binaryFile'</span>
 );</code></pre>
 
-          <p data-i18n="apd.p7">Depois, a camada prata extrai os campos e classifica o documento. O schema avançado do <code>ai_extract</code> define o tipo de cada campo, e as notas de confiança ajudam a separar o que precisa de revisão humana:</p>
+          <p data-i18n="apd.p7">Depois, a camada silver extrai os campos e classifica o documento. O schema avançado do <code>ai_extract</code> define o tipo de cada campo, e as notas de confiança ajudam a separar o que precisa de revisão humana:</p>
 
           <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
 <pre><code><span class="tok-k">CREATE</span> <span class="tok-k">OR</span> <span class="tok-k">REPLACE</span> <span class="tok-k">TABLE</span> financeiro.documentos.notas_prata <span class="tok-k">AS</span>
@@ -356,7 +356,7 @@
 
           <p data-i18n="apd.p17">O resultado abaixo é o que a documentação descreve:</p>
 
-          <ol data-i18n="apd.l3"><li>Na tabela bronze, um VARIANT por arquivo, com <code>document.elements</code> trazendo o texto e as tabelas da nota, e <code>error_status</code> vazio quando a leitura deu certo.</li><li>Na prata, cada campo no formato <code>{value, confidence_score}</code>, com <code>value</code> nulo quando o campo não foi encontrado.</li><li>No job, o painel da execução com percentual, linhas processadas, sucessos, falhas e uma amostra dos dados.</li><li>Na segunda execução sem arquivos novos, nada reprocessado; com um PDF novo no volume, só ele lido.</li></ol>
+          <ol data-i18n="apd.l3"><li>Na tabela bronze, um VARIANT por arquivo, com <code>document.elements</code> trazendo o texto e as tabelas da nota, e <code>error_status</code> vazio quando a leitura deu certo.</li><li>Na silver, cada campo no formato <code>{value, confidence_score}</code>, com <code>value</code> nulo quando o campo não foi encontrado.</li><li>No job, o painel da execução com percentual, linhas processadas, sucessos, falhas e uma amostra dos dados.</li><li>Na segunda execução sem arquivos novos, nada reprocessado; com um PDF novo no volume, só ele lido.</li></ol>
 
           <h2 data-i18n="apd.h6">Pontos de atenção</h2>
 
