@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-previa>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <style>
+    .previa-faixa { display: flex; flex-wrap: wrap; gap: 4px 12px; width: fit-content; max-width: 100%; margin: 0 0 22px; border-color: var(--pink); color: var(--ink-2); }
+    .previa-faixa a { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; }
+  </style>
+  <!-- prévia: fim -->
+  <title data-i18n="mtg.title">Vários Gatilhos no Lakeflow Jobs: Rotina e Fechamento do Mês — CodaFy</title>
+  <meta name="description" content="Você mantém dois jobs iguais só para mudar o horário no fechamento do mês, mas um job já aceita até cinco gatilhos: um para a rotina, outro para o fechamento." data-i18n-attr="content:mtg.desc">
+  <meta name="author" content="Jean Martins">
+  <meta name="theme-color" content="#F3F2F5">
+  <link rel="icon" href="../../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script>
+    // Textos deste post em inglês e espanhol (o português fica no HTML). Ver assets/js/i18n.js.
+    window.CODAFY_I18N = {
+      en: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Preview R16, not published",
+        "previa.lista": "All previews",
+        "post.mtg.t": "Multiple Triggers in Lakeflow Jobs: Routine and Month Close",
+        // prévia: fim
+        "mtg.title": "Multiple Triggers in Lakeflow Jobs: Routine and Month Close — CodaFy",
+        "mtg.desc": "You keep two identical jobs just to change the schedule at month close, but one job now takes up to five triggers: one for the routine, another for the close.",
+        "post.mtg.d": "You keep two identical jobs just to change the schedule at month close, but one job now takes up to five triggers: one for the routine, another for the close.",
+        "mtg.time": "4 min read",
+        "mtg.p1": "A sales consolidation job runs at 5 AM on regular days. At month close, finance wants the numbers every hour. With a single schedule, one way out is to duplicate the job, and every code change has to be made twice.",
+        "mtg.p2": "Since October 2026, in Beta, a Lakeflow Jobs job takes up to five triggers (what starts a run of the job). Each one is paused and resumed without touching the others, and any active trigger that evaluates to true starts a run.",
+        "mtg.p3": "The example below uses a fictional job, <code>vendas_consolidado</code>, with two schedules: one for the routine and another for the month close.",
+        "mtg.h1": "One job takes up to five triggers, of the same or different types",
+        "mtg.p4": "A Lakeflow Jobs trigger can be a schedule (Scheduled), a source table update (Table update), new files arriving (File arrival), a Unity Catalog model update (Model update, in Beta), another job finishing (Job completion, in Beta) or continuous running (Continuous).",
+        "mtg.p5": "With multiple triggers, the types can repeat or mix. The documentation gives two examples: a table update trigger, to start when the data is ready, plus a schedule as a backup; and several file arrival triggers, one for each storage location.",
+        "mtg.p6": "The feature is in Beta, and the workspace admin enables it on the <strong>Previews</strong> page, in the <strong>Multiple Triggers</strong> setting. During the Beta, the limit is five triggers per job. A continuous trigger does not combine with any other, because the job already runs nonstop.",
+        "mtg.h2": "The routine and the month close become two schedules in the same job",
+        "mtg.p7": "The <code>vendas_consolidado</code> job has two triggers of the Scheduled type:",
+        "mtg.l1": "<li><strong>Routine:</strong> at 5 AM, from day 5 to day 25 of each month.</li><li><strong>Month close:</strong> every hour, from 5 AM to 5 PM, on days 1 to 4 and 26 to 31.</li>",
+        "mtg.f1a": "“Schedules & triggers (2)” section of a Lakeflow job with two schedules, each with its own pause button and menu, and the “Add trigger” button below.",
+        "mtg.f1": "Two schedules in the same job: at 5 AM from day 5 to 25, and every hour, from 5 AM to 5 PM, on days 1 to 4 and 26 to 31.",
+        "mtg.p8": "Each trigger goes in through the same path: in the <strong>Job details</strong> pane, <strong>Schedules &amp; Triggers</strong> section, <strong>Add trigger</strong>, type <strong>Scheduled</strong> and <strong>Save</strong>. For the second one, click <strong>Add trigger</strong> again.",
+        "mtg.p9": "In the <strong>Advanced</strong> schedule type, you set the period, the start time and the time zone. The <strong>Show Cron Syntax</strong> option shows and edits the schedule in Quartz Cron Syntax (the cron syntax of the Quartz scheduler).",
+        "mtg.h3": "Each trigger has its own pause",
+        "mtg.p10": "In <strong>Schedules &amp; Triggers</strong>, each trigger has its own controls: <strong>Edit trigger</strong>, <strong>Pause</strong>, <strong>Resume</strong> and <strong>Delete</strong>. When you pause a trigger, runs already in progress continue, but it no longer starts new ones. When you resume it, it goes back to the same schedule as before.",
+        "mtg.p11": "In the example, pausing the month close trigger leaves the job with no runs on days 1 to 4 and 26 to 31, and the routine keeps running from day 5 to day 25. Resuming brings back the hourly schedule, with no need to recreate it.",
+        "mtg.h4": "Through the API or a bundle, triggers go in a list",
+        "mtg.p12": "In Jobs API 2.1 or later, multiple triggers go in the <code>triggers</code> list of <code>JobSettings</code>. That list does not go in the same request as the legacy <code>schedule</code>, <code>trigger</code> and <code>continuous</code> fields. Updating <code>triggers</code> replaces the whole list: to add a third trigger, the request has to bring all three.",
+        "mtg.p13": "In Declarative Automation Bundles, the field is <code>job.triggers</code>, available since Databricks CLI 1.13.0 and also tied to the <strong>Multiple Triggers</strong> preview. Each item in the list has exactly one trigger type. Some keys of each item:",
+        "mtg.t1": "<thead><tr><th>Key</th><th>What it does</th></tr></thead><tbody><tr><td><code>schedule</code></td><td>Configures a cron schedule trigger</td></tr><tr><td><code>periodic</code></td><td>Configures a periodic trigger</td></tr><tr><td><code>file_arrival</code>, <code>table_update</code>, <code>continuous</code></td><td>Configure other trigger types</td></tr><tr><td><code>pause_status</code></td><td>Pauses the trigger: <code>UNPAUSED</code> (default) or <code>PAUSED</code></td></tr><tr><td><code>sql_condition</code></td><td>An optional SQL condition for the trigger to fire</td></tr></tbody>",
+        "mtg.see": "What you should see",
+        "mtg.p14": "The result below is what the documentation describes:",
+        "mtg.l2": "<li>In <strong>Job details</strong>, the <strong>Schedules &amp; Triggers</strong> section lists the two triggers, each with its own controls.</li><li>The <strong>Add trigger</strong> button stays available to add more triggers, up to five during the Beta.</li><li>When you pause one of the triggers, the other keeps starting runs, and the run in progress continues to the end.</li>",
+        "mtg.h5": "Points of attention",
+        "mtg.l3": "<li><strong>Multiple triggers depend on the admin.</strong> The feature is in Beta, enabled in <strong>Previews</strong>, in the <strong>Multiple Triggers</strong> setting, with a limit of five triggers per job during the Beta.</li><li><strong>Continuous does not combine.</strong> A job with a continuous trigger cannot have any other trigger.</li><li><strong>Without a queue, a trigger above the limit is skipped.</strong> By default, only one run of the job is active at a time. If queueing is turned off, runs that exceed the maximum concurrent runs are skipped for most trigger types. In the hourly close, this matters if a run takes longer than the interval.</li><li><strong>Daylight saving time affects hourly schedules.</strong> If the time zone observes daylight saving time, an hourly job may be skipped or appear delayed by an hour or two when the change happens. To run at every absolute hour, the documentation recommends UTC.</li><li><strong>Through the API, updating <code>triggers</code> replaces the whole list.</strong> Send all the triggers in each update, and do not mix the list with the legacy <code>schedule</code>, <code>trigger</code> and <code>continuous</code> fields.</li><li><strong>The workspace takes up to 12,000 active triggers.</strong> The count adds up all jobs and types, paused triggers do not count, and the limit applies with or without the preview enabled.</li>",
+        "mtg.h6": "When not to use it",
+        "mtg.l4": "<li><strong>When the job needs to run nonstop.</strong> The continuous trigger does not combine with other triggers.</li><li><strong>When the job needs more than five triggers.</strong> During the Beta, the limit is five per job.</li><li><strong>When the Multiple Triggers preview is not enabled in the workspace.</strong> Multiple triggers depend on that preview, which only the workspace admin can enable.</li>",
+        "mtg.tl1": "Since October 2026, in Beta, a Lakeflow Jobs job takes up to five triggers, of the same or different types, and any active trigger starts a run.",
+        "mtg.tl2": "The routine and the month close fit in the same job as two schedules, each with its own pause.",
+        "mtg.tl3": "In Jobs API 2.1 or in a bundle, triggers go in the <code>triggers</code> list, and updating that list replaces all items.",
+        "mtg.src": "Official sources",
+        "mtg.ref2": "October 2026 release notes: multiple triggers in Lakeflow Jobs (Beta)"
+      },
+      es: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Vista previa R16, no publicado",
+        "previa.lista": "Todas las vistas previas",
+        "post.mtg.t": "Varios Disparadores en Lakeflow Jobs: Rutina y Cierre de Mes",
+        // prévia: fim
+        "mtg.title": "Varios Disparadores en Lakeflow Jobs: Rutina y Cierre de Mes — CodaFy",
+        "mtg.desc": "Mantienes dos jobs iguales solo por el horario del cierre de mes, pero un job ya acepta hasta cinco disparadores: uno para la rutina, otro para el cierre.",
+        "post.mtg.d": "Mantienes dos jobs iguales solo por el horario del cierre de mes, pero un job ya acepta hasta cinco disparadores: uno para la rutina, otro para el cierre.",
+        "mtg.time": "4 min de lectura",
+        "mtg.p1": "Un job de consolidación de ventas corre a las 5 h en los días comunes. En el cierre de mes, finanzas quiere los números cada hora. Con una sola programación, una salida es duplicar el job, y cada cambio en el código hay que hacerlo dos veces.",
+        "mtg.p2": "Desde octubre de 2026, en Beta, un job de Lakeflow Jobs acepta hasta cinco disparadores (triggers, lo que inicia una ejecución del job). Cada uno se pausa y se reanuda sin tocar los demás, y cualquier disparador activo que resulte verdadero inicia una ejecución.",
+        "mtg.p3": "El ejemplo de abajo usa un job ficticio, <code>vendas_consolidado</code>, con dos programaciones: una para la rutina y otra para el cierre de mes.",
+        "mtg.h1": "Un job acepta hasta cinco disparadores, del mismo tipo o de tipos diferentes",
+        "mtg.p4": "Un disparador de Lakeflow Jobs puede ser una programación (Scheduled), la actualización de una tabla de origen (Table update), la llegada de archivos nuevos (File arrival), la actualización de un modelo de Unity Catalog (Model update, en Beta), el fin de otro job (Job completion, en Beta) o la ejecución continua (Continuous).",
+        "mtg.p5": "Con varios disparadores, los tipos se pueden repetir o mezclar. La documentación da dos ejemplos: un disparador por actualización de tabla, para empezar cuando los datos están listos, más una programación de respaldo; y varios disparadores por llegada de archivo, uno para cada ubicación de almacenamiento.",
+        "mtg.p6": "La función está en Beta, y el admin del workspace la habilita en la página <strong>Previews</strong>, en la opción <strong>Multiple Triggers</strong>. Durante el Beta, el límite es de cinco disparadores por job. Un disparador continuo no se combina con ningún otro, porque el job ya corre sin parar.",
+        "mtg.h2": "La rutina y el cierre de mes se vuelven dos programaciones en el mismo job",
+        "mtg.p7": "El job <code>vendas_consolidado</code> tiene dos disparadores del tipo Scheduled:",
+        "mtg.l1": "<li><strong>Rutina:</strong> a las 5 h, del día 5 al día 25 de cada mes.</li><li><strong>Cierre de mes:</strong> cada hora, de 5 h a 17 h, los días 1 a 4 y 26 a 31.</li>",
+        "mtg.f1a": "Sección “Schedules & triggers (2)” de un job de Lakeflow con dos programaciones, cada una con su propio botón de pausa y menú, y el botón “Add trigger” abajo.",
+        "mtg.f1": "Dos programaciones en el mismo job: a las 5 h del día 5 al 25, y cada hora, de 5 h a 17 h, los días 1 a 4 y 26 a 31.",
+        "mtg.p8": "Cada disparador entra por el mismo camino: en el panel <strong>Job details</strong>, sección <strong>Schedules &amp; Triggers</strong>, <strong>Add trigger</strong>, tipo <strong>Scheduled</strong> y <strong>Save</strong>. Para el segundo, haz clic de nuevo en <strong>Add trigger</strong>.",
+        "mtg.p9": "En el tipo de programación <strong>Advanced</strong>, defines el período, la hora de inicio y la zona horaria. La opción <strong>Show Cron Syntax</strong> muestra y edita la programación en Quartz Cron Syntax (la sintaxis de cron del programador Quartz).",
+        "mtg.h3": "Cada disparador tiene su propia pausa",
+        "mtg.p10": "En <strong>Schedules &amp; Triggers</strong>, cada disparador tiene sus propios controles: <strong>Edit trigger</strong>, <strong>Pause</strong>, <strong>Resume</strong> y <strong>Delete</strong>. Al pausar un disparador, las ejecuciones en curso siguen, pero él ya no inicia nuevas. Al reanudarlo, vuelve a la misma programación de antes.",
+        "mtg.p11": "En el ejemplo, pausar el disparador del cierre de mes deja el job sin ejecuciones los días 1 a 4 y 26 a 31, y la rutina sigue corriendo del día 5 al día 25. Reanudar trae de vuelta el horario de cada hora, sin necesidad de recrearlo.",
+        "mtg.h4": "Por la API o por bundle, los disparadores van en una lista",
+        "mtg.p12": "En la Jobs API 2.1 o más nueva, los varios disparadores van en la lista <code>triggers</code> de <code>JobSettings</code>. Esa lista no va en la misma solicitud que los campos antiguos <code>schedule</code>, <code>trigger</code> y <code>continuous</code>. Actualizar <code>triggers</code> reemplaza la lista entera: para agregar un tercer disparador, la solicitud tiene que llevar los tres.",
+        "mtg.p13": "En Declarative Automation Bundles, el campo es <code>job.triggers</code>, disponible desde la Databricks CLI 1.13.0 y también ligado a la vista previa <strong>Multiple Triggers</strong>. Cada elemento de la lista tiene exactamente un tipo de disparador. Algunas claves de cada elemento:",
+        "mtg.t1": "<thead><tr><th>Clave</th><th>Qué hace</th></tr></thead><tbody><tr><td><code>schedule</code></td><td>Configura un disparador por programación cron</td></tr><tr><td><code>periodic</code></td><td>Configura un disparador periódico</td></tr><tr><td><code>file_arrival</code>, <code>table_update</code>, <code>continuous</code></td><td>Configuran los otros tipos de disparador</td></tr><tr><td><code>pause_status</code></td><td>Pausa el disparador: <code>UNPAUSED</code> (por defecto) o <code>PAUSED</code></td></tr><tr><td><code>sql_condition</code></td><td>Condición SQL opcional para que el disparador se active</td></tr></tbody>",
+        "mtg.see": "Lo que debes ver",
+        "mtg.p14": "El resultado de abajo es lo que describe la documentación:",
+        "mtg.l2": "<li>En <strong>Job details</strong>, la sección <strong>Schedules &amp; Triggers</strong> lista los dos disparadores, cada uno con sus propios controles.</li><li>El botón <strong>Add trigger</strong> sigue disponible para agregar más disparadores, hasta cinco durante el Beta.</li><li>Al pausar uno de los disparadores, el otro sigue iniciando ejecuciones, y la ejecución en curso sigue hasta el final.</li>",
+        "mtg.h5": "Puntos de atención",
+        "mtg.l3": "<li><strong>Los varios disparadores dependen del admin.</strong> La función está en Beta, se habilita en <strong>Previews</strong>, en la opción <strong>Multiple Triggers</strong>, con límite de cinco disparadores por job durante el Beta.</li><li><strong>El continuo no se combina.</strong> Un job con disparador continuo no puede tener ningún otro disparador.</li><li><strong>Sin cola, el disparo por encima del límite se omite.</strong> Por defecto, solo una ejecución del job está activa a la vez. Si la cola (queueing) está desactivada, las ejecuciones que superan el máximo de ejecuciones simultáneas se omiten en la mayoría de los tipos de disparador. En el cierre de cada hora, esto cuenta si una ejecución tarda más que el intervalo.</li><li><strong>El horario de verano afecta las programaciones de cada hora.</strong> Si la zona horaria tiene horario de verano, un job de cada hora puede omitirse o parecer atrasado una o dos horas en el cambio. Para correr en cada hora absoluta, la documentación indica UTC.</li><li><strong>Por la API, actualizar <code>triggers</code> reemplaza la lista entera.</strong> Envía todos los disparadores en cada actualización, y no mezcles la lista con los campos antiguos <code>schedule</code>, <code>trigger</code> y <code>continuous</code>.</li><li><strong>El workspace acepta hasta 12.000 disparadores activos.</strong> La cuenta suma todos los jobs y tipos, los pausados no cuentan, y el límite vale con o sin la vista previa habilitada.</li>",
+        "mtg.h6": "Cuándo no usarlo",
+        "mtg.l4": "<li><strong>Cuando el job necesita correr sin parar.</strong> El disparador continuo no se combina con otros disparadores.</li><li><strong>Cuando el job necesita más de cinco disparadores.</strong> Durante el Beta, el límite es de cinco por job.</li><li><strong>Cuando la vista previa Multiple Triggers no está habilitada en el workspace.</strong> Los varios disparadores dependen de esa vista previa, que solo el admin del workspace habilita.</li>",
+        "mtg.tl1": "Desde octubre de 2026, en Beta, un job de Lakeflow Jobs acepta hasta cinco disparadores, del mismo tipo o de tipos diferentes, y cualquier disparador activo inicia una ejecución.",
+        "mtg.tl2": "La rutina y el cierre de mes caben en el mismo job como dos programaciones, cada una con su propia pausa.",
+        "mtg.tl3": "En la Jobs API 2.1 o en un bundle, los disparadores van en la lista <code>triggers</code>, y actualizar esa lista reemplaza todos los elementos.",
+        "mtg.src": "Fuentes oficiales",
+        "mtg.ref2": "Notas de la versión de octubre de 2026: varios disparadores en Lakeflow Jobs (Beta)"
+      }
+    };
+  </script>
+  <script src="../../assets/js/i18n.js"></script>
+</head>
+<body>
+
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
+        <a href="../../index.html" data-i18n="nav.home">Home</a>
+        <a href="../../sobre.html" data-i18n="nav.about">Sobre</a>
+        <a href="../../blog.html" aria-current="page">Blog</a>
+      </nav>
+      <div class="lang" data-lang-menu>
+        <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
+          <img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+          <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+        </button>
+        <ul class="lang-list" id="lang-list" role="menu" hidden>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="../../assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+          <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="../../assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+        </ul>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <article>
+      <header class="article-head">
+        <div class="wrap">
+          <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+          <p class="notice previa-faixa" role="note"><span data-i18n="previa.faixa">Prévia R16, não publicado</span><a href="index.html" data-i18n="previa.lista">Todas as prévias</a></p>
+          <!-- prévia: fim -->
+          <nav class="crumbs reveal" aria-label="Trilha" data-i18n-attr="aria-label:art.crumbs"><a href="../../blog.html">← Blog</a></nav>
+          <h1 class="reveal" data-i18n="post.mtg.t">Vários Gatilhos no Lakeflow Jobs: Rotina e Fechamento do Mês</h1>
+          <div class="byline reveal">
+            <img class="avatar" src="../../assets/img/editor-96.jpg" alt="" width="42" height="42">
+            <div>
+              <strong>Jean Martins</strong>
+              <span><time datetime="2026-12-18">18 dez 2026</time> · <span data-i18n="mtg.time">4 min de leitura</span></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="wrap prose-wrap">
+        <div class="prose">
+          <p data-i18n="mtg.p1">Um job de consolidação de vendas roda às 5h nos dias comuns. No fechamento do mês, o financeiro quer os números de hora em hora. Com um agendamento só, uma saída é duplicar o job, e cada mudança no código precisa ser feita duas vezes.</p>
+
+          <p data-i18n="mtg.p2">Desde outubro de 2026, em Beta, um job do Lakeflow Jobs aceita até cinco gatilhos (triggers, o que inicia uma execução do job). Cada um é pausado e retomado sem mexer nos outros, e qualquer gatilho ativo que der verdadeiro inicia uma execução.</p>
+
+          <p data-i18n="mtg.p3">O exemplo abaixo usa um job fictício, <code>vendas_consolidado</code>, com dois agendamentos: um para a rotina e outro para o fechamento do mês.</p>
+
+          <h2 data-i18n="mtg.h1">Um job aceita até cinco gatilhos, do mesmo tipo ou de tipos diferentes</h2>
+
+          <p data-i18n="mtg.p4">Um gatilho do Lakeflow Jobs pode ser um agendamento (Scheduled), a atualização de uma tabela de origem (Table update), a chegada de arquivos novos (File arrival), a atualização de um modelo do Unity Catalog (Model update, em Beta), o fim de outro job (Job completion, em Beta) ou a execução contínua (Continuous).</p>
+
+          <p data-i18n="mtg.p5">Com vários gatilhos, os tipos podem se repetir ou se misturar. A documentação dá dois exemplos: um gatilho por atualização de tabela, para começar quando os dados estão prontos, mais um agendamento de reserva; e vários gatilhos por chegada de arquivo, um para cada local de armazenamento.</p>
+
+          <p data-i18n="mtg.p6">O recurso está em Beta, e o admin do workspace o libera na página <strong>Previews</strong>, na opção <strong>Multiple Triggers</strong>. Durante o Beta, o limite é de cinco gatilhos por job. Um gatilho contínuo não se combina com nenhum outro, porque o job já roda sem parar.</p>
+
+          <h2 data-i18n="mtg.h2">A rotina e o fechamento do mês viram dois agendamentos no mesmo job</h2>
+
+          <p data-i18n="mtg.p7">O job <code>vendas_consolidado</code> tem dois gatilhos do tipo Scheduled:</p>
+
+          <ol data-i18n="mtg.l1"><li><strong>Rotina:</strong> às 5h, do dia 5 ao dia 25 de cada mês.</li><li><strong>Fechamento do mês:</strong> de hora em hora, das 5h às 17h, nos dias 1 a 4 e 26 a 31.</li></ol>
+
+          <figure>
+            <a href="../../assets/img/posts/lakeflow-jobs-varios-gatilhos/schedules-triggers.png"><img src="../../assets/img/posts/lakeflow-jobs-varios-gatilhos/schedules-triggers.png" alt="Seção “Schedules &amp; triggers (2)” de um job do Lakeflow com dois agendamentos, cada um com botão de pausa e menu próprios, e o botão “Add trigger” embaixo." width="452" height="273" loading="lazy" data-i18n-attr="alt:mtg.f1a"></a>
+            <figcaption data-i18n="mtg.f1">Dois agendamentos no mesmo job: às 5h do dia 5 ao 25, e de hora em hora, das 5h às 17h, nos dias 1 a 4 e 26 a 31.</figcaption>
+          </figure>
+
+          <p data-i18n="mtg.p8">Cada gatilho entra pelo mesmo caminho: no painel <strong>Job details</strong>, seção <strong>Schedules &amp; Triggers</strong>, <strong>Add trigger</strong>, tipo <strong>Scheduled</strong> e <strong>Save</strong>. Para o segundo, clique de novo em <strong>Add trigger</strong>.</p>
+
+          <p data-i18n="mtg.p9">No tipo de agendamento <strong>Advanced</strong>, você define o período, o horário de início e o fuso. A opção <strong>Show Cron Syntax</strong> mostra e edita o agendamento em Quartz Cron Syntax (a sintaxe de cron do agendador Quartz).</p>
+
+          <h2 data-i18n="mtg.h3">Cada gatilho tem pausa própria</h2>
+
+          <p data-i18n="mtg.p10">Em <strong>Schedules &amp; Triggers</strong>, cada gatilho tem controles próprios: <strong>Edit trigger</strong>, <strong>Pause</strong>, <strong>Resume</strong> e <strong>Delete</strong>. Ao pausar um gatilho, as execuções em andamento continuam, mas ele não inicia novas. Ao retomar, ele volta ao mesmo agendamento de antes.</p>
+
+          <p data-i18n="mtg.p11">No exemplo, pausar o gatilho do fechamento deixa o job sem execuções nos dias 1 a 4 e 26 a 31, e a rotina segue rodando do dia 5 ao dia 25. Retomar traz de volta o horário de hora em hora, sem precisar recriá-lo.</p>
+
+          <h2 data-i18n="mtg.h4">Pela API ou por bundle, os gatilhos vão numa lista</h2>
+
+          <p data-i18n="mtg.p12">Na Jobs API 2.1 ou mais nova, os vários gatilhos vão na lista <code>triggers</code> do <code>JobSettings</code>. Essa lista não vai no mesmo pedido que os campos antigos <code>schedule</code>, <code>trigger</code> e <code>continuous</code>. Atualizar <code>triggers</code> substitui a lista inteira: para incluir um terceiro gatilho, o pedido precisa trazer os três.</p>
+
+          <p data-i18n="mtg.p13">Nos Declarative Automation Bundles, o campo é <code>job.triggers</code>, disponível desde a Databricks CLI 1.13.0 e também ligado à prévia <strong>Multiple Triggers</strong>. Cada item da lista tem exatamente um tipo de gatilho. Algumas chaves de cada item:</p>
+
+          <div class="table-scroll"><table data-i18n="mtg.t1"><thead><tr><th>Chave</th><th>O que faz</th></tr></thead><tbody><tr><td><code>schedule</code></td><td>Configura um gatilho por agendamento cron</td></tr><tr><td><code>periodic</code></td><td>Configura um gatilho periódico</td></tr><tr><td><code>file_arrival</code>, <code>table_update</code>, <code>continuous</code></td><td>Configuram os outros tipos de gatilho</td></tr><tr><td><code>pause_status</code></td><td>Pausa o gatilho: <code>UNPAUSED</code> (padrão) ou <code>PAUSED</code></td></tr><tr><td><code>sql_condition</code></td><td>Condição SQL opcional para o gatilho disparar</td></tr></tbody></table></div>
+
+          <h2 data-i18n="mtg.see">O que você deve ver</h2>
+
+          <p data-i18n="mtg.p14">O resultado abaixo é o que a documentação descreve:</p>
+
+          <ol data-i18n="mtg.l2"><li>Em <strong>Job details</strong>, a seção <strong>Schedules &amp; Triggers</strong> lista os dois gatilhos, cada um com controles próprios.</li><li>O botão <strong>Add trigger</strong> continua disponível para incluir mais gatilhos, até cinco durante o Beta.</li><li>Ao pausar um dos gatilhos, o outro continua iniciando execuções, e a execução em andamento segue até o fim.</li></ol>
+
+          <h2 data-i18n="mtg.h5">Pontos de atenção</h2>
+
+          <ol data-i18n="mtg.l3"><li><strong>Os vários gatilhos dependem do admin.</strong> O recurso está em Beta, é liberado em <strong>Previews</strong>, na opção <strong>Multiple Triggers</strong>, com limite de cinco gatilhos por job durante o Beta.</li><li><strong>O contínuo não se combina.</strong> Um job com gatilho contínuo não pode ter nenhum outro gatilho.</li><li><strong>Sem fila, o disparo acima do limite é pulado.</strong> Por padrão, só uma execução do job fica ativa por vez. Se a fila (queueing) estiver desligada, as execuções que passam do máximo de execuções simultâneas são puladas na maioria dos tipos de gatilho. No fechamento de hora em hora, isso conta se uma execução demorar mais que o intervalo.</li><li><strong>O horário de verão afeta os agendamentos de hora em hora.</strong> Se o fuso tem horário de verão, um job de hora em hora pode ser pulado ou parecer atrasado uma ou duas horas na troca. Para rodar a cada hora absoluta, a documentação indica UTC.</li><li><strong>Pela API, atualizar <code>triggers</code> substitui a lista inteira.</strong> Mande todos os gatilhos em cada atualização, e não misture a lista com os campos antigos <code>schedule</code>, <code>trigger</code> e <code>continuous</code>.</li><li><strong>O workspace aceita até 12.000 gatilhos ativos.</strong> A conta soma todos os jobs e tipos, os pausados não contam, e o limite vale com ou sem a prévia liberada.</li></ol>
+
+          <h2 data-i18n="mtg.h6">Quando não usar</h2>
+
+          <ol data-i18n="mtg.l4"><li><strong>Quando o job precisa rodar sem parar.</strong> O gatilho contínuo não se combina com outros gatilhos.</li><li><strong>Quando o job precisa de mais de cinco gatilhos.</strong> Durante o Beta, o limite é de cinco por job.</li><li><strong>Quando a prévia Multiple Triggers não está liberada no workspace.</strong> Os vários gatilhos dependem dessa prévia, que só o admin do workspace libera.</li></ol>
+
+          <h2><span data-i18n="art.sum">Resumo</span> <span class="h-aside">(<abbr class="tip" tabindex="0" data-tip="Do inglês “Too Long; Didn’t Read”: longo demais, não li. É o resumo para quem tem pressa." data-i18n-attr="data-tip:art.sum.tip">TL;DR</abbr>)</span></h2>
+
+          <div class="tldr">
+            <div data-i18n="mtg.tl1">Desde outubro de 2026, em Beta, um job do Lakeflow Jobs aceita até cinco gatilhos, do mesmo tipo ou de tipos diferentes, e qualquer gatilho ativo inicia uma execução.</div>
+            <div data-i18n="mtg.tl2">A rotina e o fechamento do mês cabem no mesmo job como dois agendamentos, cada um com pausa própria.</div>
+            <div data-i18n="mtg.tl3">Na Jobs API 2.1 ou num bundle, os gatilhos vão na lista <code>triggers</code>, e atualizar essa lista substitui todos os itens.</div>
+          </div>
+
+          <h2 data-i18n="mtg.src">Fontes oficiais</h2>
+
+          <ul class="refs">
+            <li><a href="https://docs.databricks.com/aws/en/jobs/triggers#multiple-triggers" rel="noopener" target="_blank">Automate jobs with schedules and triggers</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/october#use-multiple-triggers-for-lakeflow-jobs-beta" rel="noopener" target="_blank" data-i18n="mtg.ref2">Release notes de outubro de 2026: vários gatilhos no Lakeflow Jobs (Beta)</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/jobs/scheduled" rel="noopener" target="_blank">Run jobs on a schedule</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/dev-tools/bundles/resources#job-triggers" rel="noopener" target="_blank">Declarative Automation Bundles resources</a></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 {
-  "proximo_numero": 15,
+  "proximo_numero": 18,
   "releases": [
     {
       "numero": 3,
@@ -334,6 +334,90 @@
       "situacao": "em revisão",
       "data_prevista": null,
       "leitura_min": 6,
+      "bloqueado": false,
+      "motivo_bloqueio": null
+    },
+    {
+      "numero": 15,
+      "slug": "genie-code-tarefa-jobs",
+      "chave": "gcj",
+      "previa": "posts/r15.html",
+      "titulo": {
+        "pt": "Genie Code no Lakeflow Jobs: Análise da Carga com um Prompt",
+        "en": "Genie Code in Lakeflow Jobs: Load Analysis with a Prompt",
+        "es": "Genie Code en Lakeflow Jobs: Análisis de Carga con un Prompt"
+      },
+      "descricao": {
+        "pt": "Você confere a carga da noite à mão toda manhã, mas isso cabe no job: a tarefa Genie Code roda um prompt com os parâmetros e passa a resposta adiante.",
+        "en": "You check last night’s load by hand every morning, but it fits in the job: the Genie Code task runs a prompt with the parameters and passes the answer on.",
+        "es": "Revisas la carga de la noche a mano cada mañana, pero cabe en el job: la tarea Genie Code corre un prompt con los parámetros y pasa la respuesta adelante."
+      },
+      "categoria": "databricks",
+      "capa": "cover--genie-task",
+      "idiomas": [
+        "pt",
+        "en",
+        "es"
+      ],
+      "situacao": "em revisão",
+      "data_prevista": null,
+      "leitura_min": 6,
+      "bloqueado": false,
+      "motivo_bloqueio": null
+    },
+    {
+      "numero": 16,
+      "slug": "lakeflow-jobs-varios-gatilhos",
+      "chave": "mtg",
+      "previa": "posts/r16.html",
+      "titulo": {
+        "pt": "Vários Gatilhos no Lakeflow Jobs: Rotina e Fechamento do Mês",
+        "en": "Multiple Triggers in Lakeflow Jobs: Routine and Month Close",
+        "es": "Varios Disparadores en Lakeflow Jobs: Rutina y Cierre de Mes"
+      },
+      "descricao": {
+        "pt": "Você mantém dois jobs iguais só para mudar o horário no fechamento do mês, mas um job já aceita até cinco gatilhos: um para a rotina, outro para o fechamento.",
+        "en": "You keep two identical jobs just to change the schedule at month close, but one job now takes up to five triggers: one for the routine, another for the close.",
+        "es": "Mantienes dos jobs iguales solo por el horario del cierre de mes, pero un job ya acepta hasta cinco disparadores: uno para la rutina, otro para el cierre."
+      },
+      "categoria": "databricks",
+      "capa": "cover--triggers",
+      "idiomas": [
+        "pt",
+        "en",
+        "es"
+      ],
+      "situacao": "em revisão",
+      "data_prevista": null,
+      "leitura_min": 4,
+      "bloqueado": false,
+      "motivo_bloqueio": null
+    },
+    {
+      "numero": 17,
+      "slug": "xml-nativo-nfe",
+      "chave": "xnf",
+      "previa": "posts/r17.html",
+      "titulo": {
+        "pt": "XML Nativo no Databricks: NF-e com read_files e Auto Loader",
+        "en": "Databricks Native XML: NF-e with read_files and Auto Loader",
+        "es": "XML Nativo en Databricks: NF-e con read_files y Auto Loader"
+      },
+      "descricao": {
+        "pt": "Você lê XML de NF-e com biblioteca externa ou parser próprio, mas o Databricks já lê XML nativo: read_files e Auto Loader põem cada nota numa linha.",
+        "en": "You read NF-e XML with an external library or your own parser, but Databricks now reads XML natively: read_files and Auto Loader put each invoice in a row.",
+        "es": "Lees XML de NF-e con una biblioteca externa o un parser propio, pero Databricks ya lee XML nativo: read_files y Auto Loader ponen cada factura en una fila."
+      },
+      "categoria": "databricks",
+      "capa": "cover--xml",
+      "idiomas": [
+        "pt",
+        "en",
+        "es"
+      ],
+      "situacao": "em revisão",
+      "data_prevista": null,
+      "leitura_min": 5,
       "bloqueado": false,
       "motivo_bloqueio": null
     }
