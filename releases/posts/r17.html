@@ -11,8 +11,8 @@
     .previa-faixa a { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; }
   </style>
   <!-- prévia: fim -->
-  <title data-i18n="xnf.title">XML Nativo no Databricks: NF-e com read_files e Auto Loader — CodaFy</title>
-  <meta name="description" content="Você lê XML de NF-e com biblioteca externa ou parser próprio, mas o Databricks já lê XML nativo: read_files e Auto Loader põem cada nota numa linha." data-i18n-attr="content:xnf.desc">
+  <title data-i18n="xnf.title">XML com Auto Loader Nativamente — CodaFy</title>
+  <meta name="description" content="Você lê o XML do parceiro com biblioteca externa ou parser próprio, mas o Databricks já lê XML nativo: read_files e Auto Loader põem cada pedido numa linha." data-i18n-attr="content:xnf.desc">
   <meta name="author" content="Jean Martins">
   <meta name="theme-color" content="#F3F2F5">
   <link rel="icon" href="../../assets/img/favicon-32.png" sizes="32x32" type="image/png">
@@ -29,46 +29,47 @@
         // prévia: início · gerado por _scripts/gerar-releases.py
         "previa.faixa": "Preview R17, not published",
         "previa.lista": "All previews",
-        "post.xnf.t": "Databricks Native XML: NF-e with read_files and Auto Loader",
+        "post.xnf.t": "XML with Auto Loader, Natively",
         // prévia: fim
-        "xnf.title": "Databricks Native XML: NF-e with read_files and Auto Loader — CodaFy",
-        "xnf.desc": "You read NF-e XML with an external library or your own parser, but Databricks now reads XML natively: read_files and Auto Loader put each invoice in a row.",
-        "post.xnf.d": "You read NF-e XML with an external library or your own parser, but Databricks now reads XML natively: read_files and Auto Loader put each invoice in a row.",
+        "xnf.title": "XML with Auto Loader, Natively — CodaFy",
+        "xnf.desc": "You read partner XML with an external library or your own parser, but Databricks now reads XML natively: read_files and Auto Loader put each order in a row.",
+        "post.xnf.d": "You read partner XML with an external library or your own parser, but Databricks now reads XML natively: read_files and Auto Loader put each order in a row.",
         "xnf.time": "7 min read",
-        "xnf.p1": "A folder receives the XML files of sales NF-e (Nota Fiscal Eletrônica, the Brazilian electronic invoice) every day, and the tax team wants a table with issuer, recipient and items. Without native XML reading, this called for an external library, such as spark-xml, or your own parser.",
+        "xnf.p1": "A partner sends XML files every day, and the team wants their content in a table, with header and items. It can be an order or another document: without native XML reading, this called for an external library, such as spark-xml, or your own parser.",
+        "xnf.p21": "I have done this integration before, and it was very bad: it depended on third-party libraries to read the partner’s XML.",
         "xnf.p2": "Since October 2026, Databricks native XML reading is GA. It works in batch or streaming, with Auto Loader, <code>read_files</code> and <code>COPY INTO</code>, and brings the SQL functions <code>from_xml</code> and <code>schema_of_xml</code>, with no external jar. It requires Databricks Runtime 14.3 or later, and the guide for the spark-xml library moved to the archive area of the documentation, as legacy.",
-        "xnf.p3": "The example below uses a fictional, simplified NF-e that does not follow the official invoice layout: it is there to show how each part of the XML becomes a column.",
+        "xnf.p3": "The example below is fictional: a partner sends orders in XML, with header, customer and items. It is there to show how each part of the XML becomes a column.",
         "xnf.h1": "The <code>rowTag</code> says which element becomes a row",
         "xnf.p4": "When reading XML, the <code>rowTag</code> option is required. It indicates the element that becomes a table row, and each child of that element becomes a column. Since reading only examines the <code>rowTag</code> elements, DTD and external entities are left out.",
         "xnf.p5": "Inside the row, the conversion follows fixed rules:",
-        "xnf.l1": "<li><strong>Attributes become columns with a prefix.</strong> The default prefix is <code>_</code> (<code>attributePrefix</code> option): the <code>Id</code> attribute becomes the <code>_Id</code> column.</li><li><strong>Elements with children or attributes become <code>struct</code>.</strong> The fields inside are read with a dot, as in <code>emit.CNPJ</code>.</li><li><strong>Repeated elements become <code>array</code>.</strong> In the documentation examples, several children with the same name appear as an <code>array</code> of <code>struct</code>.</li><li><strong>Text next to attributes or children goes to <code>_VALUE</code>.</strong> When an element has text and also attributes or children, the text goes to the <code>_VALUE</code> field (<code>valueTag</code> option).</li>",
-        "xnf.h2": "The fictional invoice has an issuer, a recipient and two items",
-        "xnf.p6": "Each file holds one invoice, in the <code>/Volumes/fiscal/nfe/entrada/</code> volume. The <code>infNFe</code> element holds the whole invoice, with the <code>Id</code> attribute, and the items are in two <code>det</code> elements:",
-        "xnf.h3": "With <code>read_files</code>, each invoice becomes a row",
-        "xnf.p7": "To explore the folder in SQL, <code>read_files</code> reads all the files with <code>rowTag</code> pointing to <code>infNFe</code>:",
-        "xnf.p8": "By the conversion rules, each invoice becomes a row with the columns <code>_Id</code>, <code>ide</code>, <code>emit</code>, <code>dest</code>, <code>det</code> and <code>total</code>. <code>ide</code>, <code>emit</code>, <code>dest</code> and <code>total</code> become <code>struct</code>, and <code>det</code>, which repeats, becomes an <code>array</code> with one <code>struct</code> per item, with the item number in <code>_nItem</code>. The issuer’s CNPJ comes out with <code>emit.CNPJ</code>, and the invoice total with <code>total.vNF</code>.",
+        "xnf.l1": "<li><strong>Attributes become columns with a prefix.</strong> The default prefix is <code>_</code> (<code>attributePrefix</code> option): the <code>numero</code> attribute becomes the <code>_numero</code> column.</li><li><strong>Elements with children or attributes become <code>struct</code>.</strong> The fields inside are read with a dot, as in <code>cliente.codigo</code>.</li><li><strong>Repeated elements become <code>array</code>.</strong> In the documentation examples, several children with the same name appear as an <code>array</code> of <code>struct</code>.</li><li><strong>Text next to attributes or children goes to <code>_VALUE</code>.</strong> When an element has text and also attributes or children, the text goes to the <code>_VALUE</code> field (<code>valueTag</code> option).</li>",
+        "xnf.h2": "The fictional order has a header, a customer and two items",
+        "xnf.p6": "The files arrive in the <code>/Volumes/parceiros/pedidos/entrada/</code> volume. Inside <code>pedidos</code>, each <code>pedido</code> element holds a whole order, with the <code>numero</code> attribute, and the items are in repeated <code>item</code> elements:",
+        "xnf.h3": "With <code>read_files</code>, each order becomes a row",
+        "xnf.p7": "To explore the folder in SQL, <code>read_files</code> reads all the files with <code>rowTag</code> pointing to <code>pedido</code>:",
+        "xnf.p8": "By the conversion rules, each order becomes a row with the columns <code>_numero</code>, <code>cabecalho</code>, <code>cliente</code>, <code>item</code> and <code>total</code>. <code>cabecalho</code> and <code>cliente</code> become <code>struct</code>, and <code>item</code>, which repeats, becomes an <code>array</code> with one <code>struct</code> per item, with the line number in <code>_linha</code>. The customer code comes out with <code>cliente.codigo</code>, and the order value is in the <code>total</code> column.",
         "xnf.p9": "The <code>_rescued_data</code> column keeps what did not fit the schema: a field that is not in the schema, a different type, or a name with different upper and lower case. It comes as JSON with the rescued columns and the path of the source file. To fix the type of a known column, <code>read_files</code> accepts the <code>schemaHints</code> option.",
-        "xnf.h4": "With Auto Loader, new invoices go into the bronze table",
-        "xnf.p10": "To load the invoices into a table and pick up only the new files at each run, Auto Loader uses the same <code>rowTag</code>. The target table is <code>fiscal.nfe.bronze_nfe</code>:",
-        "xnf.p11": "With <code>trigger(availableNow=True)</code>, each run processes the files that arrived before it started, and stops. Files that arrive later wait for the next run. That way, Auto Loader can run as a task of a scheduled job in Lakeflow Jobs, instead of staying on all the time.",
+        "xnf.h4": "With Auto Loader, new orders go into the bronze table",
+        "xnf.p10": "To load the orders into a table and pick up only the new files at each run, Auto Loader uses the same <code>rowTag</code>. The target table is <code>parceiros.pedidos.bronze_pedidos</code>:",
+        "xnf.p11": "With <code>trigger(availableNow=True)</code>, each run processes the files that arrived before it started, and stops. Files that arrive later wait for the next run. That way, Auto Loader can run as a task of a scheduled job, instead of staying on all the time.",
         "xnf.p12": "By default, Auto Loader infers all XML columns as strings, including nested ones. To infer types from a sample, the option is <code>cloudFiles.inferColumnTypes</code>; to fix only some of them, <code>cloudFiles.schemaHints</code>.",
         "xnf.p13": "In the default schema evolution mode (<code>addNewColumns</code>), a new column makes the stream stop with <code>UnknownFieldException</code> after the schema is updated, and the next run continues with the new schema. With <code>cloudFiles.schemaEvolutionMode</code> set to <code>rescue</code>, as in the example, the schema does not change, the stream does not stop, and new columns go to <code>_rescued_data</code>, which Auto Loader adds on its own when it infers the schema.",
-        "xnf.p14": "That makes it possible to track the invoices that brought something outside the schema:",
+        "xnf.p14": "That makes it possible to track the orders that brought something outside the schema:",
         "xnf.h7": "The silver table has one row per item",
-        "xnf.p16": "For analysis, the silver table <code>fiscal.nfe.itens_nfe</code> opens the <code>det</code> <code>array</code> into one row per item, with the invoice data repeated in each row. Since Auto Loader writes everything as strings, the same query converts the types:",
-        "xnf.p17": "<code>explode</code> takes an <code>array</code> (or a <code>map</code>) and returns one row per element, and <code>LATERAL</code> lets it use the <code>det</code> column of the table that comes before it in the <code>FROM</code>. The issue date comes from the first 10 characters of <code>dhEmi</code>, as written in the file.",
-        "xnf.p18": "With a single item, <code>det</code> may not become an <code>array</code>. The documentation only talks about repeated elements, and in the <code>schema_of_xml</code> examples an element that appears once comes out without <code>array</code>, and one that appears twice comes out as <code>array</code>. By deduction, if the files read only have single-item invoices, <code>det</code> would come out as <code>struct</code>, and <code>explode</code> does not accept <code>struct</code>: the result depends on the layout of the files read.",
-        "xnf.p19": "So check the type of <code>det</code> in the schema of the bronze table before creating the silver table. The option to fix the type of a column is <code>cloudFiles.schemaHints</code>, but the documentation does not show the case of a single XML element declared as <code>array</code>.",
+        "xnf.p16": "For analysis, the silver table <code>parceiros.pedidos.itens_pedido</code> opens the <code>item</code> <code>array</code> into one row per item, with the order data repeated in each row. Since Auto Loader writes everything as strings, the same query converts the types:",
+        "xnf.p17": "<code>explode</code> takes an <code>array</code> (or a <code>map</code>) and returns one row per element, and <code>LATERAL</code> lets it use the <code>item</code> column of the table that comes before it in the <code>FROM</code>. The order date comes from the first 10 characters of <code>emissao</code>, as written in the file.",
+        "xnf.p18": "In an order with a single item, <code>item</code> may not become an <code>array</code>. The documentation only talks about repeated elements, and in the <code>schema_of_xml</code> examples an element that appears once comes out without <code>array</code>, and one that appears twice comes out as <code>array</code>. By deduction, if the files read only have single-item orders, <code>item</code> would come out as <code>struct</code>, and <code>explode</code> does not accept <code>struct</code>: the result depends on the layout of the files read.",
+        "xnf.p19": "So check the type of <code>item</code> in the schema of the bronze table before creating the silver table. The option to fix the type of a column is <code>cloudFiles.schemaHints</code>, but the documentation does not show the case of a single XML element declared as <code>array</code>.",
         "xnf.p20": "With the silver table, the dashboard query adds up by day and by product:",
         "xnf.see": "What you should see",
         "xnf.p15": "The result below is what the documentation describes:",
-        "xnf.l2": "<li>In the <code>read_files</code> query, one row per invoice, with the <code>Id</code> attribute in the <code>_Id</code> column and the children of <code>infNFe</code> as columns.</li><li>In the <code>fiscal.nfe.bronze_nfe</code> table, the columns inferred by Auto Loader as strings, plus the <code>_rescued_data</code> column.</li><li>Files that arrive during a run wait for the next one.</li><li>With the <code>rescue</code> mode, an invoice with a new element does not stop the stream: the element goes to <code>_rescued_data</code>.</li><li>In the <code>fiscal.nfe.itens_nfe</code> table, one row per item: invoice 1001 becomes two rows, with items 1 and 2.</li>",
+        "xnf.l2": "<li>In the <code>read_files</code> query, one row per order, with the <code>numero</code> attribute in the <code>_numero</code> column and the children of <code>pedido</code> as columns.</li><li>In the <code>parceiros.pedidos.bronze_pedidos</code> table, the columns inferred by Auto Loader as strings, plus the <code>_rescued_data</code> column.</li><li>Files that arrive during a run wait for the next one.</li><li>With the <code>rescue</code> mode, an order with a new element does not stop the stream: the element goes to <code>_rescued_data</code>.</li><li>In the <code>parceiros.pedidos.itens_pedido</code> table, one row per item: order 5001 becomes two rows, with items 1 and 2.</li>",
         "xnf.h5": "Points of attention",
-        "xnf.l3": "<li><strong>The <code>rowTag</code> changes the shape of the row.</strong> With <code>rowTag =&gt; 'NFe'</code>, each row would have an <code>infNFe</code> column with the whole invoice inside; with <code>infNFe</code>, the invoice fields are already at the first level.</li><li><strong>Namespaces call for care.</strong> The <code>ignoreNamespace</code> option ignores namespace prefixes on the elements and attributes read, but not on the <code>rowTag</code> element. And reading does not tell namespaces apart, even with the option set to <code>false</code>.</li><li><strong>In Auto Loader, everything arrives as a string.</strong> To add up <code>vProd</code> or <code>vNF</code>, convert the type later, or use <code>cloudFiles.inferColumnTypes</code> or <code>cloudFiles.schemaHints</code> when reading.</li><li><strong>In the default mode, a new column stops the stream.</strong> With <code>addNewColumns</code>, the stream fails with <code>UnknownFieldException</code> at each new column, and the documentation recommends running Auto Loader in Lakeflow Jobs so that it restarts on its own.</li><li><strong>The XSD validates, but does not define the schema.</strong> With <code>rowValidationXSDPath</code>, each row is validated against the XSD, and a row that fails is treated as a corrupted record, according to the parsing mode (<code>PERMISSIVE</code>, <code>DROPMALFORMED</code> or <code>FAILFAST</code>). The inferred or provided schema does not change.</li><li><strong>Reading depends on privileges.</strong> <code>read_files</code> requires <code>READ VOLUME</code> on the volume or <code>READ FILES</code> on the external location where the files are.</li>",
+        "xnf.l3": "<li><strong>You need Databricks Runtime 14.3 or later.</strong> It is the minimum version the documentation requires to read XML.</li><li><strong>The <code>rowTag</code> changes the shape of the row.</strong> With <code>rowTag =&gt; 'pedidos'</code>, each file would become one row, with the orders inside a <code>pedido</code> column; with <code>pedido</code>, each order becomes a row, with its fields at the first level.</li><li><strong>Namespaces call for care.</strong> The <code>ignoreNamespace</code> option ignores namespace prefixes on the elements and attributes read, but not on the <code>rowTag</code> element. And reading does not tell namespaces apart, even with the option set to <code>false</code>.</li><li><strong>In Auto Loader, everything arrives as a string.</strong> To add up <code>quantidade</code> or <code>valor</code>, convert the type later, or use <code>cloudFiles.inferColumnTypes</code> or <code>cloudFiles.schemaHints</code> when reading.</li><li><strong>In the default mode, a new column stops the stream.</strong> With <code>addNewColumns</code>, the stream fails with <code>UnknownFieldException</code> at each new column, and the documentation recommends running Auto Loader in Jobs so that it restarts on its own.</li><li><strong>The XSD validates, but does not define the schema.</strong> With <code>rowValidationXSDPath</code>, each row is validated against the XSD, and a row that fails is treated as a corrupted record, according to the parsing mode (<code>PERMISSIVE</code>, <code>DROPMALFORMED</code> or <code>FAILFAST</code>). The inferred or provided schema does not change.</li><li><strong>Reading depends on privileges.</strong> <code>read_files</code> requires <code>READ VOLUME</code> on the volume or <code>READ FILES</code> on the external location where the files are.</li>",
         "xnf.h6": "When not to use it",
-        "xnf.l4": "<li><strong>On a Databricks Runtime earlier than 14.3.</strong> Native XML reading requires 14.3 or later.</li><li><strong>When the XML is in a text column, not in files.</strong> In that case, the way is <code>from_xml</code>, with the schema from <code>schema_of_xml</code>.</li><li><strong>When reading needs to separate elements with the same name by namespace.</strong> The parser does not tell namespaces apart.</li>",
+        "xnf.l4": "<li><strong>When the XML is in a text column, not in files.</strong> In that case, the way is <code>from_xml</code>, with the schema from <code>schema_of_xml</code>.</li><li><strong>When reading needs to separate elements with the same name by namespace.</strong> The parser does not tell namespaces apart.</li>",
         "xnf.tl1": "Since October 2026, Databricks reads XML natively in GA, with <code>read_files</code>, Auto Loader and <code>COPY INTO</code>, from Databricks Runtime 14.3 on.",
-        "xnf.tl2": "With <code>rowTag</code> set to <code>infNFe</code>, each NF-e becomes a row, attributes get the <code>_</code> prefix and repeated items become <code>array</code>.",
+        "xnf.tl2": "With <code>rowTag</code> set to <code>pedido</code>, each order becomes a row, attributes get the <code>_</code> prefix and repeated items become <code>array</code>.",
         "xnf.tl3": "In Auto Loader, XML arrives as strings by default, and the <code>rescue</code> mode keeps new fields in <code>_rescued_data</code> without stopping the stream.",
         "xnf.src": "Official sources",
         "xnf.ref2": "October 2026 release notes: native XML support in GA"
@@ -77,46 +78,47 @@
         // prévia: início · gerado por _scripts/gerar-releases.py
         "previa.faixa": "Vista previa R17, no publicado",
         "previa.lista": "Todas las vistas previas",
-        "post.xnf.t": "XML Nativo en Databricks: NF-e con read_files y Auto Loader",
+        "post.xnf.t": "XML con Auto Loader de Forma Nativa",
         // prévia: fim
-        "xnf.title": "XML Nativo en Databricks: NF-e con read_files y Auto Loader — CodaFy",
-        "xnf.desc": "Lees XML de NF-e con una biblioteca externa o un parser propio, pero Databricks ya lee XML nativo: read_files y Auto Loader ponen cada factura en una fila.",
-        "post.xnf.d": "Lees XML de NF-e con una biblioteca externa o un parser propio, pero Databricks ya lee XML nativo: read_files y Auto Loader ponen cada factura en una fila.",
+        "xnf.title": "XML con Auto Loader de Forma Nativa — CodaFy",
+        "xnf.desc": "Lees el XML del socio con una biblioteca externa o un parser propio, pero Databricks ya lee XML nativo: read_files y Auto Loader ponen cada pedido en una fila.",
+        "post.xnf.d": "Lees el XML del socio con una biblioteca externa o un parser propio, pero Databricks ya lee XML nativo: read_files y Auto Loader ponen cada pedido en una fila.",
         "xnf.time": "7 min de lectura",
-        "xnf.p1": "Una carpeta recibe cada día los XML de las NF-e (Nota Fiscal Eletrônica, la factura electrónica brasileña) de venta, y el equipo fiscal quiere una tabla con emisor, destinatario e ítems. Sin lectura nativa de XML, esto pedía una biblioteca externa, como spark-xml, o un parser propio.",
+        "xnf.p1": "Un socio comercial envía archivos XML todos los días, y el equipo quiere su contenido en una tabla, con cabecera e ítems. Puede ser un pedido u otro documento: sin lectura nativa de XML, esto pedía una biblioteca externa, como spark-xml, o un parser propio.",
+        "xnf.p21": "Ya hice esta integración antes, y era muy mala: dependía de bibliotecas de terceros para leer el XML del socio.",
         "xnf.p2": "Desde octubre de 2026, la lectura nativa de XML de Databricks está en GA. Funciona en lote o en streaming, con Auto Loader, <code>read_files</code> y <code>COPY INTO</code>, y trae las funciones SQL <code>from_xml</code> y <code>schema_of_xml</code>, sin jar externo. Exige Databricks Runtime 14.3 o más nuevo, y la guía de la biblioteca spark-xml pasó al área de archivo de la documentación, como legado.",
-        "xnf.p3": "El ejemplo de abajo usa una NF-e ficticia y simplificada, que no sigue el formato oficial de la factura: sirve para mostrar cómo cada parte del XML se vuelve columna.",
+        "xnf.p3": "El ejemplo de abajo es ficticio: un socio envía pedidos en XML, con cabecera, cliente e ítems. Sirve para mostrar cómo cada parte del XML se vuelve columna.",
         "xnf.h1": "El <code>rowTag</code> dice qué elemento se vuelve una fila",
         "xnf.p4": "Al leer XML, la opción <code>rowTag</code> es obligatoria. Indica el elemento que se vuelve una fila de la tabla, y cada hijo de ese elemento se vuelve una columna. Como la lectura solo examina los elementos del <code>rowTag</code>, el DTD y las entidades externas quedan fuera.",
         "xnf.p5": "Dentro de la fila, la conversión sigue reglas fijas:",
-        "xnf.l1": "<li><strong>Los atributos se vuelven columnas con prefijo.</strong> El prefijo por defecto es <code>_</code> (opción <code>attributePrefix</code>): el atributo <code>Id</code> se vuelve la columna <code>_Id</code>.</li><li><strong>Los elementos con hijos o atributos se vuelven <code>struct</code>.</strong> Los campos de adentro se leen con punto, como <code>emit.CNPJ</code>.</li><li><strong>Los elementos repetidos se vuelven <code>array</code>.</strong> En los ejemplos de la documentación, varios hijos con el mismo nombre aparecen como un <code>array</code> de <code>struct</code>.</li><li><strong>El texto junto a atributos o hijos va a <code>_VALUE</code>.</strong> Cuando un elemento tiene texto y también atributos o hijos, el texto va al campo <code>_VALUE</code> (opción <code>valueTag</code>).</li>",
-        "xnf.h2": "La factura ficticia tiene emisor, destinatario y dos ítems",
-        "xnf.p6": "Cada archivo trae una factura, en el volumen <code>/Volumes/fiscal/nfe/entrada/</code>. El elemento <code>infNFe</code> guarda la factura entera, con el atributo <code>Id</code>, y los ítems están en dos elementos <code>det</code>:",
-        "xnf.h3": "Con <code>read_files</code>, cada factura se vuelve una fila",
-        "xnf.p7": "Para explorar la carpeta en SQL, <code>read_files</code> lee todos los archivos con <code>rowTag</code> apuntando a <code>infNFe</code>:",
-        "xnf.p8": "Por las reglas de conversión, cada factura se vuelve una fila con las columnas <code>_Id</code>, <code>ide</code>, <code>emit</code>, <code>dest</code>, <code>det</code> y <code>total</code>. <code>ide</code>, <code>emit</code>, <code>dest</code> y <code>total</code> se vuelven <code>struct</code>, y <code>det</code>, que se repite, se vuelve un <code>array</code> con un <code>struct</code> por ítem, con el número del ítem en <code>_nItem</code>. El CNPJ del emisor sale con <code>emit.CNPJ</code>, y el valor de la factura, con <code>total.vNF</code>.",
+        "xnf.l1": "<li><strong>Los atributos se vuelven columnas con prefijo.</strong> El prefijo por defecto es <code>_</code> (opción <code>attributePrefix</code>): el atributo <code>numero</code> se vuelve la columna <code>_numero</code>.</li><li><strong>Los elementos con hijos o atributos se vuelven <code>struct</code>.</strong> Los campos de adentro se leen con punto, como <code>cliente.codigo</code>.</li><li><strong>Los elementos repetidos se vuelven <code>array</code>.</strong> En los ejemplos de la documentación, varios hijos con el mismo nombre aparecen como un <code>array</code> de <code>struct</code>.</li><li><strong>El texto junto a atributos o hijos va a <code>_VALUE</code>.</strong> Cuando un elemento tiene texto y también atributos o hijos, el texto va al campo <code>_VALUE</code> (opción <code>valueTag</code>).</li>",
+        "xnf.h2": "El pedido ficticio tiene cabecera, cliente y dos ítems",
+        "xnf.p6": "Los archivos llegan al volumen <code>/Volumes/parceiros/pedidos/entrada/</code>. Dentro de <code>pedidos</code>, cada elemento <code>pedido</code> guarda un pedido entero, con el atributo <code>numero</code>, y los ítems están en elementos <code>item</code> repetidos:",
+        "xnf.h3": "Con <code>read_files</code>, cada pedido se vuelve una fila",
+        "xnf.p7": "Para explorar la carpeta en SQL, <code>read_files</code> lee todos los archivos con <code>rowTag</code> apuntando a <code>pedido</code>:",
+        "xnf.p8": "Por las reglas de conversión, cada pedido se vuelve una fila con las columnas <code>_numero</code>, <code>cabecalho</code>, <code>cliente</code>, <code>item</code> y <code>total</code>. <code>cabecalho</code> y <code>cliente</code> se vuelven <code>struct</code>, y <code>item</code>, que se repite, se vuelve un <code>array</code> con un <code>struct</code> por ítem, con el número de la línea en <code>_linha</code>. El código del cliente sale con <code>cliente.codigo</code>, y el valor del pedido queda en la columna <code>total</code>.",
         "xnf.p9": "La columna <code>_rescued_data</code> guarda lo que no cupo en el esquema: un campo que no está en el esquema, un tipo diferente o un nombre con mayúsculas y minúsculas diferentes. Viene como un JSON con las columnas rescatadas y la ruta del archivo de origen. Para fijar el tipo de una columna conocida, <code>read_files</code> acepta la opción <code>schemaHints</code>.",
-        "xnf.h4": "Con Auto Loader, las facturas nuevas entran en la tabla bronze",
-        "xnf.p10": "Para cargar las facturas en una tabla y tomar solo los archivos nuevos en cada ejecución, Auto Loader usa el mismo <code>rowTag</code>. La tabla de destino es <code>fiscal.nfe.bronze_nfe</code>:",
-        "xnf.p11": "Con <code>trigger(availableNow=True)</code>, cada ejecución procesa los archivos que llegaron antes de su inicio, y se detiene. Los que llegan después quedan para la próxima. Así, Auto Loader puede correr como tarea de un job programado en Lakeflow Jobs, en vez de quedar encendido todo el tiempo.",
+        "xnf.h4": "Con Auto Loader, los pedidos nuevos entran en la tabla bronze",
+        "xnf.p10": "Para cargar los pedidos en una tabla y tomar solo los archivos nuevos en cada ejecución, Auto Loader usa el mismo <code>rowTag</code>. La tabla de destino es <code>parceiros.pedidos.bronze_pedidos</code>:",
+        "xnf.p11": "Con <code>trigger(availableNow=True)</code>, cada ejecución procesa los archivos que llegaron antes de su inicio, y se detiene. Los que llegan después quedan para la próxima. Así, Auto Loader puede correr como tarea de un job programado, en vez de quedar encendido todo el tiempo.",
         "xnf.p12": "Por defecto, Auto Loader infiere todas las columnas de XML como string, incluso las anidadas. Para inferir tipos a partir de una muestra, la opción es <code>cloudFiles.inferColumnTypes</code>; para fijar solo algunas, <code>cloudFiles.schemaHints</code>.",
         "xnf.p13": "En el modo por defecto de evolución del esquema (<code>addNewColumns</code>), una columna nueva hace que el stream se detenga con <code>UnknownFieldException</code> después de actualizar el esquema, y la próxima ejecución sigue con el esquema nuevo. Con <code>cloudFiles.schemaEvolutionMode</code> en <code>rescue</code>, como en el ejemplo, el esquema no cambia, el stream no se detiene, y las columnas nuevas van a <code>_rescued_data</code>, que Auto Loader agrega solo cuando infiere el esquema.",
-        "xnf.p14": "Eso permite seguir las facturas que trajeron algo fuera del esquema:",
+        "xnf.p14": "Eso permite seguir los pedidos que trajeron algo fuera del esquema:",
         "xnf.h7": "La tabla plata tiene una fila por ítem",
-        "xnf.p16": "Para el análisis, la tabla plata <code>fiscal.nfe.itens_nfe</code> abre el <code>array</code> <code>det</code> en una fila por ítem, con los datos de la factura repetidos en cada fila. Como Auto Loader graba todo como string, la misma consulta convierte los tipos:",
-        "xnf.p17": "<code>explode</code> recibe un <code>array</code> (o un <code>map</code>) y devuelve una fila por elemento, y <code>LATERAL</code> le permite usar la columna <code>det</code> de la tabla que viene antes en el <code>FROM</code>. La fecha de emisión sale de los 10 primeros caracteres de <code>dhEmi</code>, como está escrita en el archivo.",
-        "xnf.p18": "Con un solo ítem, <code>det</code> puede no volverse <code>array</code>. La documentación solo habla de elementos repetidos, y en los ejemplos de <code>schema_of_xml</code> un elemento que aparece una vez sale sin <code>array</code>, y el que aparece dos veces sale como <code>array</code>. Por deducción, si los archivos leídos tienen solo facturas de un ítem, <code>det</code> saldría como <code>struct</code>, y <code>explode</code> no acepta <code>struct</code>: el resultado depende del formato de los archivos leídos.",
-        "xnf.p19": "Por eso, revisa el tipo de <code>det</code> en el esquema de la tabla bronze antes de crear la tabla plata. La opción para fijar el tipo de una columna es <code>cloudFiles.schemaHints</code>, pero la documentación no muestra el caso de un elemento XML único declarado como <code>array</code>.",
+        "xnf.p16": "Para el análisis, la tabla plata <code>parceiros.pedidos.itens_pedido</code> abre el <code>array</code> <code>item</code> en una fila por ítem, con los datos del pedido repetidos en cada fila. Como Auto Loader graba todo como string, la misma consulta convierte los tipos:",
+        "xnf.p17": "<code>explode</code> recibe un <code>array</code> (o un <code>map</code>) y devuelve una fila por elemento, y <code>LATERAL</code> le permite usar la columna <code>item</code> de la tabla que viene antes en el <code>FROM</code>. La fecha del pedido sale de los 10 primeros caracteres de <code>emissao</code>, como está escrita en el archivo.",
+        "xnf.p18": "En un pedido con un solo ítem, <code>item</code> puede no volverse <code>array</code>. La documentación solo habla de elementos repetidos, y en los ejemplos de <code>schema_of_xml</code> un elemento que aparece una vez sale sin <code>array</code>, y el que aparece dos veces sale como <code>array</code>. Por deducción, si los archivos leídos tienen solo pedidos de un ítem, <code>item</code> saldría como <code>struct</code>, y <code>explode</code> no acepta <code>struct</code>: el resultado depende del formato de los archivos leídos.",
+        "xnf.p19": "Por eso, revisa el tipo de <code>item</code> en el esquema de la tabla bronze antes de crear la tabla plata. La opción para fijar el tipo de una columna es <code>cloudFiles.schemaHints</code>, pero la documentación no muestra el caso de un elemento XML único declarado como <code>array</code>.",
         "xnf.p20": "Con la tabla plata, la consulta del dashboard suma por día y por producto:",
         "xnf.see": "Lo que debes ver",
         "xnf.p15": "El resultado de abajo es lo que describe la documentación:",
-        "xnf.l2": "<li>En la consulta con <code>read_files</code>, una fila por factura, con el atributo <code>Id</code> en la columna <code>_Id</code> y los hijos de <code>infNFe</code> como columnas.</li><li>En la tabla <code>fiscal.nfe.bronze_nfe</code>, las columnas inferidas por Auto Loader como string, más la columna <code>_rescued_data</code>.</li><li>Los archivos que llegan durante una ejecución quedan para la próxima.</li><li>Con el modo <code>rescue</code>, una factura con un elemento nuevo no detiene el stream: el elemento va a <code>_rescued_data</code>.</li><li>En la tabla <code>fiscal.nfe.itens_nfe</code>, una fila por ítem: la factura 1001 se vuelve dos filas, con los ítems 1 y 2.</li>",
+        "xnf.l2": "<li>En la consulta con <code>read_files</code>, una fila por pedido, con el atributo <code>numero</code> en la columna <code>_numero</code> y los hijos de <code>pedido</code> como columnas.</li><li>En la tabla <code>parceiros.pedidos.bronze_pedidos</code>, las columnas inferidas por Auto Loader como string, más la columna <code>_rescued_data</code>.</li><li>Los archivos que llegan durante una ejecución quedan para la próxima.</li><li>Con el modo <code>rescue</code>, un pedido con un elemento nuevo no detiene el stream: el elemento va a <code>_rescued_data</code>.</li><li>En la tabla <code>parceiros.pedidos.itens_pedido</code>, una fila por ítem: el pedido 5001 se vuelve dos filas, con los ítems 1 y 2.</li>",
         "xnf.h5": "Puntos de atención",
-        "xnf.l3": "<li><strong>El <code>rowTag</code> cambia la forma de la fila.</strong> Con <code>rowTag =&gt; 'NFe'</code>, cada fila tendría una columna <code>infNFe</code> con la factura entera adentro; con <code>infNFe</code>, los campos de la factura ya quedan en el primer nivel.</li><li><strong>El namespace pide cuidado.</strong> La opción <code>ignoreNamespace</code> ignora los prefijos de namespace en los elementos y atributos leídos, pero no en el elemento del <code>rowTag</code>. Y la lectura no distingue namespaces, incluso con la opción en <code>false</code>.</li><li><strong>En Auto Loader, todo llega como string.</strong> Para sumar <code>vProd</code> o <code>vNF</code>, convierte el tipo después, o usa <code>cloudFiles.inferColumnTypes</code> o <code>cloudFiles.schemaHints</code> en la lectura.</li><li><strong>En el modo por defecto, una columna nueva detiene el stream.</strong> Con <code>addNewColumns</code>, el stream falla con <code>UnknownFieldException</code> en cada columna nueva, y la documentación recomienda correr Auto Loader en Lakeflow Jobs para que se reinicie solo.</li><li><strong>El XSD valida, pero no define el esquema.</strong> Con <code>rowValidationXSDPath</code>, cada fila se valida contra el XSD, y la que falla se trata como registro corrupto, según el modo de lectura (<code>PERMISSIVE</code>, <code>DROPMALFORMED</code> o <code>FAILFAST</code>). El esquema inferido o proporcionado no cambia.</li><li><strong>La lectura depende de privilegios.</strong> <code>read_files</code> pide <code>READ VOLUME</code> en el volumen o <code>READ FILES</code> en la external location donde están los archivos.</li>",
+        "xnf.l3": "<li><strong>Hay que usar Databricks Runtime 14.3 o más nuevo.</strong> Es la versión mínima que la documentación pide para leer XML.</li><li><strong>El <code>rowTag</code> cambia la forma de la fila.</strong> Con <code>rowTag =&gt; 'pedidos'</code>, cada archivo se volvería una fila, con los pedidos dentro de una columna <code>pedido</code>; con <code>pedido</code>, cada pedido se vuelve una fila, con sus campos en el primer nivel.</li><li><strong>El namespace pide cuidado.</strong> La opción <code>ignoreNamespace</code> ignora los prefijos de namespace en los elementos y atributos leídos, pero no en el elemento del <code>rowTag</code>. Y la lectura no distingue namespaces, incluso con la opción en <code>false</code>.</li><li><strong>En Auto Loader, todo llega como string.</strong> Para sumar <code>quantidade</code> o <code>valor</code>, convierte el tipo después, o usa <code>cloudFiles.inferColumnTypes</code> o <code>cloudFiles.schemaHints</code> en la lectura.</li><li><strong>En el modo por defecto, una columna nueva detiene el stream.</strong> Con <code>addNewColumns</code>, el stream falla con <code>UnknownFieldException</code> en cada columna nueva, y la documentación recomienda correr Auto Loader en los Jobs para que se reinicie solo.</li><li><strong>El XSD valida, pero no define el esquema.</strong> Con <code>rowValidationXSDPath</code>, cada fila se valida contra el XSD, y la que falla se trata como registro corrupto, según el modo de lectura (<code>PERMISSIVE</code>, <code>DROPMALFORMED</code> o <code>FAILFAST</code>). El esquema inferido o proporcionado no cambia.</li><li><strong>La lectura depende de privilegios.</strong> <code>read_files</code> pide <code>READ VOLUME</code> en el volumen o <code>READ FILES</code> en la external location donde están los archivos.</li>",
         "xnf.h6": "Cuándo no usarlo",
-        "xnf.l4": "<li><strong>En Databricks Runtime anterior al 14.3.</strong> La lectura nativa de XML exige el 14.3 o más nuevo.</li><li><strong>Cuando el XML está en una columna de texto, y no en archivos.</strong> En ese caso, el camino es <code>from_xml</code>, con el esquema de <code>schema_of_xml</code>.</li><li><strong>Cuando la lectura necesita separar elementos del mismo nombre por namespace.</strong> El parser no distingue namespaces.</li>",
+        "xnf.l4": "<li><strong>Cuando el XML está en una columna de texto, y no en archivos.</strong> En ese caso, el camino es <code>from_xml</code>, con el esquema de <code>schema_of_xml</code>.</li><li><strong>Cuando la lectura necesita separar elementos del mismo nombre por namespace.</strong> El parser no distingue namespaces.</li>",
         "xnf.tl1": "Desde octubre de 2026, Databricks lee XML nativo en GA, con <code>read_files</code>, Auto Loader y <code>COPY INTO</code>, a partir de Databricks Runtime 14.3.",
-        "xnf.tl2": "Con <code>rowTag</code> en <code>infNFe</code>, cada NF-e se vuelve una fila, los atributos reciben el prefijo <code>_</code> y los ítems repetidos se vuelven <code>array</code>.",
+        "xnf.tl2": "Con <code>rowTag</code> en <code>pedido</code>, cada pedido se vuelve una fila, los atributos reciben el prefijo <code>_</code> y los ítems repetidos se vuelven <code>array</code>.",
         "xnf.tl3": "En Auto Loader, el XML llega como string por defecto, y el modo <code>rescue</code> guarda los campos nuevos en <code>_rescued_data</code> sin detener el stream.",
         "xnf.src": "Fuentes oficiales",
         "xnf.ref2": "Notas de la versión de octubre de 2026: soporte nativo de XML en GA"
@@ -157,7 +159,7 @@
           <p class="notice previa-faixa" role="note"><span data-i18n="previa.faixa">Prévia R17, não publicado</span><a href="index.html" data-i18n="previa.lista">Todas as prévias</a></p>
           <!-- prévia: fim -->
           <nav class="crumbs reveal" aria-label="Trilha" data-i18n-attr="aria-label:art.crumbs"><a href="../../blog.html">← Blog</a></nav>
-          <h1 class="reveal" data-i18n="post.xnf.t">XML Nativo no Databricks: NF-e com read_files e Auto Loader</h1>
+          <h1 class="reveal" data-i18n="post.xnf.t">XML com Auto Loader Nativamente</h1>
           <div class="byline reveal">
             <img class="avatar" src="../../assets/img/editor-96.jpg" alt="" width="42" height="42">
             <div>
@@ -170,11 +172,13 @@
 
       <div class="wrap prose-wrap">
         <div class="prose">
-          <p data-i18n="xnf.p1">Uma pasta recebe todo dia os XML das NF-e (notas fiscais eletrônicas) de venda, e o time fiscal quer uma tabela com emitente, destinatário e itens. Sem leitura nativa de XML, isso pedia uma biblioteca externa, como a spark-xml, ou um parser próprio.</p>
+          <p data-i18n="xnf.p1">Um parceiro manda arquivos XML todo dia, e o time quer o conteúdo deles numa tabela, com cabeçalho e itens. Pode ser um pedido, uma nota fiscal eletrônica ou outro documento: sem leitura nativa de XML, isso pedia uma biblioteca externa, como a spark-xml, ou um parser próprio.</p>
+
+          <p data-i18n="xnf.p21">Eu já fiz essa integração antes, e era muito ruim: ela dependia de bibliotecas de terceiros para ler o XML do parceiro.</p>
 
           <p data-i18n="xnf.p2">Desde outubro de 2026, a leitura nativa de XML do Databricks está em GA. Ela funciona em lote ou em streaming, com Auto Loader, <code>read_files</code> e <code>COPY INTO</code>, e traz as funções SQL <code>from_xml</code> e <code>schema_of_xml</code>, sem jar externo. Ela exige Databricks Runtime 14.3 ou mais novo, e o guia da biblioteca spark-xml foi para a área de arquivo da documentação, como legado.</p>
 
-          <p data-i18n="xnf.p3">O exemplo abaixo usa uma NF-e fictícia e simplificada, que não segue o leiaute oficial da nota: ela serve para mostrar como cada parte do XML vira coluna.</p>
+          <p data-i18n="xnf.p3">O exemplo abaixo é fictício: um parceiro manda pedidos em XML, com cabeçalho, cliente e itens. Ele serve para mostrar como cada parte do XML vira coluna.</p>
 
           <h2 data-i18n="xnf.h1">O <code>rowTag</code> diz qual elemento vira uma linha</h2>
 
@@ -182,155 +186,144 @@
 
           <p data-i18n="xnf.p5">Dentro da linha, a conversão segue regras fixas:</p>
 
-          <ol data-i18n="xnf.l1"><li><strong>Atributos viram colunas com prefixo.</strong> O prefixo padrão é <code>_</code> (opção <code>attributePrefix</code>): o atributo <code>Id</code> vira a coluna <code>_Id</code>.</li><li><strong>Elementos com filhos ou atributos viram <code>struct</code>.</strong> Os campos de dentro são lidos com ponto, como <code>emit.CNPJ</code>.</li><li><strong>Elementos repetidos viram <code>array</code>.</strong> Nos exemplos da documentação, vários filhos com o mesmo nome aparecem como um <code>array</code> de <code>struct</code>.</li><li><strong>Texto ao lado de atributos ou filhos vai para <code>_VALUE</code>.</strong> Quando um elemento tem texto e também atributos ou filhos, o texto vai para o campo <code>_VALUE</code> (opção <code>valueTag</code>).</li></ol>
+          <ol data-i18n="xnf.l1"><li><strong>Atributos viram colunas com prefixo.</strong> O prefixo padrão é <code>_</code> (opção <code>attributePrefix</code>): o atributo <code>numero</code> vira a coluna <code>_numero</code>.</li><li><strong>Elementos com filhos ou atributos viram <code>struct</code>.</strong> Os campos de dentro são lidos com ponto, como <code>cliente.codigo</code>.</li><li><strong>Elementos repetidos viram <code>array</code>.</strong> Nos exemplos da documentação, vários filhos com o mesmo nome aparecem como um <code>array</code> de <code>struct</code>.</li><li><strong>Texto ao lado de atributos ou filhos vai para <code>_VALUE</code>.</strong> Quando um elemento tem texto e também atributos ou filhos, o texto vai para o campo <code>_VALUE</code> (opção <code>valueTag</code>).</li></ol>
 
-          <h2 data-i18n="xnf.h2">A nota fictícia tem emitente, destinatário e dois itens</h2>
+          <h2 data-i18n="xnf.h2">O pedido fictício tem cabeçalho, cliente e dois itens</h2>
 
-          <p data-i18n="xnf.p6">Cada arquivo traz uma nota, no volume <code>/Volumes/fiscal/nfe/entrada/</code>. O elemento <code>infNFe</code> guarda a nota inteira, com o atributo <code>Id</code>, e os itens ficam em dois elementos <code>det</code>:</p>
+          <p data-i18n="xnf.p6">Os arquivos chegam ao volume <code>/Volumes/parceiros/pedidos/entrada/</code>. Dentro de <code>pedidos</code>, cada elemento <code>pedido</code> guarda um pedido inteiro, com o atributo <code>numero</code>, e os itens ficam em elementos <code>item</code> repetidos:</p>
 
-          <div class="code-label"><span>XML</span><span>nfe-1001.xml</span></div>
-<pre><code><span class="tok-k">&lt;NFe&gt;</span>
-  <span class="tok-k">&lt;infNFe</span> Id=<span class="tok-s">"NFe0001"</span><span class="tok-k">&gt;</span>
-    <span class="tok-k">&lt;ide&gt;</span>
-      <span class="tok-k">&lt;nNF&gt;</span>1001<span class="tok-k">&lt;/nNF&gt;</span>
-      <span class="tok-k">&lt;dhEmi&gt;</span>2026-12-01T10:15:00-03:00<span class="tok-k">&lt;/dhEmi&gt;</span>
-    <span class="tok-k">&lt;/ide&gt;</span>
-    <span class="tok-k">&lt;emit&gt;</span>
-      <span class="tok-k">&lt;CNPJ&gt;</span>11111111000111<span class="tok-k">&lt;/CNPJ&gt;</span>
-      <span class="tok-k">&lt;xNome&gt;</span>Loja Exemplo Ltda<span class="tok-k">&lt;/xNome&gt;</span>
-    <span class="tok-k">&lt;/emit&gt;</span>
-    <span class="tok-k">&lt;dest&gt;</span>
-      <span class="tok-k">&lt;CNPJ&gt;</span>22222222000122<span class="tok-k">&lt;/CNPJ&gt;</span>
-      <span class="tok-k">&lt;xNome&gt;</span>Cliente Exemplo SA<span class="tok-k">&lt;/xNome&gt;</span>
-    <span class="tok-k">&lt;/dest&gt;</span>
-    <span class="tok-k">&lt;det</span> nItem=<span class="tok-s">"1"</span><span class="tok-k">&gt;</span>
-      <span class="tok-k">&lt;prod&gt;</span>
-        <span class="tok-k">&lt;cProd&gt;</span>P001<span class="tok-k">&lt;/cProd&gt;</span>
-        <span class="tok-k">&lt;xProd&gt;</span>Caderno<span class="tok-k">&lt;/xProd&gt;</span>
-        <span class="tok-k">&lt;qCom&gt;</span>10<span class="tok-k">&lt;/qCom&gt;</span>
-        <span class="tok-k">&lt;vProd&gt;</span>150.00<span class="tok-k">&lt;/vProd&gt;</span>
-      <span class="tok-k">&lt;/prod&gt;</span>
-    <span class="tok-k">&lt;/det&gt;</span>
-    <span class="tok-k">&lt;det</span> nItem=<span class="tok-s">"2"</span><span class="tok-k">&gt;</span>
-      <span class="tok-k">&lt;prod&gt;</span>
-        <span class="tok-k">&lt;cProd&gt;</span>P002<span class="tok-k">&lt;/cProd&gt;</span>
-        <span class="tok-k">&lt;xProd&gt;</span>Caneta<span class="tok-k">&lt;/xProd&gt;</span>
-        <span class="tok-k">&lt;qCom&gt;</span>20<span class="tok-k">&lt;/qCom&gt;</span>
-        <span class="tok-k">&lt;vProd&gt;</span>40.00<span class="tok-k">&lt;/vProd&gt;</span>
-      <span class="tok-k">&lt;/prod&gt;</span>
-    <span class="tok-k">&lt;/det&gt;</span>
-    <span class="tok-k">&lt;total&gt;</span>
-      <span class="tok-k">&lt;vNF&gt;</span>190.00<span class="tok-k">&lt;/vNF&gt;</span>
-    <span class="tok-k">&lt;/total&gt;</span>
-  <span class="tok-k">&lt;/infNFe&gt;</span>
-<span class="tok-k">&lt;/NFe&gt;</span></code></pre>
+          <div class="code-label"><span>XML</span><span>pedidos-2026-12-01.xml</span></div>
+<pre><code><span class="tok-k">&lt;pedidos&gt;</span>
+  <span class="tok-k">&lt;pedido</span> numero=<span class="tok-s">"5001"</span><span class="tok-k">&gt;</span>
+    <span class="tok-k">&lt;cabecalho&gt;</span>
+      <span class="tok-k">&lt;emissao&gt;</span>2026-12-01T10:15:00-03:00<span class="tok-k">&lt;/emissao&gt;</span>
+      <span class="tok-k">&lt;canal&gt;</span>site<span class="tok-k">&lt;/canal&gt;</span>
+    <span class="tok-k">&lt;/cabecalho&gt;</span>
+    <span class="tok-k">&lt;cliente&gt;</span>
+      <span class="tok-k">&lt;codigo&gt;</span>C042<span class="tok-k">&lt;/codigo&gt;</span>
+      <span class="tok-k">&lt;nome&gt;</span>Cliente Exemplo<span class="tok-k">&lt;/nome&gt;</span>
+    <span class="tok-k">&lt;/cliente&gt;</span>
+    <span class="tok-k">&lt;item</span> linha=<span class="tok-s">"1"</span><span class="tok-k">&gt;</span>
+      <span class="tok-k">&lt;codigo&gt;</span>P001<span class="tok-k">&lt;/codigo&gt;</span>
+      <span class="tok-k">&lt;descricao&gt;</span>Caderno<span class="tok-k">&lt;/descricao&gt;</span>
+      <span class="tok-k">&lt;quantidade&gt;</span>10<span class="tok-k">&lt;/quantidade&gt;</span>
+      <span class="tok-k">&lt;valor&gt;</span>150.00<span class="tok-k">&lt;/valor&gt;</span>
+    <span class="tok-k">&lt;/item&gt;</span>
+    <span class="tok-k">&lt;item</span> linha=<span class="tok-s">"2"</span><span class="tok-k">&gt;</span>
+      <span class="tok-k">&lt;codigo&gt;</span>P002<span class="tok-k">&lt;/codigo&gt;</span>
+      <span class="tok-k">&lt;descricao&gt;</span>Caneta<span class="tok-k">&lt;/descricao&gt;</span>
+      <span class="tok-k">&lt;quantidade&gt;</span>20<span class="tok-k">&lt;/quantidade&gt;</span>
+      <span class="tok-k">&lt;valor&gt;</span>40.00<span class="tok-k">&lt;/valor&gt;</span>
+    <span class="tok-k">&lt;/item&gt;</span>
+    <span class="tok-k">&lt;total&gt;</span>190.00<span class="tok-k">&lt;/total&gt;</span>
+  <span class="tok-k">&lt;/pedido&gt;</span>
+<span class="tok-k">&lt;/pedidos&gt;</span></code></pre>
 
-          <h2 data-i18n="xnf.h3">Com <code>read_files</code>, cada nota vira uma linha</h2>
+          <h2 data-i18n="xnf.h3">Com <code>read_files</code>, cada pedido vira uma linha</h2>
 
-          <p data-i18n="xnf.p7">Para explorar a pasta em SQL, <code>read_files</code> lê todos os arquivos com <code>rowTag</code> apontando para <code>infNFe</code>:</p>
+          <p data-i18n="xnf.p7">Para explorar a pasta em SQL, <code>read_files</code> lê todos os arquivos com <code>rowTag</code> apontando para <code>pedido</code>:</p>
 
           <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
 <pre><code><span class="tok-k">SELECT</span> *
 <span class="tok-k">FROM</span> read_files(
-  <span class="tok-s">'/Volumes/fiscal/nfe/entrada/'</span>,
+  <span class="tok-s">'/Volumes/parceiros/pedidos/entrada/'</span>,
   format =&gt; <span class="tok-s">'xml'</span>,
-  rowTag =&gt; <span class="tok-s">'infNFe'</span>,
+  rowTag =&gt; <span class="tok-s">'pedido'</span>,
   rescuedDataColumn =&gt; <span class="tok-s">'_rescued_data'</span>
 );</code></pre>
 
-          <p data-i18n="xnf.p8">Pelas regras de conversão, cada nota vira uma linha com as colunas <code>_Id</code>, <code>ide</code>, <code>emit</code>, <code>dest</code>, <code>det</code> e <code>total</code>. <code>ide</code>, <code>emit</code>, <code>dest</code> e <code>total</code> viram <code>struct</code>, e <code>det</code>, que se repete, vira um <code>array</code> com um <code>struct</code> por item, com o número do item em <code>_nItem</code>. O CNPJ do emitente sai com <code>emit.CNPJ</code>, e o valor da nota, com <code>total.vNF</code>.</p>
+          <p data-i18n="xnf.p8">Pelas regras de conversão, cada pedido vira uma linha com as colunas <code>_numero</code>, <code>cabecalho</code>, <code>cliente</code>, <code>item</code> e <code>total</code>. <code>cabecalho</code> e <code>cliente</code> viram <code>struct</code>, e <code>item</code>, que se repete, vira um <code>array</code> com um <code>struct</code> por item, com o número da linha em <code>_linha</code>. O código do cliente sai com <code>cliente.codigo</code>, e o valor do pedido fica na coluna <code>total</code>.</p>
 
           <p data-i18n="xnf.p9">A coluna <code>_rescued_data</code> guarda o que não coube no esquema: um campo que não está no esquema, um tipo diferente ou um nome com maiúsculas e minúsculas diferentes. Ela vem como um JSON com as colunas resgatadas e o caminho do arquivo de origem. Para fixar o tipo de uma coluna conhecida, <code>read_files</code> aceita a opção <code>schemaHints</code>.</p>
 
-          <h2 data-i18n="xnf.h4">Com Auto Loader, as notas novas entram na tabela bronze</h2>
+          <h2 data-i18n="xnf.h4">Com Auto Loader, os pedidos novos entram na tabela bronze</h2>
 
-          <p data-i18n="xnf.p10">Para carregar as notas numa tabela e pegar só os arquivos novos a cada execução, o Auto Loader usa o mesmo <code>rowTag</code>. A tabela de destino é <code>fiscal.nfe.bronze_nfe</code>:</p>
+          <p data-i18n="xnf.p10">Para carregar os pedidos numa tabela e pegar só os arquivos novos a cada execução, o Auto Loader usa o mesmo <code>rowTag</code>. A tabela de destino é <code>parceiros.pedidos.bronze_pedidos</code>:</p>
 
           <div class="code-label"><span>Python</span><span>Auto Loader</span></div>
 <pre><code>(spark.readStream
   .format(<span class="tok-s">"cloudFiles"</span>)
   .option(<span class="tok-s">"cloudFiles.format"</span>, <span class="tok-s">"xml"</span>)
-  .option(<span class="tok-s">"rowTag"</span>, <span class="tok-s">"infNFe"</span>)
-  .option(<span class="tok-s">"cloudFiles.schemaLocation"</span>, <span class="tok-s">"/Volumes/fiscal/nfe/controle/bronze_nfe/esquema"</span>)
+  .option(<span class="tok-s">"rowTag"</span>, <span class="tok-s">"pedido"</span>)
+  .option(<span class="tok-s">"cloudFiles.schemaLocation"</span>, <span class="tok-s">"/Volumes/parceiros/pedidos/controle/bronze_pedidos/esquema"</span>)
   .option(<span class="tok-s">"cloudFiles.schemaEvolutionMode"</span>, <span class="tok-s">"rescue"</span>)
-  .load(<span class="tok-s">"/Volumes/fiscal/nfe/entrada/"</span>)
+  .load(<span class="tok-s">"/Volumes/parceiros/pedidos/entrada/"</span>)
   .writeStream
   .option(<span class="tok-s">"mergeSchema"</span>, <span class="tok-s">"true"</span>)
-  .option(<span class="tok-s">"checkpointLocation"</span>, <span class="tok-s">"/Volumes/fiscal/nfe/controle/bronze_nfe/checkpoint"</span>)
+  .option(<span class="tok-s">"checkpointLocation"</span>, <span class="tok-s">"/Volumes/parceiros/pedidos/controle/bronze_pedidos/checkpoint"</span>)
   .trigger(availableNow=<span class="tok-k">True</span>)
-  .toTable(<span class="tok-s">"fiscal.nfe.bronze_nfe"</span>))</code></pre>
+  .toTable(<span class="tok-s">"parceiros.pedidos.bronze_pedidos"</span>))</code></pre>
 
-          <p data-i18n="xnf.p11">Com <code>trigger(availableNow=True)</code>, cada execução processa os arquivos que chegaram antes do início dela, e para. Os que chegam depois ficam para a próxima. Assim, o Auto Loader pode rodar como tarefa de um job agendado no Lakeflow Jobs, em vez de ficar ligado o tempo todo.</p>
+          <p data-i18n="xnf.p11">Com <code>trigger(availableNow=True)</code>, cada execução processa os arquivos que chegaram antes do início dela, e para. Os que chegam depois ficam para a próxima. Assim, o Auto Loader pode rodar como tarefa de um job agendado, em vez de ficar ligado o tempo todo.</p>
 
           <p data-i18n="xnf.p12">Por padrão, o Auto Loader infere todas as colunas de XML como string, inclusive as aninhadas. Para inferir tipos a partir de uma amostra, a opção é <code>cloudFiles.inferColumnTypes</code>; para fixar só algumas, <code>cloudFiles.schemaHints</code>.</p>
 
           <p data-i18n="xnf.p13">No modo padrão de evolução do esquema (<code>addNewColumns</code>), uma coluna nova faz o stream parar com <code>UnknownFieldException</code> depois que o esquema é atualizado, e a próxima execução segue com o esquema novo. Com <code>cloudFiles.schemaEvolutionMode</code> em <code>rescue</code>, como no exemplo, o esquema não muda, o stream não para, e as colunas novas vão para <code>_rescued_data</code>, que o Auto Loader inclui sozinho quando infere o esquema.</p>
 
-          <p data-i18n="xnf.p14">Isso permite acompanhar as notas que trouxeram algo fora do esquema:</p>
+          <p data-i18n="xnf.p14">Isso permite acompanhar os pedidos que trouxeram algo fora do esquema:</p>
 
           <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
-<pre><code><span class="tok-k">SELECT</span> _Id, emit.CNPJ <span class="tok-k">AS</span> cnpj_emitente, _rescued_data
-<span class="tok-k">FROM</span> fiscal.nfe.bronze_nfe
+<pre><code><span class="tok-k">SELECT</span> _numero, cliente.codigo <span class="tok-k">AS</span> codigo_cliente, _rescued_data
+<span class="tok-k">FROM</span> parceiros.pedidos.bronze_pedidos
 <span class="tok-k">WHERE</span> _rescued_data <span class="tok-k">IS</span> <span class="tok-k">NOT</span> <span class="tok-k">NULL</span>;</code></pre>
 
           <h2 data-i18n="xnf.h7">A tabela prata tem uma linha por item</h2>
 
-          <p data-i18n="xnf.p16">Para a análise, a tabela prata <code>fiscal.nfe.itens_nfe</code> abre o <code>array</code> <code>det</code> em uma linha por item, com os dados da nota repetidos em cada linha. Como o Auto Loader grava tudo como string, a mesma consulta converte os tipos:</p>
+          <p data-i18n="xnf.p16">Para a análise, a tabela prata <code>parceiros.pedidos.itens_pedido</code> abre o <code>array</code> <code>item</code> em uma linha por item, com os dados do pedido repetidos em cada linha. Como o Auto Loader grava tudo como string, a mesma consulta converte os tipos:</p>
 
           <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
-<pre><code><span class="tok-k">CREATE</span> <span class="tok-k">OR</span> <span class="tok-k">REPLACE</span> <span class="tok-k">TABLE</span> fiscal.nfe.itens_nfe <span class="tok-k">AS</span>
+<pre><code><span class="tok-k">CREATE</span> <span class="tok-k">OR</span> <span class="tok-k">REPLACE</span> <span class="tok-k">TABLE</span> parceiros.pedidos.itens_pedido <span class="tok-k">AS</span>
 <span class="tok-k">SELECT</span>
-  n._Id <span class="tok-k">AS</span> id_nota,
-  n.ide.nNF <span class="tok-k">AS</span> numero_nota,
-  <span class="tok-k">CAST</span>(left(n.ide.dhEmi, <span class="tok-f">10</span>) <span class="tok-k">AS</span> <span class="tok-k">DATE</span>) <span class="tok-k">AS</span> data_emissao,
-  n.emit.CNPJ <span class="tok-k">AS</span> cnpj_emitente,
-  n.dest.CNPJ <span class="tok-k">AS</span> cnpj_destinatario,
-  <span class="tok-k">CAST</span>(i.item._nItem <span class="tok-k">AS</span> <span class="tok-k">INT</span>) <span class="tok-k">AS</span> item,
-  i.item.prod.cProd <span class="tok-k">AS</span> codigo_produto,
-  i.item.prod.xProd <span class="tok-k">AS</span> produto,
-  <span class="tok-k">CAST</span>(i.item.prod.qCom <span class="tok-k">AS</span> <span class="tok-k">DECIMAL</span>(<span class="tok-f">15</span>, <span class="tok-f">4</span>)) <span class="tok-k">AS</span> quantidade,
-  <span class="tok-k">CAST</span>(i.item.prod.vProd <span class="tok-k">AS</span> <span class="tok-k">DECIMAL</span>(<span class="tok-f">15</span>, <span class="tok-f">2</span>)) <span class="tok-k">AS</span> valor_item
-<span class="tok-k">FROM</span> fiscal.nfe.bronze_nfe <span class="tok-k">AS</span> n,
-  <span class="tok-k">LATERAL</span> explode(n.det) <span class="tok-k">AS</span> i(item);</code></pre>
+  p._numero <span class="tok-k">AS</span> numero_pedido,
+  <span class="tok-k">CAST</span>(left(p.cabecalho.emissao, <span class="tok-f">10</span>) <span class="tok-k">AS</span> <span class="tok-k">DATE</span>) <span class="tok-k">AS</span> data_pedido,
+  p.cabecalho.canal <span class="tok-k">AS</span> canal,
+  p.cliente.codigo <span class="tok-k">AS</span> codigo_cliente,
+  <span class="tok-k">CAST</span>(i.item._linha <span class="tok-k">AS</span> <span class="tok-k">INT</span>) <span class="tok-k">AS</span> linha,
+  i.item.codigo <span class="tok-k">AS</span> codigo_produto,
+  i.item.descricao <span class="tok-k">AS</span> produto,
+  <span class="tok-k">CAST</span>(i.item.quantidade <span class="tok-k">AS</span> <span class="tok-k">DECIMAL</span>(<span class="tok-f">15</span>, <span class="tok-f">4</span>)) <span class="tok-k">AS</span> quantidade,
+  <span class="tok-k">CAST</span>(i.item.valor <span class="tok-k">AS</span> <span class="tok-k">DECIMAL</span>(<span class="tok-f">15</span>, <span class="tok-f">2</span>)) <span class="tok-k">AS</span> valor_item
+<span class="tok-k">FROM</span> parceiros.pedidos.bronze_pedidos <span class="tok-k">AS</span> p,
+  <span class="tok-k">LATERAL</span> explode(p.item) <span class="tok-k">AS</span> i(item);</code></pre>
 
-          <p data-i18n="xnf.p17">O <code>explode</code> recebe um <code>array</code> (ou um <code>map</code>) e devolve uma linha por elemento, e o <code>LATERAL</code> deixa ele usar a coluna <code>det</code> da tabela que vem antes no <code>FROM</code>. A data de emissão sai dos 10 primeiros caracteres de <code>dhEmi</code>, como está escrita no arquivo.</p>
+          <p data-i18n="xnf.p17">O <code>explode</code> recebe um <code>array</code> (ou um <code>map</code>) e devolve uma linha por elemento, e o <code>LATERAL</code> deixa ele usar a coluna <code>item</code> da tabela que vem antes no <code>FROM</code>. A data do pedido sai dos 10 primeiros caracteres de <code>emissao</code>, como está escrita no arquivo.</p>
 
-          <p data-i18n="xnf.p18">Com um item só, <code>det</code> pode não virar <code>array</code>. A documentação só fala de elementos repetidos, e nos exemplos de <code>schema_of_xml</code> um elemento que aparece uma vez sai sem <code>array</code>, e o que aparece duas vezes sai como <code>array</code>. Por dedução, se os arquivos lidos tiverem só notas de um item, <code>det</code> sairia como <code>struct</code>, e o <code>explode</code> não aceita <code>struct</code>: o resultado depende do leiaute dos arquivos lidos.</p>
+          <p data-i18n="xnf.p18">Num pedido com um item só, <code>item</code> pode não virar <code>array</code>. A documentação só fala de elementos repetidos, e nos exemplos de <code>schema_of_xml</code> um elemento que aparece uma vez sai sem <code>array</code>, e o que aparece duas vezes sai como <code>array</code>. Por dedução, se os arquivos lidos tiverem só pedidos de um item, <code>item</code> sairia como <code>struct</code>, e o <code>explode</code> não aceita <code>struct</code>: o resultado depende do leiaute dos arquivos lidos.</p>
 
-          <p data-i18n="xnf.p19">Por isso, confira o tipo de <code>det</code> no esquema da tabela bronze antes de criar a tabela prata. A opção para fixar o tipo de uma coluna é <code>cloudFiles.schemaHints</code>, mas a documentação não mostra o caso de um elemento XML único declarado como <code>array</code>.</p>
+          <p data-i18n="xnf.p19">Por isso, confira o tipo de <code>item</code> no esquema da tabela bronze antes de criar a tabela prata. A opção para fixar o tipo de uma coluna é <code>cloudFiles.schemaHints</code>, mas a documentação não mostra o caso de um elemento XML único declarado como <code>array</code>.</p>
 
           <p data-i18n="xnf.p20">Com a tabela prata, a consulta do dashboard soma por dia e por produto:</p>
 
           <div class="code-label"><span>SQL</span><span>Dashboard</span></div>
 <pre><code><span class="tok-k">SELECT</span>
-  data_emissao,
+  data_pedido,
   produto,
-  count(<span class="tok-k">DISTINCT</span> id_nota) <span class="tok-k">AS</span> notas,
+  count(<span class="tok-k">DISTINCT</span> numero_pedido) <span class="tok-k">AS</span> pedidos,
   sum(quantidade) <span class="tok-k">AS</span> quantidade,
-  sum(valor_item) <span class="tok-k">AS</span> faturamento
-<span class="tok-k">FROM</span> fiscal.nfe.itens_nfe
-<span class="tok-k">GROUP</span> <span class="tok-k">BY</span> data_emissao, produto
-<span class="tok-k">ORDER</span> <span class="tok-k">BY</span> data_emissao, faturamento <span class="tok-k">DESC</span>;</code></pre>
+  sum(valor_item) <span class="tok-k">AS</span> valor_total
+<span class="tok-k">FROM</span> parceiros.pedidos.itens_pedido
+<span class="tok-k">GROUP</span> <span class="tok-k">BY</span> data_pedido, produto
+<span class="tok-k">ORDER</span> <span class="tok-k">BY</span> data_pedido, valor_total <span class="tok-k">DESC</span>;</code></pre>
 
           <h2 data-i18n="xnf.see">O que você deve ver</h2>
 
           <p data-i18n="xnf.p15">O resultado abaixo é o que a documentação descreve:</p>
 
-          <ol data-i18n="xnf.l2"><li>Na consulta com <code>read_files</code>, uma linha por nota, com o atributo <code>Id</code> na coluna <code>_Id</code> e os filhos de <code>infNFe</code> como colunas.</li><li>Na tabela <code>fiscal.nfe.bronze_nfe</code>, as colunas inferidas pelo Auto Loader como string, mais a coluna <code>_rescued_data</code>.</li><li>Os arquivos que chegam durante uma execução ficam para a próxima.</li><li>Com o modo <code>rescue</code>, uma nota com um elemento novo não para o stream: o elemento vai para <code>_rescued_data</code>.</li><li>Na tabela <code>fiscal.nfe.itens_nfe</code>, uma linha por item: a nota 1001 vira duas linhas, com os itens 1 e 2.</li></ol>
+          <ol data-i18n="xnf.l2"><li>Na consulta com <code>read_files</code>, uma linha por pedido, com o atributo <code>numero</code> na coluna <code>_numero</code> e os filhos de <code>pedido</code> como colunas.</li><li>Na tabela <code>parceiros.pedidos.bronze_pedidos</code>, as colunas inferidas pelo Auto Loader como string, mais a coluna <code>_rescued_data</code>.</li><li>Os arquivos que chegam durante uma execução ficam para a próxima.</li><li>Com o modo <code>rescue</code>, um pedido com um elemento novo não para o stream: o elemento vai para <code>_rescued_data</code>.</li><li>Na tabela <code>parceiros.pedidos.itens_pedido</code>, uma linha por item: o pedido 5001 vira duas linhas, com os itens 1 e 2.</li></ol>
 
           <h2 data-i18n="xnf.h5">Pontos de atenção</h2>
 
-          <ol data-i18n="xnf.l3"><li><strong>O <code>rowTag</code> muda o formato da linha.</strong> Com <code>rowTag =&gt; 'NFe'</code>, cada linha teria uma coluna <code>infNFe</code> com a nota inteira dentro; com <code>infNFe</code>, os campos da nota já ficam no primeiro nível.</li><li><strong>Namespace pede cuidado.</strong> A opção <code>ignoreNamespace</code> ignora os prefixos de namespace nos elementos e atributos lidos, mas não no elemento do <code>rowTag</code>. E a leitura não diferencia namespaces, mesmo com a opção em <code>false</code>.</li><li><strong>No Auto Loader, tudo chega como string.</strong> Para somar <code>vProd</code> ou <code>vNF</code>, converta o tipo depois, ou use <code>cloudFiles.inferColumnTypes</code> ou <code>cloudFiles.schemaHints</code> na leitura.</li><li><strong>No modo padrão, coluna nova para o stream.</strong> Com <code>addNewColumns</code>, o stream falha com <code>UnknownFieldException</code> a cada coluna nova, e a documentação recomenda rodar o Auto Loader no Lakeflow Jobs para ele reiniciar sozinho.</li><li><strong>O XSD valida, mas não define o esquema.</strong> Com <code>rowValidationXSDPath</code>, cada linha é validada contra o XSD, e a que falha é tratada como registro corrompido, conforme o modo de leitura (<code>PERMISSIVE</code>, <code>DROPMALFORMED</code> ou <code>FAILFAST</code>). O esquema inferido ou fornecido não muda.</li><li><strong>A leitura depende de privilégio.</strong> <code>read_files</code> pede <code>READ VOLUME</code> no volume ou <code>READ FILES</code> na external location onde estão os arquivos.</li></ol>
+          <ol data-i18n="xnf.l3"><li><strong>É preciso usar o Databricks Runtime 14.3 ou mais novo.</strong> É a versão mínima que a documentação pede para ler XML.</li><li><strong>O <code>rowTag</code> muda o formato da linha.</strong> Com <code>rowTag =&gt; 'pedidos'</code>, cada arquivo viraria uma linha, com os pedidos dentro de uma coluna <code>pedido</code>; com <code>pedido</code>, cada pedido vira uma linha, com os campos dele no primeiro nível.</li><li><strong>Namespace pede cuidado.</strong> A opção <code>ignoreNamespace</code> ignora os prefixos de namespace nos elementos e atributos lidos, mas não no elemento do <code>rowTag</code>. E a leitura não diferencia namespaces, mesmo com a opção em <code>false</code>.</li><li><strong>No Auto Loader, tudo chega como string.</strong> Para somar <code>quantidade</code> ou <code>valor</code>, converta o tipo depois, ou use <code>cloudFiles.inferColumnTypes</code> ou <code>cloudFiles.schemaHints</code> na leitura.</li><li><strong>No modo padrão, coluna nova para o stream.</strong> Com <code>addNewColumns</code>, o stream falha com <code>UnknownFieldException</code> a cada coluna nova, e a documentação recomenda rodar o Auto Loader nos Jobs para ele reiniciar sozinho.</li><li><strong>O XSD valida, mas não define o esquema.</strong> Com <code>rowValidationXSDPath</code>, cada linha é validada contra o XSD, e a que falha é tratada como registro corrompido, conforme o modo de leitura (<code>PERMISSIVE</code>, <code>DROPMALFORMED</code> ou <code>FAILFAST</code>). O esquema inferido ou fornecido não muda.</li><li><strong>A leitura depende de privilégio.</strong> <code>read_files</code> pede <code>READ VOLUME</code> no volume ou <code>READ FILES</code> na external location onde estão os arquivos.</li></ol>
 
           <h2 data-i18n="xnf.h6">Quando não usar</h2>
 
-          <ol data-i18n="xnf.l4"><li><strong>Em Databricks Runtime anterior ao 14.3.</strong> A leitura nativa de XML exige o 14.3 ou mais novo.</li><li><strong>Quando o XML está numa coluna de texto, e não em arquivos.</strong> Nesse caso, o caminho é <code>from_xml</code>, com o esquema de <code>schema_of_xml</code>.</li><li><strong>Quando a leitura precisa separar elementos de mesmo nome por namespace.</strong> O parser não diferencia namespaces.</li></ol>
+          <ol data-i18n="xnf.l4"><li><strong>Quando o XML está numa coluna de texto, e não em arquivos.</strong> Nesse caso, o caminho é <code>from_xml</code>, com o esquema de <code>schema_of_xml</code>.</li><li><strong>Quando a leitura precisa separar elementos de mesmo nome por namespace.</strong> O parser não diferencia namespaces.</li></ol>
 
           <h2><span data-i18n="art.sum">Resumo</span> <span class="h-aside">(<abbr class="tip" tabindex="0" data-tip="Do inglês “Too Long; Didn’t Read”: longo demais, não li. É o resumo para quem tem pressa." data-i18n-attr="data-tip:art.sum.tip">TL;DR</abbr>)</span></h2>
 
           <div class="tldr">
             <div data-i18n="xnf.tl1">Desde outubro de 2026, o Databricks lê XML nativo em GA, com <code>read_files</code>, Auto Loader e <code>COPY INTO</code>, a partir do Databricks Runtime 14.3.</div>
-            <div data-i18n="xnf.tl2">Com <code>rowTag</code> em <code>infNFe</code>, cada NF-e vira uma linha, os atributos ganham o prefixo <code>_</code> e os itens repetidos viram <code>array</code>.</div>
+            <div data-i18n="xnf.tl2">Com <code>rowTag</code> em <code>pedido</code>, cada pedido vira uma linha, os atributos ganham o prefixo <code>_</code> e os itens repetidos viram <code>array</code>.</div>
             <div data-i18n="xnf.tl3">No Auto Loader, o XML chega como string por padrão, e o modo <code>rescue</code> guarda os campos novos em <code>_rescued_data</code> sem parar o stream.</div>
           </div>
 

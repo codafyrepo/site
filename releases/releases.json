@@ -399,14 +399,14 @@
       "chave": "xnf",
       "previa": "posts/r17.html",
       "titulo": {
-        "pt": "XML Nativo no Databricks: NF-e com read_files e Auto Loader",
-        "en": "Databricks Native XML: NF-e with read_files and Auto Loader",
-        "es": "XML Nativo en Databricks: NF-e con read_files y Auto Loader"
+        "pt": "XML com Auto Loader Nativamente",
+        "en": "XML with Auto Loader, Natively",
+        "es": "XML con Auto Loader de Forma Nativa"
       },
       "descricao": {
-        "pt": "Você lê XML de NF-e com biblioteca externa ou parser próprio, mas o Databricks já lê XML nativo: read_files e Auto Loader põem cada nota numa linha.",
-        "en": "You read NF-e XML with an external library or your own parser, but Databricks now reads XML natively: read_files and Auto Loader put each invoice in a row.",
-        "es": "Lees XML de NF-e con una biblioteca externa o un parser propio, pero Databricks ya lee XML nativo: read_files y Auto Loader ponen cada factura en una fila."
+        "pt": "Você lê o XML do parceiro com biblioteca externa ou parser próprio, mas o Databricks já lê XML nativo: read_files e Auto Loader põem cada pedido numa linha.",
+        "en": "You read partner XML with an external library or your own parser, but Databricks now reads XML natively: read_files and Auto Loader put each order in a row.",
+        "es": "Lees el XML del socio con una biblioteca externa o un parser propio, pero Databricks ya lee XML nativo: read_files y Auto Loader ponen cada pedido en una fila."
       },
       "categoria": "databricks",
       "capa": "cover--xml",

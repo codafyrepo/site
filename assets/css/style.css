@@ -444,8 +444,14 @@ html[data-previa] .prose ol ol > li::before { content: counters(list-item, ".");
   white-space: normal; text-decoration: none; opacity: 0; transform: translateY(4px); pointer-events: none; transition: opacity .18s, transform .18s; z-index: 5; }
 .tip:hover::after, .tip:focus::after { opacity: 1; transform: none; }
 .tip:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; border-radius: 3px; }
-/* em tela estreita, o balão fica centrado na sigla e não passa da borda da tela (no desktop, nada muda) */
-@media (max-width: 680px) { .tip::after { left: 50%; translate: -50% 0; max-width: min(280px, calc(100vw - 48px)); } }
+/* em tela estreita, o balão ocupa a largura do bloco de texto (18 px de cada lado, como o .wrap) em vez de centrar na sigla:
+   fica dentro da tela em qualquer posição da sigla, também escondido; sobe pela própria altura + 10 px (no desktop, nada muda) */
+@media (max-width: 680px) {
+  .tip { position: static; }
+  .tip::after { left: 18px; right: 18px; bottom: auto; width: auto; max-width: none; translate: 0 calc(-100% - 10px); }
+}
+/* prévias em tela estreita: palavra do título mais larga que a coluna (ai_parse_document, na R8) quebra a linha em vez de rolar a página */
+@media (max-width: 680px) { html[data-previa] .article-head h1 { overflow-wrap: anywhere; } }
 .tldr { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
 .tldr div { background: var(--surface); padding: 18px 20px; font-size: 15px; line-height: 1.55; }
 .tldr div:last-child:nth-child(odd) { grid-column: 1 / -1; }
