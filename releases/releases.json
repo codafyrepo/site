@@ -371,9 +371,9 @@
       "chave": "mtg",
       "previa": "posts/r16.html",
       "titulo": {
-        "pt": "Múltiplos Gatilhos nos Jobs, finalmente!",
+        "pt": "Múltiplos Gatilhos nos Jobs, Finalmente!",
         "en": "Multiple Triggers in Jobs, Finally!",
-        "es": "¡Varios Disparadores en los Jobs, por fin!"
+        "es": "¡Varios Disparadores en los Jobs, por Fin!"
       },
       "descricao": {
         "pt": "Você mantém dois jobs iguais só para mudar o horário no fechamento do mês, mas um job já aceita até cinco gatilhos: um para a rotina, outro para o fechamento.",

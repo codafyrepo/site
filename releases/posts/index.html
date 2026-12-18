@@ -23,6 +23,7 @@
     .post-card .rel-acoes { margin-top: auto; padding-top: 6px; }
     .rel-copiado, .rel-falhou { font-family: var(--f-mono); font-size: 12px; color: var(--pink); pointer-events: auto; }
     .rel-vazio { color: var(--ink-2); }
+    .blog-filter .chip .rel-conta { margin-left: 7px; font-family: var(--f-mono); font-size: 12px; }
   </style>
   <!-- prévia: fim -->
   <title data-i18n="rel.title">Prévias — CodaFy</title>
@@ -53,9 +54,15 @@
         "rel.copiado": "Copied",
         "rel.falhou": "Could not copy. Copy it by hand:",
         "rel.vazio": "No posts waiting to be published.",
+        "rel.filtro": "Status",
+        "rel.todos": "All",
+        "rel.vazio.revisao": "No previews in review.",
+        "rel.vazio.revisado": "No reviewed previews.",
+        "rel.vazio.agendado": "No scheduled previews.",
         "rel.sit.rascunho": "Draft",
         "rel.sit.revisao": "In review",
         "rel.sit.revisado": "Reviewed",
+        "rel.sit.agendado": "Scheduled",
         "rel.sit.pronto": "Ready",
         "rel.sit.bloqueado": "Blocked",
         "rel.r3.t": "Attributed Cost: How Much Each Query Spends on the SQL Warehouse",
@@ -103,9 +110,15 @@
         "rel.copiado": "Copiado",
         "rel.falhou": "No se pudo copiar. Cópialo a mano:",
         "rel.vazio": "Ningún post esperando publicación.",
+        "rel.filtro": "Estado",
+        "rel.todos": "Todos",
+        "rel.vazio.revisao": "No hay vistas previas en revisión.",
+        "rel.vazio.revisado": "No hay vistas previas revisadas.",
+        "rel.vazio.agendado": "No hay vistas previas programadas.",
         "rel.sit.rascunho": "Borrador",
         "rel.sit.revisao": "En revisión",
         "rel.sit.revisado": "Revisado",
+        "rel.sit.agendado": "Programado",
         "rel.sit.pronto": "Listo",
         "rel.sit.bloqueado": "Bloqueado",
         "rel.r3.t": "Costo Atribuido: Cuánto Gasta Cada Consulta en el SQL Warehouse",
@@ -134,7 +147,7 @@
         "rel.r14.d": "Tu app interna funciona en el prototipo, pero le faltan control de acceso, log y disponibilidad. Mira cómo user authorization, telemetría y escala resuelven eso.",
         "rel.r15.t": "Genie Code en Lakeflow Jobs: Análisis de Carga con un Prompt",
         "rel.r15.d": "Revisas la carga de la noche a mano cada mañana, pero cabe en el job: la tarea Genie Code corre un prompt con los parámetros y pasa la respuesta adelante.",
-        "rel.r16.t": "¡Varios Disparadores en los Jobs, por fin!",
+        "rel.r16.t": "¡Varios Disparadores en los Jobs, por Fin!",
         "rel.r16.d": "Mantienes dos jobs iguales solo por el horario del cierre de mes, pero un job ya acepta hasta cinco disparadores: uno para la rutina, otro para el cierre.",
         "rel.r17.t": "XML Nativo en Databricks: NF-e con read_files y Auto Loader",
         "rel.r17.d": "Lees XML de NF-e con una biblioteca externa o un parser propio, pero Databricks ya lee XML nativo: read_files y Auto Loader ponen cada factura en una fila."
@@ -177,13 +190,17 @@
     </section>
 
     <section class="wrap" style="padding-bottom:110px">
-      <div class="blog-filter reveal" role="group" aria-label="Categorias" data-i18n-attr="aria-label:blog.cats">
-        <button class="chip" type="button" data-filter="all" aria-pressed="true" data-i18n="blog.all">Todos</button>
-        <button class="chip" type="button" data-filter="databricks" aria-pressed="false">Databricks</button>
-        <button class="chip" type="button" data-filter="de" aria-pressed="false">Data Engineering</button>
+      <div class="blog-filter reveal" role="group" aria-label="Situação" data-i18n-attr="aria-label:rel.filtro">
+        <button class="chip" type="button" data-sit-filtro="todos" aria-pressed="true"><span data-i18n="rel.todos">Todos</span> <span class="rel-conta">15</span></button>
+        <button class="chip" type="button" data-sit-filtro="revisao" aria-pressed="false"><span data-i18n="rel.sit.revisao">Em revisão</span> <span class="rel-conta">14</span></button>
+        <button class="chip" type="button" data-sit-filtro="revisado" aria-pressed="false"><span data-i18n="rel.sit.revisado">Revisado</span> <span class="rel-conta">1</span></button>
+        <button class="chip" type="button" data-sit-filtro="agendado" aria-pressed="false"><span data-i18n="rel.sit.agendado">Agendado</span> <span class="rel-conta">0</span></button>
       </div>
+      <p class="rel-vazio" role="status" data-sit-vazio="revisao" data-i18n="rel.vazio.revisao" hidden>Nenhuma prévia em revisão.</p>
+      <p class="rel-vazio" role="status" data-sit-vazio="revisado" data-i18n="rel.vazio.revisado" hidden>Nenhuma prévia revisada.</p>
+      <p class="rel-vazio" role="status" data-sit-vazio="agendado" data-i18n="rel.vazio.agendado" hidden>Nenhuma prévia agendada.</p>
 
-      <article class="featured reveal rel-card" data-cat="databricks" data-release="R3">
+      <article class="featured reveal rel-card" data-cat="databricks" data-sit="revisao" data-release="R3">
         <div class="cover cover--custo-sql" aria-hidden="true"></div>
         <div class="body">
           <div class="rel-tags"><span class="rel-num">R3</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span></div>
@@ -200,7 +217,7 @@
       </article>
 
       <div class="post-grid">
-        <article class="post-card reveal rel-card" data-cat="databricks" data-release="R4">
+        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-release="R4">
           <div class="cover cover--pipeline-events" aria-hidden="true"></div>
           <div class="body">
             <div class="rel-tags"><span class="rel-num">R4</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span></div>
@@ -214,7 +231,7 @@
             </div>
           </div>
         </article>
-        <article class="post-card reveal rel-card" data-cat="databricks" data-release="R5">
+        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-release="R5">
           <div class="cover cover--zerobus" aria-hidden="true"></div>
           <div class="body">
             <div class="rel-tags"><span class="rel-num">R5</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span></div>
@@ -228,7 +245,7 @@
             </div>
           </div>
         </article>
-        <article class="post-card reveal rel-card" data-cat="databricks" data-release="R6">
+        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-release="R6">
           <div class="cover cover--scim-aim" aria-hidden="true"></div>
           <div class="body">
             <div class="rel-tags"><span class="rel-num">R6</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span></div>
@@ -242,7 +259,7 @@
             </div>
           </div>
         </article>
-        <article class="post-card reveal rel-card" data-cat="databricks" data-release="R7">
+        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-release="R7">
           <div class="cover cover--query-tags" aria-hidden="true"></div>
           <div class="body">
             <div class="rel-tags"><span class="rel-num">R7</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span></div>
@@ -256,7 +273,7 @@
             </div>
           </div>
         </article>
-        <article class="post-card reveal rel-card" data-cat="databricks" data-release="R8">
+        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-release="R8">
           <div class="cover cover--parse-doc" aria-hidden="true"></div>
           <div class="body">
             <div class="rel-tags"><span class="rel-num">R8</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span></div>
@@ -270,7 +287,7 @@
             </div>
           </div>
         </article>
-        <article class="post-card reveal rel-card" data-cat="databricks" data-release="R9">
+        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-release="R9">
           <div class="cover cover--ontology" aria-hidden="true"></div>
           <div class="body">
             <div class="rel-tags"><span class="rel-num">R9</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span></div>
@@ -284,7 +301,7 @@
             </div>
           </div>
         </article>
-        <article class="post-card reveal rel-card" data-cat="databricks" data-release="R10">
+        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-release="R10">
           <div class="cover cover--forecast" aria-hidden="true"></div>
           <div class="body">
             <div class="rel-tags"><span class="rel-num">R10</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span></div>
@@ -298,7 +315,7 @@
             </div>
           </div>
         </article>
-        <article class="post-card reveal rel-card" data-cat="databricks" data-release="R11">
+        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-release="R11">
           <div class="cover cover--decide" aria-hidden="true"></div>
           <div class="body">
             <div class="rel-tags"><span class="rel-num">R11</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span></div>
@@ -312,7 +329,7 @@
             </div>
           </div>
         </article>
-        <article class="post-card reveal rel-card" data-cat="databricks" data-release="R12">
+        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-release="R12">
           <div class="cover cover--genie-chat" aria-hidden="true"></div>
           <div class="body">
             <div class="rel-tags"><span class="rel-num">R12</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span></div>
@@ -326,7 +343,7 @@
             </div>
           </div>
         </article>
-        <article class="post-card reveal rel-card" data-cat="databricks" data-release="R13">
+        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-release="R13">
           <div class="cover cover--transcribe" aria-hidden="true"></div>
           <div class="body">
             <div class="rel-tags"><span class="rel-num">R13</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span></div>
@@ -340,7 +357,7 @@
             </div>
           </div>
         </article>
-        <article class="post-card reveal rel-card" data-cat="databricks" data-release="R14">
+        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-release="R14">
           <div class="cover cover--apps-prod" aria-hidden="true"></div>
           <div class="body">
             <div class="rel-tags"><span class="rel-num">R14</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span></div>
@@ -354,7 +371,7 @@
             </div>
           </div>
         </article>
-        <article class="post-card reveal rel-card" data-cat="databricks" data-release="R15">
+        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-release="R15">
           <div class="cover cover--genie-task" aria-hidden="true"></div>
           <div class="body">
             <div class="rel-tags"><span class="rel-num">R15</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span></div>
@@ -368,12 +385,12 @@
             </div>
           </div>
         </article>
-        <article class="post-card reveal rel-card" data-cat="databricks" data-release="R16">
+        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisado" data-release="R16">
           <div class="cover cover--triggers" aria-hidden="true"></div>
           <div class="body">
             <div class="rel-tags"><span class="rel-num">R16</span><span class="rel-sit is-revisado" data-i18n="rel.sit.revisado">Revisado</span></div>
             <div class="post-meta"><span data-i18n="rel.semdata">Sem data prevista</span><span class="sep"></span>4 min<span class="sep"></span>Databricks</div>
-            <h3><a class="rel-abrir" href="r16.html" data-i18n="rel.r16.t">Múltiplos Gatilhos nos Jobs, finalmente!</a></h3>
+            <h3><a class="rel-abrir" href="r16.html" data-i18n="rel.r16.t">Múltiplos Gatilhos nos Jobs, Finalmente!</a></h3>
             <p data-i18n="rel.r16.d">Você mantém dois jobs iguais só para mudar o horário no fechamento do mês, mas um job já aceita até cinco gatilhos: um para a rotina, outro para o fechamento.</p>
             <div class="rel-acoes">
               <button class="btn btn-sm btn-ghost" type="button" data-pedido="publique a R16 amanhã às 9h" data-i18n="rel.copiar">Copiar pedido</button>
@@ -382,7 +399,7 @@
             </div>
           </div>
         </article>
-        <article class="post-card reveal rel-card" data-cat="databricks" data-release="R17">
+        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-release="R17">
           <div class="cover cover--xml" aria-hidden="true"></div>
           <div class="body">
             <div class="rel-tags"><span class="rel-num">R17</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span></div>
@@ -440,6 +457,28 @@
             falhou.hidden = ok;
             if (ok) tempo = setTimeout(function () { feito.hidden = true; }, 2500);
           });
+        });
+      });
+    })();
+  </script>
+  <script>
+    // Filtro por situação: botões [data-sit-filtro], cartões [data-sit]; se nenhum cartão fica,
+    // aparece a mensagem [data-sit-vazio] da situação. (O filtro por categoria do assets/js/site.js,
+    // com [data-filter] e [data-cat], é só do blog.html.)
+    (function () {
+      var botoes = document.querySelectorAll('[data-sit-filtro]');
+      var cartoes = document.querySelectorAll('.rel-card[data-sit]');
+      var vazios = document.querySelectorAll('[data-sit-vazio]');
+      botoes.forEach(function (botao) {
+        botao.addEventListener('click', function () {
+          var sit = botao.getAttribute('data-sit-filtro');
+          var restam = 0;
+          botoes.forEach(function (b) { b.setAttribute('aria-pressed', String(b === botao)); });
+          cartoes.forEach(function (c) {
+            c.hidden = sit !== 'todos' && c.getAttribute('data-sit') !== sit;
+            if (!c.hidden) { c.classList.add('is-in'); restam++; }
+          });
+          vazios.forEach(function (p) { p.hidden = restam > 0 || p.getAttribute('data-sit-vazio') !== sit; });
         });
       });
     })();
