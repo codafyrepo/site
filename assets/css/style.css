@@ -324,6 +324,7 @@ html.i18n-wait body { visibility: hidden; }
 
 .notice.pending { display: flex; border-color: var(--pink); color: var(--ink-2); line-height: 1.6; }
 .prose .notice.pending { margin-top: 1.15em; }
+.rel-sit.is-revisado { padding: 1px 8px; border-radius: 6px; border: 1px solid #CB0C5E; color: #CB0C5E; } /* situação "Revisado" das prévias (releases/), no cartão da lista e na faixa da prévia: o rosa da paleta mais escuro, para ter contraste AA */
 
 /* ---------- blog ---------- */
 .featured {

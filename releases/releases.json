@@ -371,9 +371,9 @@
       "chave": "mtg",
       "previa": "posts/r16.html",
       "titulo": {
-        "pt": "Vários Gatilhos no Lakeflow Jobs: Rotina e Fechamento do Mês",
-        "en": "Multiple Triggers in Lakeflow Jobs: Routine and Month Close",
-        "es": "Varios Disparadores en Lakeflow Jobs: Rutina y Cierre de Mes"
+        "pt": "Múltiplos Gatilhos nos Jobs, finalmente!",
+        "en": "Multiple Triggers in Jobs, Finally!",
+        "es": "¡Varios Disparadores en los Jobs, por fin!"
       },
       "descricao": {
         "pt": "Você mantém dois jobs iguais só para mudar o horário no fechamento do mês, mas um job já aceita até cinco gatilhos: um para a rotina, outro para o fechamento.",
@@ -387,7 +387,7 @@
         "en",
         "es"
       ],
-      "situacao": "em revisão",
+      "situacao": "revisado",
       "data_prevista": null,
       "leitura_min": 4,
       "bloqueado": false,
