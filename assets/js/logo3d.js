@@ -93,8 +93,13 @@
   const G = 980;                           // gravidade da queda (unid/s²)
   const BOUNCE = 0.34;
 
-  // Cores das laterais (amostradas da imagem de referência: borda clara → fundo)
-  const SIDE_DARK = { front: [146, 148, 154], back: [92, 94, 100] };
+  // Cores da frente cinza e das laterais (amostradas da imagem de referência: borda clara → fundo),
+  // nos dois temas (assets/js/theme.js põe data-theme no <html>). No escuro, o grafite vira prata
+  // clara e as laterais escurecem rumo ao fundo; o rosa é o mesmo nos dois.
+  const GRAY = {
+    light: { front: ['#5D6067', '#45484E', '#383B40'], side: { front: [146, 148, 154], back: [92, 94, 100] } },
+    dark: { front: ['#F4F4F5', '#DEDEE0', '#CDCDD0'], side: { front: [158, 158, 162], back: [72, 72, 76] } },
+  };
   const SIDE_PINK = { front: [240, 118, 180], back: [196, 28, 102] };
 
   // ---- Helpers ------------------------------------------------------------
@@ -134,7 +139,7 @@
   PINK_STOPS.forEach(([o, c]) => mk('stop', { offset: o, 'stop-color': c }, pinkBarGrad));
 
   const frontGrad = mk('radialGradient', { id: 'lg3-front', gradientUnits: 'userSpaceOnUse', cx: LIGHT_REST.x, cy: LIGHT_REST.y, r: 175 }, defs);
-  [['0', '#5D6067'], ['0.55', '#45484E'], ['1', '#383B40']].forEach(([o, c]) => mk('stop', { offset: o, 'stop-color': c }, frontGrad));
+  const frontStops = ['0', '0.55', '1'].map((o) => mk('stop', { offset: o }, frontGrad)); // cores em paintGray()
 
   // sombras: a base de cada letra desfocada (mais na horizontal, pois o chão
   // é visto quase rente)
@@ -207,7 +212,7 @@
     const darkSides = mk('g', {}, b.el);
     b.darkLayers = [];
     for (let k = LAYERS; k >= 1; k--) {
-      b.darkLayers.push({ k, el: mk('use', { href: `#lg3-${g.id}-d`, fill: rgb(SIDE_DARK.front, SIDE_DARK.back, k / LAYERS) }, darkSides) });
+      b.darkLayers.push({ k, el: mk('use', { href: `#lg3-${g.id}-d` }, darkSides) }); // cor em paintGray()
     }
     // frente escura + fio de luz na borda (o traço é recortado pela própria
     // peça, então só a metade de dentro aparece)
@@ -249,6 +254,15 @@
   const area = { x: 0, y: 0, width: 300, height: 110 };
   mk('rect', { ...area, fill: 'url(#lg3-shine)', mask: 'url(#lg3-mask-d)', opacity: SHINE_MAX }, shineLayer);
   mk('rect', { ...area, fill: 'url(#lg3-shine-pink)', mask: 'url(#lg3-mask-p)', opacity: SHINE_PINK }, shineLayer);
+
+  // cinza do tema atual; repinta quando o tema muda
+  const paintGray = () => {
+    const c = GRAY[document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'];
+    frontStops.forEach((s, i) => s.setAttribute('stop-color', c.front[i]));
+    bodies.forEach((b) => b.darkLayers.forEach(({ k, el }) => el.setAttribute('fill', rgb(c.side.front, c.side.back, k / LAYERS))));
+  };
+  paintGray();
+  new MutationObserver(paintGray).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   root.querySelector('.logo3d-fallback')?.remove();
   root.appendChild(svg);
