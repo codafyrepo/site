@@ -21,6 +21,12 @@
  * - WHOLE_GRAVITY = true: o logo inteiro gira de leve em 3D para "apontar"
  *   para o cursor (vira para o lado e para cima/baixo, sem sair do lugar),
  *   com um pouco de inércia; as laterais do volume acompanham o giro.
+ * - TILT = true: no celular (tela de toque), quem guia o giro é a inclinação
+ *   do aparelho, como se o cursor "rolasse" para o lado que desce (borda
+ *   direita desce → o logo vira para a direita; topo desce → vira para cima).
+ *   O repouso acompanha devagar o jeito de segurar, então parado o logo volta
+ *   a ficar de frente. No iPhone o Safari pede permissão de movimento no
+ *   primeiro toque na página (fora de links e botões).
  */
 (() => {
   const root = document.querySelector('[data-logo3d]');
@@ -59,6 +65,7 @@
   const FOLLOW = false;   // luz e ponto de fuga do 3D acompanham o mouse
   const SHINE = true;     // reflexo que depende do ângulo do logo (precisa de WHOLE_GRAVITY)
   const WHOLE_GRAVITY = true; // o logo inteiro é atraído de leve pelo cursor
+  const TILT = true;          // no celular, o giro do logo inteiro segue a inclinação do aparelho
   const FLOOR_SHADOW = false; // sombra das letras no chão
 
   // ---- Parâmetros de aparência / física ----------------------------------
@@ -85,6 +92,9 @@
   const W_DEPTH = 9;                       // profundidade do volume (desloca as laterais no giro)
   const W_PERSP = 1.5;                     // perspectiva = largura do logo × isto
   const W_K = 38, W_C = 8.5;               // mola/amortecimento do giro (inércia leve)
+  const TILT_RANGE = { x: 10, y: 12 };     // inclinação do celular (graus) em que o giro já é ~70% do máximo
+  const TILT_DEAD = 0.6;                   // tremor da mão ignorado (graus)
+  const TILT_TAU = 4;                      // s: o repouso acompanha devagar o jeito de segurar
   const PULL = 4.6;                        // força da "gravidade" do cursor
   const SOFT = 58;                         // raio de suavização da atração
   const K = 95, C = 12.5;                  // mola/amortecimento das letras
@@ -117,6 +127,7 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const mix = (a, b, t) => a + (b - a) * t;
+  const sat = (t) => t / Math.sqrt(1 + t * t); // satura suave rumo a ±1
   const rgb = (a, b, t, dark = 0) =>
     `rgb(${[0, 1, 2].map((i) => Math.round(mix(a[i], b[i], t) * (1 - dark))).join(',')})`;
 
@@ -272,6 +283,8 @@
   const vp = { ...VP_REST };
   const light = { ...LIGHT_REST };
   const whole = { ry: 0, rx: 0, vry: 0, vrx: 0 }; // giro do logo inteiro (graus)
+  // inclinação do celular: alvo do giro (graus), repouso e último alvo que acordou o loop
+  const tilt = { active: false, ty: 0, tx: 0, base: null, last: 0, wy: 0, wx: 0 };
   let running = false;
   let inView = true;
   let lastT = 0;
@@ -367,12 +380,14 @@
 
     // giro do logo inteiro (o reflexo do SHINE vem dele, em renderAll): ele "aponta" para o cursor (vira para o lado e para
     // cima/baixo, sem sair do lugar); a curva t/√(1+t²) satura suave longe do
-    // logo, e a mola com amortecimento dá um pouco de inércia
+    // logo, e a mola com amortecimento dá um pouco de inércia. No celular, sem
+    // cursor, o alvo vem da inclinação do aparelho (onOrient)
     let ty = 0, tx = 0;
     if (WHOLE_GRAVITY && pointer.active) {
-      const sat = (t) => t / Math.sqrt(1 + t * t);
       ty = W_YAW * sat((pointer.x - W_CENTER.x) / W_RANGE.x);    // cursor à direita → vira para a direita
       tx = W_PITCH * sat((W_CENTER.y - pointer.y) / W_RANGE.y);  // cursor acima → vira para cima
+    } else if (WHOLE_GRAVITY && tilt.active) {
+      ty = tilt.ty; tx = tilt.tx;
     }
     whole.vry += (W_K * (ty - whole.ry) - W_C * whole.vry) * dt; whole.ry += whole.vry * dt;
     whole.vrx += (W_K * (tx - whole.rx) - W_C * whole.vrx) * dt; whole.rx += whole.vrx * dt;
@@ -461,6 +476,7 @@
   }
 
   function onMove(e) {
+    if (tilt.active && e.pointerType === 'touch') return; // no celular quem guia é a inclinação
     const p = toSvg(e.clientX, e.clientY);
     if (!p) return;
     pointer.x = p.x; pointer.y = p.y;
@@ -473,6 +489,49 @@
 
   function release() { pointer.active = false; wake(); }
 
+  // Inclinação do celular. Do beta/gamma sai o vetor "para cima" visto pelo
+  // aparelho; girado conforme a tela está em pé ou deitada, ele dá duas
+  // inclinações estáveis em qualquer posição: quanto a borda direita da tela
+  // está abaixo do nível e quanto o topo está acima. O alvo do giro é a
+  // diferença para o repouso, que acompanha devagar o jeito de segurar.
+  function onOrient(e) {
+    if (e.beta == null || e.gamma == null) return;
+    const rad = Math.PI / 180, b = e.beta * rad, g = e.gamma * rad;
+    const ux = -Math.sin(g) * Math.cos(b), uy = Math.sin(b);
+    const so = screen.orientation;
+    const ang = (((so ? so.angle : window.orientation) || 0) % 360 + 360) % 360;
+    const [sx, sy] = ang === 90 ? [-uy, ux] : ang === 180 ? [-ux, -uy] : ang === 270 ? [uy, -ux] : [ux, uy];
+    const deg = (v) => Math.asin(clamp(v, -1, 1)) / rad;
+    const right = deg(-sx), top = deg(sy);
+
+    const now = performance.now(), dt = (now - tilt.last) / 1000;
+    tilt.last = now;
+    if (!tilt.base || dt > 1.5) {
+      tilt.base = { right, top }; // primeira leitura ou volta à aba: começa de frente
+    } else {
+      const k = 1 - Math.exp(-dt / TILT_TAU);
+      tilt.base.right += (right - tilt.base.right) * k;
+      tilt.base.top += (top - tilt.base.top) * k;
+    }
+    const dead = (v) => Math.sign(v) * Math.max(0, Math.abs(v) - TILT_DEAD);
+    tilt.ty = W_YAW * sat(dead(right - tilt.base.right) / TILT_RANGE.x); // borda direita desce → vira para a direita
+    tilt.tx = W_PITCH * sat(dead(tilt.base.top - top) / TILT_RANGE.y);  // topo desce → vira para cima
+    tilt.active = true;
+    // o sensor manda leituras o tempo todo: só acorda o loop se o alvo mudou de fato
+    if (Math.abs(tilt.ty - tilt.wy) + Math.abs(tilt.tx - tilt.wx) > 0.03) {
+      tilt.wy = tilt.ty; tilt.wx = tilt.tx;
+      wake();
+    }
+  }
+
+  function startTilt() {
+    window.addEventListener('deviceorientation', onOrient, { passive: true });
+    // girou a tela (em pé ↔ deitada): os eixos mudam, então o repouso recomeça
+    const reset = () => { tilt.base = null; };
+    screen.orientation?.addEventListener('change', reset);
+    window.addEventListener('orientationchange', reset);
+  }
+
   if (!REDUCED && (GRAVITY || FOLLOW || SHINE || WHOLE_GRAVITY)) {
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('pointerdown', onMove, { passive: true });
@@ -483,6 +542,31 @@
       inView = entries[0].isIntersecting;
       if (inView) wake();
     }).observe(root);
+
+    // celular/tablet: o giro segue a inclinação do aparelho
+    const DOE = window.DeviceOrientationEvent;
+    if (TILT && WHOLE_GRAVITY && DOE && window.matchMedia('(hover: none) and (pointer: coarse)').matches) {
+      startTilt(); // no Android as leituras já chegam
+      if (typeof DOE.requestPermission === 'function') {
+        // iPhone/iPad: o Safari só libera o sensor a partir de um toque, e
+        // pergunta uma vez. Se as leituras já chegam (Android, onde o Chrome
+        // também tem requestPermission), não pergunta nada; toques em links e
+        // botões também seguem sem a pergunta.
+        let asking = false;
+        const done = () => {
+          document.removeEventListener('touchend', ask);
+          document.removeEventListener('click', ask);
+        };
+        const ask = (e) => {
+          if (tilt.active) return done();
+          if (asking || (e.target.closest && e.target.closest('a, button, input, select, textarea, label, summary'))) return;
+          asking = true;
+          DOE.requestPermission().then(done, () => { asking = false; }); // não valeu como toque (ex.: fim de rolagem): tenta no próximo
+        };
+        document.addEventListener('touchend', ask, { passive: true });
+        document.addEventListener('click', ask);
+      }
+    }
 
     // Intro: as letras caem e quicam no chão; a peça rosa encaixa depois
     const t0 = performance.now() / 1000 + 0.25;
