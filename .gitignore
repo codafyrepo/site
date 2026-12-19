@@ -1,0 +1,11 @@
+# cache do Python gerado ao rodar os scripts
+__pycache__/
+*.pyc
+
+# arquivos de trabalho, fora do site publicado:
+# guia editorial, rascunhos dos posts, scripts, README e o currículo (assets/pdf: a página e os PDFs)
+/_editorial/
+/_rascunhos/
+/_scripts/
+/README.md
+/assets/pdf/
