@@ -43,9 +43,9 @@
         "uop.h2": "Pages are the official definition of a concept",
         "uop.p5": "A Page describes a business term, entity or acronym. It lives in a domain or subdomain of the Discover page and has these fields:",
         "uop.t1": "<thead><tr><th>Field</th><th>What it is for</th></tr></thead><tbody><tr><td>Domain</td><td>Domain or subdomain the Page belongs to</td></tr><tr><td>Owner</td><td>Person responsible for the Page (the creator, by default)</td></tr><tr><td>Synonyms</td><td>Other names for the concept</td></tr><tr><td>Description</td><td>Short summary</td></tr><tr><td>Page body</td><td>Free text, with mentions of assets using <code>@</code></td></tr><tr><td>Related assets and Sources</td><td>Tables, metric views, dashboards and Genie Agents linked to the concept</td></tr></tbody>",
-        "uop.p6": "When Genie One answers about a concept that has a Page, it prioritizes that definition and cites the Page in the answer. To document a table, and not a concept, the right tool is the Unity Catalog wiki, which has been in Beta since November 2026.",
+        "uop.p6": "When Genie One answers about a concept that has a Page, it prioritizes that definition and cites the Page in the answer.",
         "uop.h3": "Example: Net Revenue and Active Customer at a Retailer",
-        "uop.p7": "The scenario is fictitious: Mercado Ipê, a supermarket chain with stores in São Paulo, Minas Gerais and Paraná. The orders are in <code>varejo.vendas.pedidos</code>, with gross amount, discount, return, store, state, customer and date.",
+        "uop.p7": "The scenario is fictitious: Bricks, a supermarket chain with stores in São Paulo, Minas Gerais and Paraná. The orders are in <code>varejo.vendas.pedidos</code>, with gross amount, discount, return, store, state, customer and date.",
         "uop.h4": "1. A metric view with the two measures",
         "uop.p8": "The calculation rule goes in a metric view, which the dashboard and Genie read. Creating metric views requires Databricks Runtime 16.4 or above; the documentation example uses 17.3 or above.",
         "uop.p9": "To check the number the dashboard will show:",
@@ -53,7 +53,7 @@
         "uop.p10": "Domains live at the account level and rely on a governed tag. On the Discover page, create the domain <strong>Varejo</strong> (with the tag <code>Varejo</code>) and, inside it, the subdomain <strong>Vendas</strong> (tag <code>Varejo/Vendas</code>). Then put the subdomain tag on the <code>varejo.vendas</code> schema: its tables and metric views inherit the tag and appear in the domain. The dashboard and the Genie Agent come in through the <strong>Add to Domain</strong> button.",
         "uop.h6": "3. The two Pages",
         "uop.p11": "In the Vendas subdomain, create the Pages:",
-        "uop.t2": "<thead><tr><th>Field</th><th>Net Revenue</th><th>Active Customer</th></tr></thead><tbody><tr><td>Synonyms</td><td>revenue, net billing, net sales</td><td>recurring customer, active base</td></tr><tr><td>Description</td><td>Amount sold after discounts and returns, without canceled orders</td><td>Customer with at least one order in the last 90 days</td></tr><tr><td>Page body</td><td>The rule, who approved it, and that \"gross billing\" is another concept</td><td>The 90-day window, and that a registration without a purchase does not count</td></tr><tr><td>Related assets</td><td><code>@metricas_vendas</code>, dashboard \"Vendas Mensais\", Genie Agent \"Vendas Ipê\"</td><td><code>@metricas_vendas</code>, dashboard \"Vendas Mensais\"</td></tr></tbody>",
+        "uop.t2": "<thead><tr><th>Field</th><th>Net Revenue</th><th>Active Customer</th></tr></thead><tbody><tr><td>Synonyms</td><td>revenue, net billing, net sales</td><td>recurring customer, active base</td></tr><tr><td>Description</td><td>Amount sold after discounts and returns, without canceled orders</td><td>Customer with at least one order in the last 90 days</td></tr><tr><td>Page body</td><td>The rule, who approved it, and that \"gross billing\" is another concept</td><td>The 90-day window, and that a registration without a purchase does not count</td></tr><tr><td>Related assets</td><td><code>@metricas_vendas</code>, dashboard \"Vendas Mensais\", Genie Agent \"Vendas Bricks\"</td><td><code>@metricas_vendas</code>, dashboard \"Vendas Mensais\"</td></tr></tbody>",
         "uop.p12": "Save as a draft and ask someone who has <code>MANAGE PAGES</code> (or is a curator of the domain) to publish. Drafts only apply in the owner's own conversations; once published, Pages apply to everyone who accesses the domain.",
         "uop.h7": "4. Ask Genie One and check the citations",
         "uop.p13": "Ask two questions:",
@@ -69,7 +69,7 @@
         "uop.h9": "Points of attention",
         "uop.l6": "<li><strong>No personal or sensitive data in Pages.</strong> They do not support customer-managed keys (CMK) and may be replicated globally. The same applies to tag and domain names.</li><li><strong>A cached dashboard may show a different number.</strong> If the KPI diverges, first check whether both use the same metric view.</li><li><strong>Learned knowledge cannot be edited.</strong> Change the source asset, restrict access to it or create a Page.</li><li><strong>Compliance restricts.</strong> With the compliance security profile, Pages only work with no compliance standard or with HIPAA, PCI-DSS, C5, TISAX or HITRUST. In these workspaces, the Discover page must be turned on by an admin.</li><li><strong>The name changed.</strong> Old links and texts mention Genie Ontology and Genie Search; the current names are Unity Ontology and Unity Search.</li><li><strong>Curation is not charged today.</strong> The documentation warns that Databricks may change the price.</li>",
         "uop.h10": "When not to use it",
-        "uop.l7": "<li><strong>To document a table.</strong> Use the Unity Catalog wiki (Beta).</li><li><strong>To calculate a KPI.</strong> The Page explains the concept; the rule that produces the number stays in the metric view.</li><li><strong>For terms nobody asks about.</strong> Start with the concepts that cause divergence and let the ontology learn the rest.</li>",
+        "uop.l7": "<li><strong>To document a table.</strong> Use the Unity Catalog wiki.</li><li><strong>To calculate a KPI.</strong> The Page explains the concept; the rule that produces the number stays in the metric view.</li><li><strong>For terms nobody asks about.</strong> Start with the concepts that cause divergence and let the ontology learn the rest.</li>",
         "uop.tl1": "Genie Ontology became GA in November 2026 and, in December 2026, was renamed Unity Ontology.",
         "uop.tl2": "Pages, GA since November 2026, give the official definition of a concept; Genie One prioritizes it over what it learned on its own and cites the source.",
         "uop.tl3": "Put the rule in a metric view, the concept in a Page and track everything through certification, audit and Ontology Manager.",
@@ -97,9 +97,9 @@
         "uop.h2": "Las Pages son la definición oficial de un concepto",
         "uop.p5": "Una Page describe un término, una entidad o una sigla del negocio. Vive en un dominio o subdominio de la página Discover y tiene estos campos:",
         "uop.t1": "<thead><tr><th>Campo</th><th>Para qué sirve</th></tr></thead><tbody><tr><td>Domain</td><td>Dominio o subdominio al que pertenece la Page</td></tr><tr><td>Owner</td><td>Responsable de la Page (quien la crea, por defecto)</td></tr><tr><td>Synonyms</td><td>Otros nombres del concepto</td></tr><tr><td>Description</td><td>Resumen corto</td></tr><tr><td>Page body</td><td>Texto libre, con menciones a activos usando <code>@</code></td></tr><tr><td>Related assets y Sources</td><td>Tablas, metric views, dashboards y Genie Agents vinculados al concepto</td></tr></tbody>",
-        "uop.p6": "Cuando Genie One responde sobre un concepto que tiene Page, prioriza esa definición y cita la Page en la respuesta. Para documentar una tabla, y no un concepto, la herramienta correcta es la wiki de Unity Catalog, que está en Beta desde noviembre de 2026.",
+        "uop.p6": "Cuando Genie One responde sobre un concepto que tiene Page, prioriza esa definición y cita la Page en la respuesta.",
         "uop.h3": "Ejemplo: Ingresos Netos y Cliente Activo en un Minorista",
-        "uop.p7": "El escenario es ficticio: Mercado Ipê, una cadena de supermercados con tiendas en São Paulo, Minas Gerais y Paraná. Los pedidos están en <code>varejo.vendas.pedidos</code>, con monto bruto, descuento, devolución, tienda, estado, cliente y fecha.",
+        "uop.p7": "El escenario es ficticio: Bricks, una cadena de supermercados con tiendas en São Paulo, Minas Gerais y Paraná. Los pedidos están en <code>varejo.vendas.pedidos</code>, con monto bruto, descuento, devolución, tienda, estado, cliente y fecha.",
         "uop.h4": "1. Una metric view con las dos medidas",
         "uop.p8": "La regla de cálculo queda en una metric view, que el dashboard y Genie leen. Crear metric views exige Databricks Runtime 16.4 o superior; el ejemplo de la documentación usa 17.3 o superior.",
         "uop.p9": "Para verificar el número que el dashboard va a mostrar:",
@@ -107,7 +107,7 @@
         "uop.p10": "Los dominios quedan a nivel de cuenta y se apoyan en una governed tag. En la página Discover, crea el dominio <strong>Varejo</strong> (con la tag <code>Varejo</code>) y, dentro de él, el subdominio <strong>Vendas</strong> (tag <code>Varejo/Vendas</code>). Después, pon la tag del subdominio en el schema <code>varejo.vendas</code>: sus tablas y metric views heredan la tag y aparecen en el dominio. El dashboard y el Genie Agent entran por el botón <strong>Add to Domain</strong>.",
         "uop.h6": "3. Las dos Pages",
         "uop.p11": "En el subdominio Vendas, crea las Pages:",
-        "uop.t2": "<thead><tr><th>Campo</th><th>Ingresos Netos</th><th>Cliente Activo</th></tr></thead><tbody><tr><td>Synonyms</td><td>ingresos, facturación neta, venta neta</td><td>cliente recurrente, base activa</td></tr><tr><td>Description</td><td>Monto vendido después de descuentos y devoluciones, sin pedidos cancelados</td><td>Cliente con al menos un pedido en los últimos 90 días</td></tr><tr><td>Page body</td><td>La regla, quién la aprobó, y que \"facturación bruta\" es otro concepto</td><td>La ventana de 90 días, y que un registro sin compra no cuenta</td></tr><tr><td>Related assets</td><td><code>@metricas_vendas</code>, dashboard \"Vendas Mensais\", Genie Agent \"Vendas Ipê\"</td><td><code>@metricas_vendas</code>, dashboard \"Vendas Mensais\"</td></tr></tbody>",
+        "uop.t2": "<thead><tr><th>Campo</th><th>Ingresos Netos</th><th>Cliente Activo</th></tr></thead><tbody><tr><td>Synonyms</td><td>ingresos, facturación neta, venta neta</td><td>cliente recurrente, base activa</td></tr><tr><td>Description</td><td>Monto vendido después de descuentos y devoluciones, sin pedidos cancelados</td><td>Cliente con al menos un pedido en los últimos 90 días</td></tr><tr><td>Page body</td><td>La regla, quién la aprobó, y que \"facturación bruta\" es otro concepto</td><td>La ventana de 90 días, y que un registro sin compra no cuenta</td></tr><tr><td>Related assets</td><td><code>@metricas_vendas</code>, dashboard \"Vendas Mensais\", Genie Agent \"Vendas Bricks\"</td><td><code>@metricas_vendas</code>, dashboard \"Vendas Mensais\"</td></tr></tbody>",
         "uop.p12": "Guárdalas como borrador y pídele a quien tiene <code>MANAGE PAGES</code> (o es curator del dominio) que las publique. Los borradores solo valen en las conversaciones de su propio dueño; publicadas, las Pages valen para todos los que acceden al dominio.",
         "uop.h7": "4. Pregúntale a Genie One y revisa las citas",
         "uop.p13": "Haz dos preguntas:",
@@ -123,7 +123,7 @@
         "uop.h9": "Puntos de atención",
         "uop.l6": "<li><strong>Nada de datos personales o sensibles en las Pages.</strong> No admiten clave administrada por el cliente (CMK) y pueden replicarse globalmente. Lo mismo vale para los nombres de tags y de dominios.</li><li><strong>Un dashboard con caché puede mostrar otro número.</strong> Si el KPI diverge, revisa primero si los dos usan la misma metric view.</li><li><strong>El conocimiento aprendido no se edita.</strong> Cambia el activo de origen, restringe el acceso a él o crea una Page.</li><li><strong>El cumplimiento restringe.</strong> Con el compliance security profile, las Pages solo funcionan sin estándar de cumplimiento o con HIPAA, PCI-DSS, C5, TISAX o HITRUST. En esos workspaces, un admin tiene que activar la página Discover.</li><li><strong>El nombre cambió.</strong> Los enlaces y textos antiguos hablan de Genie Ontology y Genie Search; los nombres actuales son Unity Ontology y Unity Search.</li><li><strong>La curaduría hoy no se cobra.</strong> La documentación avisa que Databricks puede cambiar el precio.</li>",
         "uop.h10": "Cuándo no usarlo",
-        "uop.l7": "<li><strong>Para documentar una tabla.</strong> Usa la wiki de Unity Catalog (Beta).</li><li><strong>Para calcular un KPI.</strong> La Page explica el concepto; la regla que genera el número queda en la metric view.</li><li><strong>Para términos por los que nadie pregunta.</strong> Empieza por los conceptos que generan divergencia y deja que la ontología aprenda el resto.</li>",
+        "uop.l7": "<li><strong>Para documentar una tabla.</strong> Usa la wiki de Unity Catalog.</li><li><strong>Para calcular un KPI.</strong> La Page explica el concepto; la regla que genera el número queda en la metric view.</li><li><strong>Para términos por los que nadie pregunta.</strong> Empieza por los conceptos que generan divergencia y deja que la ontología aprenda el resto.</li>",
         "uop.tl1": "Genie Ontology pasó a GA en noviembre de 2026 y, en diciembre de 2026, pasó a llamarse Unity Ontology.",
         "uop.tl2": "Las Pages, en GA desde noviembre de 2026, dan la definición oficial de un concepto; Genie One la prioriza sobre lo que aprendió por su cuenta y cita la fuente.",
         "uop.tl3": "Pon la regla en una metric view, el concepto en una Page y sigue todo con certificación, auditoría y Ontology Manager.",
@@ -207,11 +207,11 @@
 
           <div class="table-scroll"><table data-i18n="uop.t1"><thead><tr><th>Campo</th><th>Para que serve</th></tr></thead><tbody><tr><td>Domain</td><td>Domínio ou subdomínio ao qual a Page pertence</td></tr><tr><td>Owner</td><td>Responsável pela Page (quem cria, por padrão)</td></tr><tr><td>Synonyms</td><td>Outros nomes do conceito</td></tr><tr><td>Description</td><td>Resumo curto</td></tr><tr><td>Page body</td><td>Texto livre, com menção a ativos usando <code>@</code></td></tr><tr><td>Related assets e Sources</td><td>Tabelas, metric views, dashboards e Genie Agents ligados ao conceito</td></tr></tbody></table></div>
 
-          <p data-i18n="uop.p6">Quando o Genie One responde sobre um conceito que tem Page, ele prioriza essa definição e cita a Page na resposta. Para documentar uma tabela, e não um conceito, a ferramenta certa é a wiki do Unity Catalog, que está em Beta desde novembro de 2026.</p>
+          <p data-i18n="uop.p6">Quando o Genie One responde sobre um conceito que tem Page, ele prioriza essa definição e cita a Page na resposta.</p>
 
           <h2 data-i18n="uop.h3">Exemplo: Receita Líquida e Cliente Ativo num Varejo</h2>
 
-          <p data-i18n="uop.p7">O cenário é fictício: o Mercado Ipê, uma rede de supermercados com lojas em São Paulo, Minas Gerais e Paraná. Os pedidos ficam em <code>varejo.vendas.pedidos</code>, com valor bruto, desconto, devolução, loja, UF, cliente e data.</p>
+          <p data-i18n="uop.p7">O cenário é fictício: a Bricks, uma rede de supermercados com lojas em São Paulo, Minas Gerais e Paraná. Os pedidos ficam em <code>varejo.vendas.pedidos</code>, com valor bruto, desconto, devolução, loja, UF, cliente e data.</p>
 
           <h3 data-i18n="uop.h4">1. Uma metric view com as duas medidas</h3>
 
@@ -221,7 +221,7 @@
 <pre><code><span class="tok-k">CREATE</span> <span class="tok-k">OR</span> <span class="tok-k">REPLACE</span> <span class="tok-k">VIEW</span> varejo.vendas.metricas_vendas <span class="tok-k">WITH</span> <span class="tok-k">METRICS</span> <span class="tok-k">LANGUAGE</span> <span class="tok-k">YAML</span> <span class="tok-k">AS</span>
 $$
   version: <span class="tok-f">1.1</span>
-  comment: <span class="tok-s">"KPIs de vendas do Mercado Ipê"</span>
+  comment: <span class="tok-s">"KPIs de vendas da Bricks"</span>
   source: varejo.vendas.pedidos
   filter: source.status &lt;&gt; <span class="tok-s">'cancelado'</span>
 
@@ -256,7 +256,7 @@ $$</code></pre>
 
           <p data-i18n="uop.p11">No subdomínio Vendas, crie as Pages:</p>
 
-          <div class="table-scroll"><table data-i18n="uop.t2"><thead><tr><th>Campo</th><th>Receita Líquida</th><th>Cliente Ativo</th></tr></thead><tbody><tr><td>Synonyms</td><td>receita, faturamento líquido, venda líquida</td><td>cliente recorrente, base ativa</td></tr><tr><td>Description</td><td>Valor vendido depois de descontos e devoluções, sem pedidos cancelados</td><td>Cliente com ao menos um pedido nos últimos 90 dias</td></tr><tr><td>Page body</td><td>A regra, quem aprovou, e que "faturamento bruto" é outro conceito</td><td>A janela de 90 dias, e que cadastro sem compra não conta</td></tr><tr><td>Related assets</td><td><code>@metricas_vendas</code>, dashboard "Vendas Mensais", Genie Agent "Vendas Ipê"</td><td><code>@metricas_vendas</code>, dashboard "Vendas Mensais"</td></tr></tbody></table></div>
+          <div class="table-scroll"><table data-i18n="uop.t2"><thead><tr><th>Campo</th><th>Receita Líquida</th><th>Cliente Ativo</th></tr></thead><tbody><tr><td>Synonyms</td><td>receita, faturamento líquido, venda líquida</td><td>cliente recorrente, base ativa</td></tr><tr><td>Description</td><td>Valor vendido depois de descontos e devoluções, sem pedidos cancelados</td><td>Cliente com ao menos um pedido nos últimos 90 dias</td></tr><tr><td>Page body</td><td>A regra, quem aprovou, e que "faturamento bruto" é outro conceito</td><td>A janela de 90 dias, e que cadastro sem compra não conta</td></tr><tr><td>Related assets</td><td><code>@metricas_vendas</code>, dashboard "Vendas Mensais", Genie Agent "Vendas Bricks"</td><td><code>@metricas_vendas</code>, dashboard "Vendas Mensais"</td></tr></tbody></table></div>
 
           <p data-i18n="uop.p12">Salve como rascunho e peça a quem tem <code>MANAGE PAGES</code> (ou é curator do domínio) para publicar. Rascunhos só valem nas conversas do próprio dono; publicadas, as Pages valem para todos que acessam o domínio.</p>
 
@@ -297,7 +297,7 @@ $$</code></pre>
 
           <h2 data-i18n="uop.h10">Quando não usar</h2>
 
-          <ol data-i18n="uop.l7"><li><strong>Para documentar uma tabela.</strong> Use a wiki do Unity Catalog (Beta).</li><li><strong>Para calcular um KPI.</strong> A Page explica o conceito; a regra que gera o número fica na metric view.</li><li><strong>Para termos que ninguém pergunta.</strong> Comece pelos conceitos que geram divergência e deixe a ontologia aprender o resto.</li></ol>
+          <ol data-i18n="uop.l7"><li><strong>Para documentar uma tabela.</strong> Use a wiki do Unity Catalog.</li><li><strong>Para calcular um KPI.</strong> A Page explica o conceito; a regra que gera o número fica na metric view.</li><li><strong>Para termos que ninguém pergunta.</strong> Comece pelos conceitos que geram divergência e deixe a ontologia aprender o resto.</li></ol>
 
           <h2><span data-i18n="art.sum">Resumo</span> <span class="h-aside">(<abbr class="tip" tabindex="0" data-tip="Do inglês “Too Long; Didn’t Read”: longo demais, não li. É o resumo para quem tem pressa." data-i18n-attr="data-tip:art.sum.tip">TL;DR</abbr>)</span></h2>
 
