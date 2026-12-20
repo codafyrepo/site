@@ -17,6 +17,7 @@
         "es": "Ves el total del SQL warehouse, pero no quién gastó: la tabla attributed_cost divide el costo por consulta, usuario, dashboard y espacio de Genie."
       },
       "categoria": "databricks",
+      "tags": [],
       "capa": "cover--custo-sql",
       "idiomas": [
         "pt",
@@ -45,6 +46,7 @@
         "es": "Abres el event log pipeline por pipeline, pero la tabla pipeline_events los junta todos en una sola, con 395 días de historial y un dashboard listo."
       },
       "categoria": "databricks",
+      "tags": [],
       "capa": "cover--pipeline-events",
       "idiomas": [
         "pt",
@@ -73,6 +75,7 @@
         "es": "Montas un broker y la ingesta para llevar datos de sensores al lakehouse, pero Zerobus vía MQTT escribe directo en una tabla Delta, con confirmación."
       },
       "categoria": "databricks",
+      "tags": [],
       "capa": "cover--zerobus",
       "idiomas": [
         "pt",
@@ -101,6 +104,9 @@
         "es": "¿Tu cuenta de Databricks aprovisiona usuarios con SCIM desde Entra ID u Okta? Mira el plazo, la diferencia con el AIM y cómo migrar sin perder acceso."
       },
       "categoria": "databricks",
+      "tags": [
+        "governanca"
+      ],
       "capa": "cover--scim-aim",
       "idiomas": [
         "pt",
@@ -129,6 +135,7 @@
         "es": "Etiqueta las consultas de Databricks por equipo, proyecto y herramienta y responde quién gastó, quién está lento y quién falló, con SQL listo."
       },
       "categoria": "databricks",
+      "tags": [],
       "capa": "cover--query-tags",
       "idiomas": [
         "pt",
@@ -157,6 +164,9 @@
         "es": "Las facturas de proveedores en PDF se vuelven tabla con ai_parse_document, ai_extract y AI Function tasks, que procesan solo los archivos nuevos en cada ejecución."
       },
       "categoria": "databricks",
+      "tags": [
+        "ia"
+      ],
       "capa": "cover--parse-doc",
       "idiomas": [
         "pt",
@@ -185,6 +195,10 @@
         "es": "Cada área calcula ingresos a su manera, pero Unity Ontology hace que la regla modelada gane a lo que Genie aprendió: metric view, citas y Ontology Manager."
       },
       "categoria": "databricks",
+      "tags": [
+        "governanca",
+        "ia"
+      ],
       "capa": "cover--ontology",
       "idiomas": [
         "pt",
@@ -213,6 +227,9 @@
         "es": "¿Mantienes un modelo en Python solo para pronosticar ventas? ai_forecast v2 lo hace en una consulta SQL, con feriados, campañas y bandas de confianza."
       },
       "categoria": "databricks",
+      "tags": [
+        "ia"
+      ],
       "capa": "cover--forecast",
       "idiomas": [
         "pt",
@@ -241,6 +258,9 @@
         "es": "Tu triaje de tickets devuelve solo una etiqueta, pero ai_decide dice cuánto confiar en ella: equipo, escalamiento y urgencia con probabilidad, en SQL."
       },
       "categoria": "databricks",
+      "tags": [
+        "ia"
+      ],
       "capa": "cover--decide",
       "idiomas": [
         "pt",
@@ -269,6 +289,9 @@
         "es": "Tu equipo pregunta por datos en el chat y abre un ticket. Mira cómo poner Genie en Slack y en Teams, recibir alertas en el canal y mantener el acceso gobernado."
       },
       "categoria": "databricks",
+      "tags": [
+        "ia"
+      ],
       "capa": "cover--genie-chat",
       "idiomas": [
         "pt",
@@ -297,6 +320,9 @@
         "es": "Solo escuchas una muestra de las llamadas grabadas, pero ai_transcribe (Beta) pone el texto, el tiempo y quién habló en una tabla Delta, directo en SQL."
       },
       "categoria": "databricks",
+      "tags": [
+        "ia"
+      ],
       "capa": "cover--transcribe",
       "idiomas": [
         "pt",
@@ -325,6 +351,7 @@
         "es": "Tu app interna funciona en el prototipo, pero le faltan control de acceso, log y disponibilidad. Mira cómo user authorization, telemetría y escala resuelven eso."
       },
       "categoria": "databricks",
+      "tags": [],
       "capa": "cover--apps-prod",
       "idiomas": [
         "pt",
@@ -353,6 +380,9 @@
         "es": "Revisas la carga de la noche a mano cada mañana, pero cabe en el job: la tarea Genie Code corre un prompt con los parámetros y pasa la respuesta adelante."
       },
       "categoria": "databricks",
+      "tags": [
+        "ia"
+      ],
       "capa": "cover--genie-task",
       "idiomas": [
         "pt",
@@ -381,6 +411,7 @@
         "es": "Mantienes dos jobs iguales solo por el horario del cierre de mes, pero un job ya acepta hasta cinco disparadores: uno para la rutina, otro para el cierre."
       },
       "categoria": "databricks",
+      "tags": [],
       "capa": "cover--triggers",
       "idiomas": [
         "pt",
@@ -409,6 +440,7 @@
         "es": "Lees el XML del socio con una biblioteca externa o un parser propio, pero Databricks ya lee XML nativo: read_files y Auto Loader ponen cada pedido en una fila."
       },
       "categoria": "databricks",
+      "tags": [],
       "capa": "cover--xml",
       "idiomas": [
         "pt",
@@ -437,6 +469,9 @@
         "es": "Documentas tablas solo en el comentario, pero la wiki de Unity Catalog (Beta) guarda significado, uso previsto y fuentes, y el equipo comenta y sugiere cambios."
       },
       "categoria": "databricks",
+      "tags": [
+        "governanca"
+      ],
       "capa": "cover--uc-wikis",
       "idiomas": [
         "pt",
@@ -465,6 +500,9 @@
         "es": "Defines un término del negocio una vez, en el dominio, y Genie One cita esa definición. No es la wiki de la tabla: es conocimiento modelado de Unity Ontology."
       },
       "categoria": "databricks",
+      "tags": [
+        "governanca"
+      ],
       "capa": "cover--pages",
       "idiomas": [
         "pt",

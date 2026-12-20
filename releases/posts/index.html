@@ -24,6 +24,7 @@
     .rel-copiado, .rel-falhou { font-family: var(--f-mono); font-size: 12px; color: var(--pink); pointer-events: auto; }
     .rel-vazio { color: var(--ink-2); }
     .blog-filter .chip .rel-conta { margin-left: 7px; font-family: var(--f-mono); font-size: 12px; }
+    .blog-filter:has(+ .rel-filtro-ass) { margin-bottom: 10px; }
   </style>
   <!-- prévia: fim -->
   <title data-i18n="rel.title">Prévias — CodaFy</title>
@@ -60,6 +61,9 @@
         "rel.vazio.revisao": "No previews in review.",
         "rel.vazio.revisado": "No reviewed previews.",
         "rel.vazio.agendado": "No scheduled previews.",
+        "rel.ass.filtro": "Subject",
+        "rel.ass.todos": "All subjects",
+        "rel.vazio.filtros": "No previews match these filters.",
         "rel.sit.rascunho": "Draft",
         "rel.sit.revisao": "In review",
         "rel.sit.revisado": "Reviewed",
@@ -120,6 +124,9 @@
         "rel.vazio.revisao": "No hay vistas previas en revisión.",
         "rel.vazio.revisado": "No hay vistas previas revisadas.",
         "rel.vazio.agendado": "No hay vistas previas programadas.",
+        "rel.ass.filtro": "Tema",
+        "rel.ass.todos": "Todos los temas",
+        "rel.vazio.filtros": "No hay vistas previas con estos filtros.",
         "rel.sit.rascunho": "Borrador",
         "rel.sit.revisao": "En revisión",
         "rel.sit.revisado": "Revisado",
@@ -211,9 +218,15 @@
         <button class="chip" type="button" data-sit-filtro="revisado" aria-pressed="false"><span data-i18n="rel.sit.revisado">Revisado</span> <span class="rel-conta">5</span></button>
         <button class="chip" type="button" data-sit-filtro="agendado" aria-pressed="false"><span data-i18n="rel.sit.agendado">Agendado</span> <span class="rel-conta">0</span></button>
       </div>
+      <div class="blog-filter reveal rel-filtro-ass" role="group" aria-label="Assunto" data-i18n-attr="aria-label:rel.ass.filtro">
+        <button class="chip" type="button" data-ass-filtro="todos" aria-pressed="true"><span data-i18n="rel.ass.todos">Todos os assuntos</span> <span class="rel-conta">17</span></button>
+        <button class="chip" type="button" data-ass-filtro="governanca" aria-pressed="false">Data Governance <span class="rel-conta">4</span></button>
+        <button class="chip" type="button" data-ass-filtro="ia" aria-pressed="false">Artificial Intelligence <span class="rel-conta">7</span></button>
+      </div>
       <p class="rel-vazio" role="status" data-sit-vazio="revisao" data-i18n="rel.vazio.revisao" hidden>Nenhuma prévia em revisão.</p>
       <p class="rel-vazio" role="status" data-sit-vazio="revisado" data-i18n="rel.vazio.revisado" hidden>Nenhuma prévia revisada.</p>
       <p class="rel-vazio" role="status" data-sit-vazio="agendado" data-i18n="rel.vazio.agendado" hidden>Nenhuma prévia agendada.</p>
+      <p class="rel-vazio" role="status" data-ass-vazio data-i18n="rel.vazio.filtros" hidden>Nenhuma prévia com esses filtros.</p>
 
       <article class="featured reveal rel-card" data-cat="databricks" data-sit="revisado" data-release="R3">
         <div class="cover cover--custo-sql" aria-hidden="true"></div>
@@ -260,10 +273,10 @@
             </div>
           </div>
         </article>
-        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-release="R6">
+        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-ass="governanca" data-release="R6">
           <div class="cover cover--scim-aim" aria-hidden="true"></div>
           <div class="body">
-            <div class="rel-tags"><span class="rel-num">R6</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span></div>
+            <div class="rel-tags"><span class="rel-num">R6</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span><span class="rel-ass">Data Governance</span></div>
             <div class="post-meta"><span data-i18n="rel.semdata">Sem data prevista</span><span class="sep"></span>11 min<span class="sep"></span>Databricks</div>
             <h3><a class="rel-abrir" href="r6.html" data-i18n="rel.r6.t">Do SCIM ao AIM: Como Migrar as Identidades da Databricks Antes de Maio de 2027</a></h3>
             <p data-i18n="rel.r6.d">Sua conta Databricks provisiona usuários com SCIM a partir do Entra ID ou do Okta? Veja o prazo, a diferença para o AIM e como migrar sem perder acesso.</p>
@@ -288,10 +301,10 @@
             </div>
           </div>
         </article>
-        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-release="R8">
+        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-ass="ia" data-release="R8">
           <div class="cover cover--parse-doc" aria-hidden="true"></div>
           <div class="body">
-            <div class="rel-tags"><span class="rel-num">R8</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span></div>
+            <div class="rel-tags"><span class="rel-num">R8</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span><span class="rel-ass">Artificial Intelligence</span></div>
             <div class="post-meta"><span data-i18n="rel.semdata">Sem data prevista</span><span class="sep"></span>6 min<span class="sep"></span>Databricks</div>
             <h3><a class="rel-abrir" href="r8.html" data-i18n="rel.r8.t">ai_parse_document: Do PDF à Tabela com Jobs Incrementais</a></h3>
             <p data-i18n="rel.r8.d">Notas de fornecedores em PDF viram tabela com ai_parse_document, ai_extract e AI Function tasks, que processam só os arquivos novos a cada execução.</p>
@@ -302,10 +315,10 @@
             </div>
           </div>
         </article>
-        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-release="R9">
+        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-ass="governanca ia" data-release="R9">
           <div class="cover cover--ontology" aria-hidden="true"></div>
           <div class="body">
-            <div class="rel-tags"><span class="rel-num">R9</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span></div>
+            <div class="rel-tags"><span class="rel-num">R9</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span><span class="rel-ass">Data Governance</span><span class="rel-ass">Artificial Intelligence</span></div>
             <div class="post-meta"><span data-i18n="rel.semdata">Sem data prevista</span><span class="sep"></span>5 min<span class="sep"></span>Databricks</div>
             <h3><a class="rel-abrir" href="r9.html" data-i18n="rel.r9.t">Unity Ontology: Uma Definição de KPI para Genie e Dashboard</a></h3>
             <p data-i18n="rel.r9.d">Cada área calcula receita do seu jeito, mas a Unity Ontology faz a regra modelada vencer o que o Genie aprendeu: metric view, citações e Ontology Manager.</p>
@@ -316,10 +329,10 @@
             </div>
           </div>
         </article>
-        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-release="R10">
+        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-ass="ia" data-release="R10">
           <div class="cover cover--forecast" aria-hidden="true"></div>
           <div class="body">
-            <div class="rel-tags"><span class="rel-num">R10</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span></div>
+            <div class="rel-tags"><span class="rel-num">R10</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span><span class="rel-ass">Artificial Intelligence</span></div>
             <div class="post-meta"><span data-i18n="rel.semdata">Sem data prevista</span><span class="sep"></span>7 min<span class="sep"></span>Databricks</div>
             <h3><a class="rel-abrir" href="r10.html" data-i18n="rel.r10.t">ai_forecast v2: Previsão com Feriados e Campanhas em SQL</a></h3>
             <p data-i18n="rel.r10.d">Você mantém um modelo em Python só para prever vendas? O ai_forecast v2 faz isso numa consulta SQL, com feriados, campanhas e faixas de confiança.</p>
@@ -330,10 +343,10 @@
             </div>
           </div>
         </article>
-        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-release="R11">
+        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-ass="ia" data-release="R11">
           <div class="cover cover--decide" aria-hidden="true"></div>
           <div class="body">
-            <div class="rel-tags"><span class="rel-num">R11</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span></div>
+            <div class="rel-tags"><span class="rel-num">R11</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span><span class="rel-ass">Artificial Intelligence</span></div>
             <div class="post-meta"><span data-i18n="rel.semdata">Sem data prevista</span><span class="sep"></span>8 min<span class="sep"></span>Databricks</div>
             <h3><a class="rel-abrir" href="r11.html" data-i18n="rel.r11.t">ai_decide: Triagem de Chamados com Probabilidade em SQL</a></h3>
             <p data-i18n="rel.r11.d">Sua triagem de chamados devolve só um rótulo, mas o ai_decide diz quanto confiar nele: equipe, escalonamento e urgência com probabilidade, em SQL.</p>
@@ -344,10 +357,10 @@
             </div>
           </div>
         </article>
-        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-release="R12">
+        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-ass="ia" data-release="R12">
           <div class="cover cover--genie-chat" aria-hidden="true"></div>
           <div class="body">
-            <div class="rel-tags"><span class="rel-num">R12</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span></div>
+            <div class="rel-tags"><span class="rel-num">R12</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span><span class="rel-ass">Artificial Intelligence</span></div>
             <div class="post-meta"><span data-i18n="rel.semdata">Sem data prevista</span><span class="sep"></span>6 min<span class="sep"></span>Databricks</div>
             <h3><a class="rel-abrir" href="r12.html" data-i18n="rel.r12.t">Genie no Slack e no Teams: Dados Respondidos no Canal</a></h3>
             <p data-i18n="rel.r12.d">Seu time pergunta de dados no chat e abre chamado. Veja como pôr o Genie no Slack e no Teams, receber alertas no canal e manter o acesso governado.</p>
@@ -358,10 +371,10 @@
             </div>
           </div>
         </article>
-        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-release="R13">
+        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-ass="ia" data-release="R13">
           <div class="cover cover--transcribe" aria-hidden="true"></div>
           <div class="body">
-            <div class="rel-tags"><span class="rel-num">R13</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span></div>
+            <div class="rel-tags"><span class="rel-num">R13</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span><span class="rel-ass">Artificial Intelligence</span></div>
             <div class="post-meta"><span data-i18n="rel.semdata">Sem data prevista</span><span class="sep"></span>6 min<span class="sep"></span>Databricks</div>
             <h3><a class="rel-abrir" href="r13.html" data-i18n="rel.r13.t">ai_transcribe: Do Áudio da Ligação à Tabela Delta com SQL</a></h3>
             <p data-i18n="rel.r13.d">Você ouve só uma amostra das ligações gravadas, mas o ai_transcribe (Beta) põe o texto, o tempo e quem falou numa tabela Delta, direto em SQL.</p>
@@ -386,10 +399,10 @@
             </div>
           </div>
         </article>
-        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-release="R15">
+        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-ass="ia" data-release="R15">
           <div class="cover cover--genie-task" aria-hidden="true"></div>
           <div class="body">
-            <div class="rel-tags"><span class="rel-num">R15</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span></div>
+            <div class="rel-tags"><span class="rel-num">R15</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span><span class="rel-ass">Artificial Intelligence</span></div>
             <div class="post-meta"><span data-i18n="rel.semdata">Sem data prevista</span><span class="sep"></span>7 min<span class="sep"></span>Databricks</div>
             <h3><a class="rel-abrir" href="r15.html" data-i18n="rel.r15.t">Genie Code no Lakeflow Jobs: Análise da Carga com um Prompt</a></h3>
             <p data-i18n="rel.r15.d">Você confere a carga da noite à mão toda manhã, mas isso cabe no job: a tarefa Genie Code roda um prompt com os parâmetros e passa a resposta adiante.</p>
@@ -428,10 +441,10 @@
             </div>
           </div>
         </article>
-        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-release="R18">
+        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-ass="governanca" data-release="R18">
           <div class="cover cover--uc-wikis" aria-hidden="true"></div>
           <div class="body">
-            <div class="rel-tags"><span class="rel-num">R18</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span></div>
+            <div class="rel-tags"><span class="rel-num">R18</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span><span class="rel-ass">Data Governance</span></div>
             <div class="post-meta"><span data-i18n="rel.semdata">Sem data prevista</span><span class="sep"></span>7 min<span class="sep"></span>Databricks</div>
             <h3><a class="rel-abrir" href="r18.html" data-i18n="rel.r18.t">Unity Catalog Wikis: Contexto de Negócio na Própria Tabela</a></h3>
             <p data-i18n="rel.r18.d">Você documenta a tabela só no comentário, mas a wiki do Unity Catalog, em Beta, guarda significado, uso previsto e fontes, e o time comenta e sugere edições.</p>
@@ -442,10 +455,10 @@
             </div>
           </div>
         </article>
-        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-release="R19">
+        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-ass="governanca" data-release="R19">
           <div class="cover cover--pages" aria-hidden="true"></div>
           <div class="body">
-            <div class="rel-tags"><span class="rel-num">R19</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span></div>
+            <div class="rel-tags"><span class="rel-num">R19</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span><span class="rel-ass">Data Governance</span></div>
             <div class="post-meta"><span data-i18n="rel.semdata">Sem data prevista</span><span class="sep"></span>7 min<span class="sep"></span>Databricks</div>
             <h3><a class="rel-abrir" href="r19.html" data-i18n="rel.r19.t">Pages do Unity Catalog: Uma Definição Oficial por Conceito</a></h3>
             <p data-i18n="rel.r19.d">Você define o termo do negócio uma vez, no domínio, e o Genie One cita essa definição. Não é a wiki da tabela: a Page é conhecimento modelado da Unity Ontology.</p>
@@ -505,25 +518,44 @@
     })();
   </script>
   <script>
-    // Filtro por situação: botões [data-sit-filtro], cartões [data-sit]; se nenhum cartão fica,
-    // aparece a mensagem [data-sit-vazio] da situação. (O filtro por categoria do assets/js/site.js,
+    // Dois filtros que se somam: situação (botões [data-sit-filtro], cartões [data-sit]) e assunto
+    // (botões [data-ass-filtro], cartões [data-ass], com as chaves separadas por espaço). O cartão
+    // aparece se passar nos dois, e a contagem de cada botão já leva em conta o outro filtro. Se nenhum
+    // cartão fica, aparece a mensagem [data-sit-vazio] (a situação não tem prévia nenhuma) ou a
+    // [data-ass-vazio] (nenhuma com os dois filtros). (O filtro por categoria do assets/js/site.js,
     // com [data-filter] e [data-cat], é só do blog.html.)
     (function () {
-      var botoes = document.querySelectorAll('[data-sit-filtro]');
+      var botoesSit = document.querySelectorAll('[data-sit-filtro]');
+      var botoesAss = document.querySelectorAll('[data-ass-filtro]');
       var cartoes = document.querySelectorAll('.rel-card[data-sit]');
-      var vazios = document.querySelectorAll('[data-sit-vazio]');
-      botoes.forEach(function (botao) {
-        botao.addEventListener('click', function () {
-          var sit = botao.getAttribute('data-sit-filtro');
-          var restam = 0;
-          botoes.forEach(function (b) { b.setAttribute('aria-pressed', String(b === botao)); });
-          cartoes.forEach(function (c) {
-            c.hidden = sit !== 'todos' && c.getAttribute('data-sit') !== sit;
-            if (!c.hidden) { c.classList.add('is-in'); restam++; }
-          });
-          vazios.forEach(function (p) { p.hidden = restam > 0 || p.getAttribute('data-sit-vazio') !== sit; });
+      var vaziosSit = document.querySelectorAll('[data-sit-vazio]');
+      var vazioAss = document.querySelector('[data-ass-vazio]');
+      var sit = 'todos', ass = 'todos';
+      function temSit(c, s) { return s === 'todos' || c.getAttribute('data-sit') === s; }
+      function temAss(c, a) { return a === 'todos' || (' ' + (c.getAttribute('data-ass') || '') + ' ').indexOf(' ' + a + ' ') >= 0; }
+      function contar(passa) { var n = 0; cartoes.forEach(function (c) { if (passa(c)) n++; }); return n; }
+      function aplicar() {
+        var restam = 0;
+        cartoes.forEach(function (c) {
+          c.hidden = !(temSit(c, sit) && temAss(c, ass));
+          if (!c.hidden) { c.classList.add('is-in'); restam++; }
         });
-      });
+        botoesSit.forEach(function (b) {
+          var s = b.getAttribute('data-sit-filtro');
+          b.setAttribute('aria-pressed', String(s === sit));
+          b.querySelector('.rel-conta').textContent = contar(function (c) { return temSit(c, s) && temAss(c, ass); });
+        });
+        botoesAss.forEach(function (b) {
+          var a = b.getAttribute('data-ass-filtro');
+          b.setAttribute('aria-pressed', String(a === ass));
+          b.querySelector('.rel-conta').textContent = contar(function (c) { return temSit(c, sit) && temAss(c, a); });
+        });
+        var semSit = sit !== 'todos' && contar(function (c) { return temSit(c, sit); }) === 0;
+        vaziosSit.forEach(function (p) { p.hidden = restam > 0 || !semSit || p.getAttribute('data-sit-vazio') !== sit; });
+        if (vazioAss) vazioAss.hidden = restam > 0 || semSit || (sit === 'todos' && ass === 'todos');
+      }
+      botoesSit.forEach(function (b) { b.addEventListener('click', function () { sit = b.getAttribute('data-sit-filtro'); aplicar(); }); });
+      botoesAss.forEach(function (b) { b.addEventListener('click', function () { ass = b.getAttribute('data-ass-filtro'); aplicar(); }); });
     })();
   </script>
   <script src="../../assets/js/selecao-paragrafo.js" defer></script>
