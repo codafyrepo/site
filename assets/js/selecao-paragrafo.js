@@ -11,6 +11,8 @@
  * - O segundo toque vale se começar até 300 ms depois do primeiro, a até 25 px dele e no
  *   mesmo elemento. Só conta toque curto e parado: arrastar e o toque longo seguem como sempre.
  * - O style.css põe touch-action: manipulation nesses textos, para o duplo toque não dar zoom.
+ * - Depois de selecionar, dispara no document o evento 'paragrafo-selecionado' (detail.el = o
+ *   elemento), ainda dentro do toque. Quem usa: o ler-em-voz-alta.js, só nas páginas de releases/.
  */
 (() => {
   const BLOCO = 'p, li, blockquote, h1, h2, h3, h4';
@@ -60,6 +62,7 @@
     guarda = { el, ate: performance.now() + GUARDA, tam: sel ? sel.toString().length : 0, vezes: 0 };
     setTimeout(refazer, 0);
     requestAnimationFrame(() => requestAnimationFrame(refazer));
+    document.dispatchEvent(new CustomEvent('paragrafo-selecionado', { detail: { el } }));
   };
 
   document.addEventListener('selectionchange', refazer);
