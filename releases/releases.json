@@ -1,5 +1,5 @@
 {
-  "proximo_numero": 19,
+  "proximo_numero": 20,
   "releases": [
     {
       "numero": 3,
@@ -438,6 +438,34 @@
       },
       "categoria": "databricks",
       "capa": "cover--uc-wikis",
+      "idiomas": [
+        "pt",
+        "en",
+        "es"
+      ],
+      "situacao": "em revisão",
+      "data_prevista": null,
+      "leitura_min": 7,
+      "bloqueado": false,
+      "motivo_bloqueio": null
+    },
+    {
+      "numero": 19,
+      "slug": "pages-unity-catalog",
+      "chave": "pgs",
+      "previa": "posts/r19.html",
+      "titulo": {
+        "pt": "Pages do Unity Catalog: Uma Definição Oficial por Conceito",
+        "en": "Unity Catalog Pages: One Official Definition per Concept",
+        "es": "Pages de Unity Catalog: Una Definición Oficial por Concepto"
+      },
+      "descricao": {
+        "pt": "Você define o termo do negócio uma vez, no domínio, e o Genie One cita essa definição. Não é a wiki da tabela: a Page é conhecimento modelado da Unity Ontology.",
+        "en": "You define a business term once, in the domain, and Genie One cites that definition. It is not the table wiki: a Page is modeled knowledge in Unity Ontology.",
+        "es": "Defines un término del negocio una vez, en el dominio, y Genie One cita esa definición. No es la wiki de la tabla: es conocimiento modelado de Unity Ontology."
+      },
+      "categoria": "databricks",
+      "capa": "cover--pages",
       "idiomas": [
         "pt",
         "en",

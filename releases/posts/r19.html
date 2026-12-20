@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-previa>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <style>
+    .previa-faixa { display: flex; flex-wrap: wrap; gap: 4px 12px; width: fit-content; max-width: 100%; margin: 0 0 22px; border-color: var(--pink); color: var(--ink-2); }
+    .previa-faixa a { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; }
+  </style>
+  <!-- prévia: fim -->
+  <title data-i18n="pgs.title">Pages do Unity Catalog: Uma Definição Oficial por Conceito — CodaFy</title>
+  <meta name="description" content="Você define o termo do negócio uma vez, no domínio, e o Genie One cita essa definição. Não é a wiki da tabela: a Page é conhecimento modelado da Unity Ontology." data-i18n-attr="content:pgs.desc">
+  <meta name="author" content="Jean Martins">
+  <meta name="theme-color" content="#F3F2F5">
+  <link rel="icon" href="../../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script>
+    // Textos deste post em inglês e espanhol (o português fica no HTML). Ver assets/js/i18n.js.
+    window.CODAFY_I18N = {
+      en: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Preview R19, not published",
+        "previa.lista": "All previews",
+        "post.pgs.t": "Unity Catalog Pages: One Official Definition per Concept",
+        // prévia: fim
+        "pgs.title": "Unity Catalog Pages: One Official Definition per Concept — CodaFy",
+        "pgs.desc": "You define a business term once, in the domain, and Genie One cites that definition. It is not the table wiki: a Page is modeled knowledge in Unity Ontology.",
+        "post.pgs.d": "You define a business term once, in the domain, and Genie One cites that definition. It is not the table wiki: a Page is modeled knowledge in Unity Ontology.",
+        "pgs.time": "7 min read",
+        "pgs.p1": "At Bricks, a fictitious supermarket chain, “net revenue” has one calculation in finance and another in sales. The Page is the place in Unity Catalog for the official definition of that term, which people look up and Genie One uses in its answers.",
+        "pgs.p2": "Genie One is the simplified Databricks interface for business users, who work with data without dealing with technical concepts such as queries and notebooks. Pages entered Beta in August 2026 and became generally available (GA) in November 2026.",
+        "pgs.p3": "The Page is not the table wiki: the wiki documents a single table, and the Page defines a concept, which spans one or more assets. It is part of Unity Ontology, as modeled knowledge, which prevails over learned knowledge when the two diverge.",
+        "pgs.h1": "A Page defines a concept, and the wiki documents a table",
+        "pgs.p4": "A Page is the official, governed definition of a business concept: a term, an entity or an acronym. It lives on the Discover page, the Databricks data showcase organized by domain. Each Page belongs to a domain, the layer that groups data assets by business area, such as Sales or Finance.",
+        "pgs.p5": "The wiki, in Beta, documents a single table: its meaning, intended use and sources, right in Catalog Explorer, the Databricks screen for exploring tables and schemas. The comment, in turn, is a metadata field on any Unity Catalog object or table column.",
+        "pgs.t1": "<thead><tr><th></th><th>Page</th><th>Wiki</th><th>Comment</th></tr></thead><tbody><tr><td>What it describes</td><td>A business concept, which spans one or more assets</td><td>One table</td><td>A Unity Catalog object or a column</td></tr><tr><td>Where it lives</td><td>In a domain or subdomain of the Discover page</td><td>On the table itself, in Catalog Explorer</td><td>On the object itself, as a metadata field</td></tr><tr><td>Who reads it</td><td>Anyone with access to the domain (published Pages)</td><td>Anyone who can view the table’s metadata</td><td>Anyone with <code>BROWSE</code> on the object</td></tr></tbody>",
+        "pgs.p6": "The Page is a concept; the wiki is a table. The Unity Catalog wiki has a post of its own.",
+        "pgs.h2": "The Page is part of Unity Ontology, as modeled knowledge",
+        "pgs.p7": "Unity Ontology is the unified context layer for a company’s AI agents, which all get the same map of the business, under Unity Catalog permissions. It brings together two kinds of knowledge: modeled, which people define and govern, and learned, which is built and kept current automatically from assets and usage, such as dashboards and SQL queries.",
+        "pgs.p8": "Pages sit in modeled knowledge, next to metric views (SQL objects that define and govern KPIs), domains and certification. When modeled and learned knowledge diverge, modeled knowledge wins.",
+        "pgs.p9": "Genie One prioritizes the Page over learned knowledge and cites it in the answer, so the user can open the definition. A published Page applies to all conversations; a draft, only to the owner’s conversations.",
+        "pgs.p10": "Other agents, including those built outside Databricks, read Pages and save draft Pages through the MCP tools (Model Context Protocol, the standard that connects AI agents to external sources), always with the caller’s permissions. Unity Ontology as a whole has a post of its own; here, the focus is only on the Page.",
+        "pgs.h3": "A Page has a domain, an owner, synonyms and sources",
+        "pgs.p11": "Each Page has the fields below. The names stay in English, as in the documentation:",
+        "pgs.t2": "<thead><tr><th>Field</th><th>What it is for</th></tr></thead><tbody><tr><td>Domain</td><td>Domain or subdomain the Page belongs to</td></tr><tr><td>Owner</td><td>Person responsible for the Page (the creator, by default)</td></tr><tr><td>Synonyms</td><td>Other names for the concept</td></tr><tr><td>Description</td><td>Short summary of the concept</td></tr><tr><td>Page body</td><td>Free text, with links, images, tables and mentions of Unity Catalog and workspace assets with <code>@</code></td></tr><tr><td>Related assets</td><td>Workspace and Unity Catalog objects connected to the concept, such as parent and child Pages, dependent metrics and associated tables</td></tr><tr><td>Sources</td><td>Databricks and external assets, and links, where the Page content comes from</td></tr></tbody>",
+        "pgs.p12": "Related assets and Sources accept the same asset on the same Page. Every Page belongs to a domain or subdomain, so creating Pages requires at least one domain.",
+        "pgs.h4": "At Bricks, net revenue and active customer become two Pages",
+        "pgs.p13": "The scenario is fictitious: Bricks has stores in São Paulo, Minas Gerais and Paraná, and the orders are in <code>varejo.vendas.pedidos</code>. The calculation rule is in the metric view <code>varejo.vendas.metricas_vendas</code>, and both Pages are in the Varejo domain, Vendas subdomain:",
+        "pgs.t3": "<thead><tr><th>Field</th><th>Net Revenue</th><th>Active Customer</th></tr></thead><tbody><tr><td>Synonyms</td><td>revenue, net billing, net sales</td><td>recurring customer, active base</td></tr><tr><td>Description</td><td>Amount sold after discounts and returns, without canceled orders</td><td>Customer with at least one order in the last 90 days</td></tr><tr><td>Page body</td><td>The rule, the area that approved it and the difference from “gross billing”</td><td>The 90-day window, and that a registration without a purchase does not count</td></tr><tr><td>Related assets</td><td>Metric view <code>metricas_vendas</code> and table <code>pedidos</code></td><td>Metric view <code>metricas_vendas</code></td></tr><tr><td>Sources</td><td>Bricks sales policy (link)</td><td>Bricks sales policy (link)</td></tr></tbody>",
+        "pgs.p14": "To create each one, the path is <strong>Discover</strong>, <strong>Pages</strong> and <strong>Create page</strong>, with the Vendas subdomain. <strong>Save as draft</strong> keeps the draft; whoever has <code>MANAGE PAGES</code> or is a curator (who creates and manages domains) publishes with <strong>Publish</strong>.",
+        "pgs.p15": "If the terms are already documented elsewhere, Genie Code, the Databricks AI assistant for developers, creates the Pages in bulk from those documents. It extracts the terms, removes duplicates and flags conflicts and low-confidence terms for review. After the review, it creates all the Pages at once, as drafts.",
+        "pgs.h5": "Who creates, who publishes and who certifies",
+        "pgs.p16": "A Page inherits access from its domain or subdomain: anyone who can access the domain reads its published Pages, and there is no direct permission on a Page. What each person can do depends on their persona:",
+        "pgs.l1": "<li><strong>Consumer.</strong> Reads, comments on and suggests edits to published Pages, and creates drafts, which only a Page manager or a curator publishes.</li><li><strong>Page owner.</strong> Whoever creates the draft, and edits their own drafts. When a Page manager or a curator publishes a consumer’s draft, the consumer can no longer edit it, but stays in the Owner field as the point of contact.</li><li><strong>Page manager.</strong> Edits, publishes, unpublishes and deletes Pages, accepts or rejects suggestions and changes the owner, in the scope where they hold <code>MANAGE PAGES</code>: account, domain or subdomain.</li><li><strong>Curator.</strong> Does everything a Page manager does in the domains where they hold <code>MANAGE DISCOVER</code> (at the account level) or <code>MANAGE DOMAIN</code>, and also certifies and deprecates Pages. Account admins and workspace admins already act as curators.</li>",
+        "pgs.p17": "Certifying a Page marks the definition as authoritative and trusted; deprecating it warns that the content is outdated. Pages use the same system tag as other assets, <code>system.certification_status</code>, and the icon appears next to the Page name.",
+        "pgs.h6": "Pages have a REST API and show up in the audit log",
+        "pgs.p18": "The Pages REST API creates, reads, updates, deletes and lists Pages, with the same permissions as the interface. The documentation points to it for those who maintain many Pages and want to manage them as code and automate updates. Listing requires curator permissions for the scope of the request, and authentication uses a personal access token or OAuth.",
+        "pgs.p19": "Admins track Page events in the audit log system table, <code>system.access.audit</code>, at the account level, under the <code>pages</code> service. The query below lists the changes from the last 30 days:",
+        "pgs.see": "What you should see",
+        "pgs.p20": "The result below is what the documentation describes:",
+        "pgs.l2": "<li>In the audit query, one row per event. <code>createPage</code> brings the name and the state, without <code>page_id</code>; <code>updatePage</code> brings all three; <code>deletePage</code> and <code>createPageAssetLink</code> bring only <code>page_id</code>, among these columns.</li><li>In Genie One, the answer about net revenue citing the Net Revenue Page, once it is published. Before that, as a draft, the Page only enters the owner’s conversations.</li><li>In the Pages list on the Discover page, only published Pages, until you click <strong>Show drafts</strong>.</li><li>After certification, the certified icon next to the Page name.</li>",
+        "pgs.att": "Points of attention",
+        "pgs.l3": "<li><strong>By default, all account users publish Pages.</strong> <code>MANAGE PAGES</code> goes to All account users on every domain, including new ones. To limit it, a curator revokes the grant from All account users on the domain and grants it to specific users, groups or service principals (identities used by automations).</li><li><strong>In Ontology Manager, Genie Code deletes without asking for confirmation.</strong> In Ontology Manager, the Ontology tab of the Discover page, Genie Code makes changes without a separate confirmation, including deleting domains and their Pages. These changes cannot be undone.</li><li><strong>No personal or sensitive data in Pages.</strong> Pages are encrypted with Databricks-managed keys, without support for customer-managed keys (CMK). Since Pages are an account-level feature, their data may be replicated globally, so names, descriptions, synonyms and body text must not carry personal, regulated or sensitive data.</li><li><strong>With the compliance security profile, not every compliance standard accepts Pages.</strong> With this profile, which turns on compliance controls in the workspace, Pages only work with no standard selected or with HIPAA, PCI-DSS, C5, TISAX or HITRUST. With any other standard, the workspace cannot use Pages.</li>",
+        "pgs.not": "When not to use it",
+        "pgs.l4": "<li><strong>To document a table.</strong> That is what the wiki is for, on the table itself.</li><li><strong>To calculate a KPI.</strong> The calculation rule belongs in a metric view: the documentation recommends defining critical KPIs as metric views, and business concepts in Pages.</li><li><strong>For every business term.</strong> The recommendation is to model the critical concepts, which must be right, and let Unity Ontology learn the rest.</li>",
+        "pgs.tl1": "GA since November 2026, the Page is the official definition of a business concept, in a domain of the Discover page. The wiki documents a table, and the comment is a metadata field.",
+        "pgs.tl2": "The Page is part of the modeled knowledge in Unity Ontology, which prevails over learned knowledge; Genie One prioritizes the Page and cites it in the answer.",
+        "pgs.tl3": "By default, all account users hold <code>MANAGE PAGES</code> on every domain and publish Pages; a curator restricts this per domain.",
+        "pgs.src": "Official sources",
+        "pgs.ref1": "August 2026 release notes: Pages in Beta",
+        "pgs.ref2": "November 2026 release notes: Pages in GA"
+      },
+      es: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Vista previa R19, no publicado",
+        "previa.lista": "Todas las vistas previas",
+        "post.pgs.t": "Pages de Unity Catalog: Una Definición Oficial por Concepto",
+        // prévia: fim
+        "pgs.title": "Pages de Unity Catalog: Una Definición Oficial por Concepto — CodaFy",
+        "pgs.desc": "Defines un término del negocio una vez, en el dominio, y Genie One cita esa definición. No es la wiki de la tabla: es conocimiento modelado de Unity Ontology.",
+        "post.pgs.d": "Defines un término del negocio una vez, en el dominio, y Genie One cita esa definición. No es la wiki de la tabla: es conocimiento modelado de Unity Ontology.",
+        "pgs.time": "7 min de lectura",
+        "pgs.p1": "En Bricks, una cadena ficticia de supermercados, “ingresos netos” tiene un cálculo en finanzas y otro en ventas. La Page es el lugar de Unity Catalog para la definición oficial de ese término, que las personas consultan y Genie One usa en sus respuestas.",
+        "pgs.p2": "Genie One es la interfaz simplificada de Databricks para el usuario de negocio, que trabaja con los datos sin lidiar con conceptos técnicos como consultas y notebooks. Las Pages entraron en Beta en agosto de 2026 y quedaron disponibles para todos (GA) en noviembre de 2026.",
+        "pgs.p3": "La Page no es la wiki de la tabla: la wiki documenta una sola tabla, y la Page define un concepto, que abarca uno o más activos. Forma parte de Unity Ontology, como conocimiento modelado, que prevalece sobre el conocimiento aprendido cuando los dos divergen.",
+        "pgs.h1": "La Page define un concepto, y la wiki documenta una tabla",
+        "pgs.p4": "Una Page es la definición oficial y gobernada de un concepto del negocio: un término, una entidad o una sigla. Vive en la página Discover, la vitrina de datos de Databricks organizada por dominio. Cada Page pertenece a un dominio, la capa que agrupa los activos de datos por área del negocio, como Ventas o Finanzas.",
+        "pgs.p5": "La wiki, en Beta, documenta una sola tabla: su significado, el uso previsto y las fuentes, directamente en Catalog Explorer, la pantalla de Databricks para explorar tablas y esquemas. El comentario, a su vez, es un campo de metadatos de cualquier objeto de Unity Catalog o de una columna de tabla.",
+        "pgs.t1": "<thead><tr><th></th><th>Page</th><th>Wiki</th><th>Comentario</th></tr></thead><tbody><tr><td>Qué describe</td><td>Un concepto del negocio, que abarca uno o más activos</td><td>Una tabla</td><td>Un objeto de Unity Catalog o una columna</td></tr><tr><td>Dónde vive</td><td>En un dominio o subdominio de la página Discover</td><td>En la propia tabla, en Catalog Explorer</td><td>En el propio objeto, como campo de metadatos</td></tr><tr><td>Quién lo lee</td><td>Quien tiene acceso al dominio (Pages publicadas)</td><td>Quien puede ver los metadatos de la tabla</td><td>Quien tiene <code>BROWSE</code> en el objeto</td></tr></tbody>",
+        "pgs.p6": "La Page es concepto; la wiki es tabla. La wiki de Unity Catalog tiene un post propio.",
+        "pgs.h2": "La Page forma parte de Unity Ontology, como conocimiento modelado",
+        "pgs.p7": "Unity Ontology es la capa de contexto unificada para los agentes de IA de la empresa, que reciben todos el mismo mapa del negocio, bajo los permisos de Unity Catalog. Reúne dos tipos de conocimiento: el modelado, que las personas definen y gobiernan, y el aprendido, que se arma y se actualiza solo a partir de los activos y del uso, como dashboards y consultas SQL.",
+        "pgs.p8": "Las Pages están en el conocimiento modelado, junto a las metric views (objetos SQL que definen y gobiernan los KPIs), los dominios y la certificación. Cuando el modelado y el aprendido divergen, vale el modelado.",
+        "pgs.p9": "Genie One prioriza la Page sobre el conocimiento aprendido y la cita en la respuesta, para que el usuario abra la definición. Una Page publicada vale en todas las conversaciones; un borrador, solo en las conversaciones del dueño.",
+        "pgs.p10": "Otros agentes, incluso los creados fuera de Databricks, leen las Pages y guardan borradores de Page mediante las herramientas MCP (Model Context Protocol, el estándar que conecta agentes de IA con fuentes externas), siempre con los permisos de quien llama. Unity Ontology en su conjunto tiene un post propio; aquí, el foco está solo en la Page.",
+        "pgs.h3": "Una Page tiene dominio, dueño, sinónimos y fuentes",
+        "pgs.p11": "Cada Page tiene los campos de abajo. Los nombres quedan en inglés, como en la documentación:",
+        "pgs.t2": "<thead><tr><th>Campo</th><th>Para qué sirve</th></tr></thead><tbody><tr><td>Domain</td><td>Dominio o subdominio al que pertenece la Page</td></tr><tr><td>Owner</td><td>Responsable de la Page (quien la crea, por defecto)</td></tr><tr><td>Synonyms</td><td>Otros nombres del concepto</td></tr><tr><td>Description</td><td>Resumen corto del concepto</td></tr><tr><td>Page body</td><td>Texto libre, con enlaces, imágenes, tablas y menciones a activos de Unity Catalog y del workspace con <code>@</code></td></tr><tr><td>Related assets</td><td>Objetos del workspace y de Unity Catalog ligados al concepto, como Pages padre e hijas, métricas dependientes y tablas asociadas</td></tr><tr><td>Sources</td><td>Activos de Databricks y externos, y enlaces, de donde viene el contenido de la Page</td></tr></tbody>",
+        "pgs.p12": "Related assets y Sources aceptan el mismo activo en la misma Page. Toda Page pertenece a un dominio o subdominio; por eso, crear Pages exige al menos un dominio.",
+        "pgs.h4": "En Bricks, ingresos netos y cliente activo se vuelven dos Pages",
+        "pgs.p13": "El escenario es ficticio: Bricks tiene tiendas en São Paulo, Minas Gerais y Paraná, y los pedidos están en <code>varejo.vendas.pedidos</code>. La regla de cálculo está en la metric view <code>varejo.vendas.metricas_vendas</code>, y las dos Pages quedan en el dominio Varejo, subdominio Vendas:",
+        "pgs.t3": "<thead><tr><th>Campo</th><th>Ingresos Netos</th><th>Cliente Activo</th></tr></thead><tbody><tr><td>Synonyms</td><td>ingresos, facturación neta, venta neta</td><td>cliente recurrente, base activa</td></tr><tr><td>Description</td><td>Monto vendido después de descuentos y devoluciones, sin pedidos cancelados</td><td>Cliente con al menos un pedido en los últimos 90 días</td></tr><tr><td>Page body</td><td>La regla, el área que la aprobó y la diferencia con “facturación bruta”</td><td>La ventana de 90 días, y que un registro sin compra no cuenta</td></tr><tr><td>Related assets</td><td>Metric view <code>metricas_vendas</code> y tabla <code>pedidos</code></td><td>Metric view <code>metricas_vendas</code></td></tr><tr><td>Sources</td><td>Política comercial de Bricks (enlace)</td><td>Política comercial de Bricks (enlace)</td></tr></tbody>",
+        "pgs.p14": "Para crear cada una, el camino es <strong>Discover</strong>, <strong>Pages</strong> y <strong>Create page</strong>, con el subdominio Vendas. <strong>Save as draft</strong> guarda el borrador; quien tiene <code>MANAGE PAGES</code> o es curador (quien crea y gestiona los dominios) publica con <strong>Publish</strong>.",
+        "pgs.p15": "Si los términos ya están documentados en otro lugar, Genie Code, el asistente de IA de Databricks para quien desarrolla, crea las Pages en lote a partir de esos documentos. Extrae los términos, quita los duplicados y marca conflictos y términos de baja confianza para revisión. Después de la revisión, crea todas las Pages de una vez, como borrador.",
+        "pgs.h5": "Quién crea, quién publica y quién certifica",
+        "pgs.p16": "La Page hereda el acceso del dominio o subdominio: quien accede al dominio lee las Pages publicadas, y no hay permiso directo en la Page. Lo que cada persona hace depende de su rol:",
+        "pgs.l1": "<li><strong>Consumer.</strong> Lee, comenta y sugiere ediciones en las Pages publicadas, y crea borradores, que solo un Page manager o un curador publica.</li><li><strong>Page owner.</strong> Quien crea el borrador, y edita sus propios borradores. Cuando un Page manager o un curador publica el borrador de un consumer, este ya no lo edita, pero sigue en el campo Owner como contacto.</li><li><strong>Page manager.</strong> Edita, publica, despublica y elimina Pages, acepta o rechaza sugerencias y cambia el dueño, en el alcance donde tiene <code>MANAGE PAGES</code>: cuenta, dominio o subdominio.</li><li><strong>Curator.</strong> Hace todo lo que hace el Page manager en los dominios donde tiene <code>MANAGE DISCOVER</code> (a nivel de cuenta) o <code>MANAGE DOMAIN</code>, y además certifica y depreca Pages. Los admins de la cuenta y del workspace ya actúan como curadores.</li>",
+        "pgs.p17": "Certificar una Page marca la definición como oficial y confiable; deprecarla avisa que el contenido está desactualizado. La Page usa la misma etiqueta de sistema que los otros activos, <code>system.certification_status</code>, y el ícono aparece junto al nombre.",
+        "pgs.h6": "Las Pages tienen API REST y entran en el log de auditoría",
+        "pgs.p18": "La API REST de las Pages crea, lee, actualiza, elimina y lista Pages, con los mismos permisos de la interfaz. La documentación la indica para quien mantiene muchas Pages y quiere gestionarlas como código y automatizar las actualizaciones. Listar exige permiso de curador en el alcance de la solicitud, y la autenticación es por token de acceso personal u OAuth.",
+        "pgs.p19": "Los admins siguen los eventos de las Pages en la tabla de sistema del log de auditoría, <code>system.access.audit</code>, a nivel de cuenta, con el servicio <code>pages</code>. La consulta de abajo lista los cambios de los últimos 30 días:",
+        "pgs.see": "Lo que debes ver",
+        "pgs.p20": "El resultado de abajo es lo que describe la documentación:",
+        "pgs.l2": "<li>En la consulta de auditoría, una fila por evento. <code>createPage</code> trae el nombre y el estado, sin <code>page_id</code>; <code>updatePage</code> trae los tres; <code>deletePage</code> y <code>createPageAssetLink</code> traen solo <code>page_id</code>, entre estas columnas.</li><li>En Genie One, la respuesta sobre ingresos netos citando la Page Ingresos Netos, después de publicada. Antes, como borrador, la Page solo entra en las conversaciones del dueño.</li><li>En la lista de Pages de la página Discover, solo las publicadas, hasta hacer clic en <strong>Show drafts</strong>.</li><li>Después de la certificación, el ícono de certificada junto al nombre de la Page.</li>",
+        "pgs.att": "Puntos de atención",
+        "pgs.l3": "<li><strong>Por defecto, todos los usuarios de la cuenta publican Pages.</strong> <code>MANAGE PAGES</code> va a All account users en todos los dominios, incluidos los nuevos. Para limitarlo, un curador revoca el permiso de All account users en el dominio y lo otorga a usuarios, grupos o service principals (identidades que usan las automatizaciones) específicos.</li><li><strong>En Ontology Manager, Genie Code elimina sin pedir confirmación.</strong> En Ontology Manager, la pestaña Ontology de la página Discover, Genie Code hace cambios sin una confirmación aparte, incluso eliminar dominios y sus Pages. Esos cambios no se pueden deshacer.</li><li><strong>Nada de datos personales o sensibles en las Pages.</strong> Las Pages se cifran con claves administradas por Databricks, sin soporte a claves administradas por el cliente (CMK). Como las Pages son un recurso de la cuenta, sus datos pueden replicarse globalmente; por eso, nombres, descripciones, sinónimos y cuerpo no deben llevar datos personales, regulados o sensibles.</li><li><strong>Con el compliance security profile, no todo estándar de cumplimiento acepta Pages.</strong> Con este perfil, que activa los controles de cumplimiento en el workspace, las Pages solo funcionan sin estándar seleccionado o con HIPAA, PCI-DSS, C5, TISAX o HITRUST. Con cualquier otro estándar, el workspace no puede usar Pages.</li>",
+        "pgs.not": "Cuándo no usarlo",
+        "pgs.l4": "<li><strong>Para documentar una tabla.</strong> Para eso existe la wiki, en la propia tabla.</li><li><strong>Para calcular un KPI.</strong> La regla de cálculo va en una metric view: la documentación recomienda definir los KPIs críticos como metric views, y los conceptos del negocio en Pages.</li><li><strong>Para todo término del negocio.</strong> La recomendación es modelar los conceptos críticos, que deben estar correctos, y dejar que Unity Ontology aprenda el resto.</li>",
+        "pgs.tl1": "En GA desde noviembre de 2026, la Page es la definición oficial de un concepto del negocio, en un dominio de la página Discover. La wiki documenta una tabla, y el comentario es un campo de metadatos.",
+        "pgs.tl2": "La Page forma parte del conocimiento modelado de Unity Ontology, que prevalece sobre el aprendido; Genie One prioriza la Page y la cita en la respuesta.",
+        "pgs.tl3": "Por defecto, todos los usuarios de la cuenta tienen <code>MANAGE PAGES</code> en todos los dominios y publican Pages; un curador lo restringe por dominio.",
+        "pgs.src": "Fuentes oficiales",
+        "pgs.ref1": "Notas de la versión de agosto de 2026: Pages en Beta",
+        "pgs.ref2": "Notas de la versión de noviembre de 2026: Pages en GA"
+      }
+    };
+  </script>
+  <script src="../../assets/js/theme.js"></script>
+  <script src="../../assets/js/i18n.js"></script>
+</head>
+<body>
+
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
+        <a href="../../index.html" data-i18n="nav.home">Home</a>
+        <a href="../../sobre.html" data-i18n="nav.about">Sobre</a>
+        <a href="../../blog.html" aria-current="page">Blog</a>
+      </nav>
+      <div class="header-tools">
+        <button class="theme-btn" type="button" aria-pressed="false" aria-label="Modo escuro" title="Modo escuro" data-theme-toggle data-i18n-attr="aria-label:ui.theme;title:ui.theme">
+          <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a7 7 0 0 0 9.7 9.7Z"/></svg>
+          <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5L7 7M17 17l1.5 1.5M5.5 18.5L7 17M17 7l1.5-1.5"/></svg>
+        </button>
+        <div class="lang" data-lang-menu>
+          <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
+            <img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+            <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+          </button>
+          <ul class="lang-list" id="lang-list" role="menu" hidden>
+            <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+            <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="../../assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+            <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="../../assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+          </ul>
+        </div>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <article>
+      <header class="article-head">
+        <div class="wrap">
+          <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+          <p class="notice previa-faixa" role="note"><span data-i18n="previa.faixa">Prévia R19, não publicado</span><a href="index.html" data-i18n="previa.lista">Todas as prévias</a></p>
+          <!-- prévia: fim -->
+          <nav class="crumbs reveal" aria-label="Trilha" data-i18n-attr="aria-label:art.crumbs"><a href="../../blog.html">← Blog</a></nav>
+          <h1 class="reveal" data-i18n="post.pgs.t">Pages do Unity Catalog: Uma Definição Oficial por Conceito</h1>
+          <div class="byline reveal">
+            <img class="avatar" src="../../assets/img/editor-96.jpg" alt="" width="42" height="42">
+            <div>
+              <strong>Jean Martins</strong>
+              <span><time datetime="2026-12-20">20 dez 2026</time> · <span data-i18n="pgs.time">7 min de leitura</span></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="wrap prose-wrap">
+        <div class="prose">
+          <p data-i18n="pgs.p1">Na Bricks, uma rede fictícia de supermercados, “receita líquida” tem uma conta no financeiro e outra no comercial. A Page é o lugar do Unity Catalog para a definição oficial desse termo, que as pessoas consultam e o Genie One usa nas respostas.</p>
+
+          <p data-i18n="pgs.p2">O Genie One é a interface simplificada do Databricks para o usuário de negócio, que trabalha com os dados sem lidar com conceitos técnicos como consultas e notebooks. As Pages entraram em Beta em agosto de 2026 e ficaram disponíveis para todos (GA) em novembro de 2026.</p>
+
+          <p data-i18n="pgs.p3">A Page não é a wiki da tabela: a wiki documenta uma tabela só, e a Page define um conceito, que abrange um ou mais ativos. Ela faz parte da Unity Ontology, como conhecimento modelado, que prevalece sobre o conhecimento aprendido quando os dois divergem.</p>
+
+          <h2 data-i18n="pgs.h1">A Page define um conceito, e a wiki documenta uma tabela</h2>
+
+          <p data-i18n="pgs.p4">Uma Page é a definição oficial e governada de um conceito do negócio: um termo, uma entidade ou uma sigla. Ela fica na página Discover, a vitrine de dados do Databricks organizada por domínio. Cada Page pertence a um domínio, a camada que agrupa os ativos de dados por área do negócio, como Vendas ou Finanças.</p>
+
+          <p data-i18n="pgs.p5">A wiki, em Beta, documenta uma tabela só: o significado, o uso previsto e as fontes, direto no Catalog Explorer, a tela do Databricks para explorar tabelas e schemas. Já o comentário é um campo de metadado de qualquer objeto do Unity Catalog ou de uma coluna de tabela.</p>
+
+          <div class="table-scroll"><table data-i18n="pgs.t1"><thead><tr><th></th><th>Page</th><th>Wiki</th><th>Comentário</th></tr></thead><tbody><tr><td>O que descreve</td><td>Um conceito do negócio, que abrange um ou mais ativos</td><td>Uma tabela</td><td>Um objeto do Unity Catalog ou uma coluna</td></tr><tr><td>Onde fica</td><td>Num domínio ou subdomínio da página Discover</td><td>Na própria tabela, no Catalog Explorer</td><td>No próprio objeto, como campo de metadado</td></tr><tr><td>Quem lê</td><td>Quem tem acesso ao domínio (Pages publicadas)</td><td>Quem pode ver os metadados da tabela</td><td>Quem tem <code>BROWSE</code> no objeto</td></tr></tbody></table></div>
+
+          <p data-i18n="pgs.p6">A Page é conceito; a wiki é tabela. A wiki do Unity Catalog tem um post próprio.</p>
+
+          <h2 data-i18n="pgs.h2">A Page faz parte da Unity Ontology, como conhecimento modelado</h2>
+
+          <p data-i18n="pgs.p7">A Unity Ontology é a camada de contexto unificada para os agentes de IA da empresa, que recebem todos o mesmo mapa do negócio, sob as permissões do Unity Catalog. Ela junta dois tipos de conhecimento: o modelado, que as pessoas definem e governam, e o aprendido, que se monta e se atualiza sozinho a partir dos ativos e do uso, como dashboards e consultas SQL.</p>
+
+          <p data-i18n="pgs.p8">As Pages ficam no conhecimento modelado, ao lado das metric views (objetos SQL que definem e governam os KPIs), dos domínios e da certificação. Quando o modelado e o aprendido divergem, vale o modelado.</p>
+
+          <p data-i18n="pgs.p9">O Genie One prioriza a Page sobre o conhecimento aprendido e a cita na resposta, para o usuário abrir a definição. Uma Page publicada vale em todas as conversas; um rascunho, só nas conversas do dono.</p>
+
+          <p data-i18n="pgs.p10">Outros agentes, inclusive os criados fora do Databricks, leem as Pages e salvam rascunhos de Page pelas ferramentas MCP (Model Context Protocol, o padrão que liga agentes de IA a fontes externas), sempre com as permissões de quem chama. A Unity Ontology como um todo tem um post próprio; aqui, o foco fica só na Page.</p>
+
+          <h2 data-i18n="pgs.h3">Uma Page tem domínio, dono, sinônimos e fontes</h2>
+
+          <p data-i18n="pgs.p11">Cada Page tem os campos abaixo. Os nomes ficam em inglês, como na documentação:</p>
+
+          <div class="table-scroll"><table data-i18n="pgs.t2"><thead><tr><th>Campo</th><th>Para que serve</th></tr></thead><tbody><tr><td>Domain</td><td>Domínio ou subdomínio ao qual a Page pertence</td></tr><tr><td>Owner</td><td>Responsável pela Page (quem cria, por padrão)</td></tr><tr><td>Synonyms</td><td>Outros nomes do conceito</td></tr><tr><td>Description</td><td>Resumo curto do conceito</td></tr><tr><td>Page body</td><td>Texto livre, com links, imagens, tabelas e menção a ativos do Unity Catalog e do workspace com <code>@</code></td></tr><tr><td>Related assets</td><td>Objetos do workspace e do Unity Catalog ligados ao conceito, como Pages pai e filhas, métricas dependentes e tabelas associadas</td></tr><tr><td>Sources</td><td>Ativos do Databricks e externos, e links, de onde vem o conteúdo da Page</td></tr></tbody></table></div>
+
+          <p data-i18n="pgs.p12">Related assets e Sources aceitam o mesmo ativo na mesma Page. Toda Page pertence a um domínio ou subdomínio; por isso, criar Pages exige ao menos um domínio.</p>
+
+          <h2 data-i18n="pgs.h4">Na Bricks, receita líquida e cliente ativo viram duas Pages</h2>
+
+          <p data-i18n="pgs.p13">O cenário é fictício: a Bricks tem lojas em São Paulo, Minas Gerais e Paraná, e os pedidos ficam em <code>varejo.vendas.pedidos</code>. A regra de cálculo está na metric view <code>varejo.vendas.metricas_vendas</code>, e as duas Pages ficam no domínio Varejo, subdomínio Vendas:</p>
+
+          <div class="table-scroll"><table data-i18n="pgs.t3"><thead><tr><th>Campo</th><th>Receita Líquida</th><th>Cliente Ativo</th></tr></thead><tbody><tr><td>Synonyms</td><td>receita, faturamento líquido, venda líquida</td><td>cliente recorrente, base ativa</td></tr><tr><td>Description</td><td>Valor vendido depois de descontos e devoluções, sem pedidos cancelados</td><td>Cliente com ao menos um pedido nos últimos 90 dias</td></tr><tr><td>Page body</td><td>A regra, a área que a aprovou e a diferença para “faturamento bruto”</td><td>A janela de 90 dias, e que cadastro sem compra não conta</td></tr><tr><td>Related assets</td><td>Metric view <code>metricas_vendas</code> e tabela <code>pedidos</code></td><td>Metric view <code>metricas_vendas</code></td></tr><tr><td>Sources</td><td>Política comercial da Bricks (link)</td><td>Política comercial da Bricks (link)</td></tr></tbody></table></div>
+
+          <p data-i18n="pgs.p14">Para criar cada uma, o caminho é <strong>Discover</strong>, <strong>Pages</strong> e <strong>Create page</strong>, com o subdomínio Vendas. <strong>Save as draft</strong> guarda o rascunho; quem tem <code>MANAGE PAGES</code> ou é curador (quem cria e gerencia os domínios) publica com <strong>Publish</strong>.</p>
+
+          <p data-i18n="pgs.p15">Se os termos já estão documentados em outro lugar, a Genie Code, o assistente de IA do Databricks para quem desenvolve, cria as Pages em lote a partir desses documentos. Ela extrai os termos, tira as duplicatas e marca conflitos e termos de baixa confiança para revisão. Depois da revisão, cria todas as Pages de uma vez, como rascunho.</p>
+
+          <h2 data-i18n="pgs.h5">Quem cria, quem publica e quem certifica</h2>
+
+          <p data-i18n="pgs.p16">A Page herda o acesso do domínio ou subdomínio: quem acessa o domínio lê as Pages publicadas, e não há permissão direta na Page. O que cada pessoa faz depende do papel:</p>
+
+          <ol data-i18n="pgs.l1"><li><strong>Consumer.</strong> Lê, comenta e sugere edições nas Pages publicadas, e cria rascunhos, que só um Page manager ou um curador publica.</li><li><strong>Page owner.</strong> Quem cria o rascunho, e edita os próprios rascunhos. Quando um Page manager ou um curador publica o rascunho de um consumer, o consumer deixa de editá-lo, mas segue no campo Owner como contato.</li><li><strong>Page manager.</strong> Edita, publica, despublica e apaga Pages, aceita ou rejeita sugestões e troca o dono, no escopo em que tem <code>MANAGE PAGES</code>: conta, domínio ou subdomínio.</li><li><strong>Curator.</strong> Faz tudo o que o Page manager faz nos domínios em que tem <code>MANAGE DISCOVER</code> (no nível da conta) ou <code>MANAGE DOMAIN</code>, e ainda certifica e deprecia Pages. Os admins da conta e do workspace já agem como curadores.</li></ol>
+
+          <p data-i18n="pgs.p17">Certificar uma Page marca a definição como oficial e confiável; depreciar avisa que o conteúdo está desatualizado. A Page usa a mesma tag de sistema dos outros ativos, <code>system.certification_status</code>, e o ícone aparece ao lado do nome.</p>
+
+          <h2 data-i18n="pgs.h6">As Pages têm API REST e entram no log de auditoria</h2>
+
+          <p data-i18n="pgs.p18">A API REST das Pages cria, lê, atualiza, apaga e lista Pages, com as mesmas permissões da interface. A documentação a indica para quem mantém muitas Pages e quer gerenciá-las como código e automatizar as atualizações. Listar exige permissão de curador no escopo do pedido, e a autenticação é por token de acesso pessoal ou OAuth.</p>
+
+          <p data-i18n="pgs.p19">Os admins acompanham os eventos das Pages na tabela de sistema do log de auditoria, <code>system.access.audit</code>, no nível da conta, com o serviço <code>pages</code>. A consulta abaixo lista as mudanças dos últimos 30 dias:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">SELECT</span> event_time, user_identity.email, action_name,
+       request_params.page_id, request_params.name <span class="tok-k">AS</span> nome,
+       request_params.lifecycle_state <span class="tok-k">AS</span> estado
+<span class="tok-k">FROM</span> system.access.audit
+<span class="tok-k">WHERE</span> service_name = <span class="tok-s">'pages'</span>
+  <span class="tok-k">AND</span> action_name <span class="tok-k">IN</span> (<span class="tok-s">'createPage'</span>, <span class="tok-s">'updatePage'</span>, <span class="tok-s">'deletePage'</span>, <span class="tok-s">'createPageAssetLink'</span>)
+  <span class="tok-k">AND</span> event_date &gt;= current_date() - <span class="tok-f">30</span>
+<span class="tok-k">ORDER</span> <span class="tok-k">BY</span> event_time <span class="tok-k">DESC</span>;</code></pre>
+
+          <h2 data-i18n="pgs.see">O que você deve ver</h2>
+
+          <p data-i18n="pgs.p20">O resultado abaixo é o que a documentação descreve:</p>
+
+          <ol data-i18n="pgs.l2"><li>Na consulta de auditoria, uma linha por evento. <code>createPage</code> traz o nome e o estado, sem o <code>page_id</code>; <code>updatePage</code> traz os três; <code>deletePage</code> e <code>createPageAssetLink</code> trazem só o <code>page_id</code>, entre essas colunas.</li><li>No Genie One, a resposta sobre receita líquida citando a Page Receita Líquida, depois de publicada. Antes, como rascunho, a Page só entra nas conversas do dono.</li><li>Na lista de Pages da página Discover, só as publicadas, até clicar em <strong>Show drafts</strong>.</li><li>Depois da certificação, o ícone de certificada ao lado do nome da Page.</li></ol>
+
+          <h2 data-i18n="pgs.att">Pontos de atenção</h2>
+
+          <ol data-i18n="pgs.l3"><li><strong>Por padrão, todos os usuários da conta publicam Pages.</strong> O <code>MANAGE PAGES</code> vai para All account users em todos os domínios, inclusive nos novos. Para limitar, um curador revoga a permissão de All account users no domínio e a concede a usuários, grupos ou service principals (identidades usadas por automações) específicos.</li><li><strong>No Ontology Manager, a Genie Code apaga sem pedir confirmação.</strong> No Ontology Manager, a aba Ontology da página Discover, a Genie Code faz mudanças sem uma confirmação à parte, inclusive apagar domínios e as Pages deles. Essas mudanças não têm como ser desfeitas.</li><li><strong>Nada de dado pessoal ou sensível nas Pages.</strong> As Pages são criptografadas com chaves gerenciadas pelo Databricks, sem suporte a chaves gerenciadas pelo cliente (CMK). Como as Pages são um recurso da conta, os dados delas podem ser replicados globalmente; por isso, nomes, descrições, sinônimos e corpo não devem levar dados pessoais, regulados ou sensíveis.</li><li><strong>Com o compliance security profile, nem todo padrão de conformidade aceita Pages.</strong> Com esse perfil, que liga os controles de conformidade no workspace, as Pages só funcionam sem padrão selecionado ou com HIPAA, PCI-DSS, C5, TISAX ou HITRUST. Com qualquer outro padrão, o workspace não usa Pages.</li></ol>
+
+          <h2 data-i18n="pgs.not">Quando não usar</h2>
+
+          <ol data-i18n="pgs.l4"><li><strong>Para documentar uma tabela.</strong> Para isso existe a wiki, na própria tabela.</li><li><strong>Para calcular um KPI.</strong> A regra de cálculo fica numa metric view: a documentação recomenda definir os KPIs críticos como metric views, e os conceitos do negócio em Pages.</li><li><strong>Para todo termo do negócio.</strong> A recomendação é modelar os conceitos críticos, que precisam estar certos, e deixar a Unity Ontology aprender o resto.</li></ol>
+
+          <h2><span data-i18n="art.sum">Resumo</span> <span class="h-aside">(<abbr class="tip" tabindex="0" data-tip="Do inglês “Too Long; Didn’t Read”: longo demais, não li. É o resumo para quem tem pressa." data-i18n-attr="data-tip:art.sum.tip">TL;DR</abbr>)</span></h2>
+
+          <div class="tldr">
+            <div data-i18n="pgs.tl1">Em GA desde novembro de 2026, a Page é a definição oficial de um conceito do negócio, num domínio da página Discover. A wiki documenta uma tabela, e o comentário é um campo de metadado.</div>
+            <div data-i18n="pgs.tl2">A Page faz parte do conhecimento modelado da Unity Ontology, que prevalece sobre o aprendido; o Genie One prioriza a Page e a cita na resposta.</div>
+            <div data-i18n="pgs.tl3">Por padrão, todos os usuários da conta têm <code>MANAGE PAGES</code> em todos os domínios e publicam Pages; um curador restringe isso por domínio.</div>
+          </div>
+
+          <h2 data-i18n="pgs.src">Fontes oficiais</h2>
+
+          <ul class="refs">
+            <li><a href="https://docs.databricks.com/aws/en/uc-semantics/pages" rel="noopener" target="_blank">Pages</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/august#define-business-concepts-with-pages-beta" rel="noopener" target="_blank" data-i18n="pgs.ref1">Release notes de agosto de 2026: Pages em Beta</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#pages-are-generally-available" rel="noopener" target="_blank" data-i18n="pgs.ref2">Release notes de novembro de 2026: Pages em GA</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/uc-semantics/wikis" rel="noopener" target="_blank">Unity Catalog wikis</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/comments/" rel="noopener" target="_blank">Add comments to data and AI assets</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/unity-ontology/" rel="noopener" target="_blank">Unity Ontology</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/uc-semantics/" rel="noopener" target="_blank">Unity Catalog semantics</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/unity-ontology/ontology-manager" rel="noopener" target="_blank">Ontology Manager</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/agents/mcp-tools/unity-ontology" rel="noopener" target="_blank">Unity Ontology MCP tools</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/certify-deprecate-data" rel="noopener" target="_blank">Flag data as certified or deprecated</a></li>
+            <li><a href="https://docs.databricks.com/api/knowledge/v1/page" rel="noopener" target="_blank">Pages REST API reference</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/admin/account-settings/audit-logs#pages" rel="noopener" target="_blank">Audit log reference</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/security/privacy/security-profile" rel="noopener" target="_blank">Compliance security profile</a></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../../assets/js/site.js" defer></script>
+</body>
+</html>
