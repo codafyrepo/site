@@ -36,6 +36,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../assets/css/style.css">
+  <script src="../../assets/js/theme.js"></script>
   <script>
     // Textos desta página em inglês e espanhol (o português fica no HTML), gerados por
     // _scripts/gerar-releases.py a partir do releases/releases.json. Não vão para o assets/js/i18n.js.
@@ -77,8 +78,8 @@
         "rel.r7.d": "Tag your Databricks queries by team, project and tool and answer who spent, who is slow and who failed, with ready-made SQL.",
         "rel.r8.t": "ai_parse_document: From PDF to Table with Incremental Jobs",
         "rel.r8.d": "Supplier invoices in PDF become a table with ai_parse_document, ai_extract and AI Function tasks, which process only the new files on each run.",
-        "rel.r9.t": "Unity Ontology and Pages: One Definition for Genie and Dashboard",
-        "rel.r9.d": "Each area calculates revenue its own way, but a Page in Unity Ontology gives Genie the same definition as the dashboard, governed in Unity Catalog.",
+        "rel.r9.t": "Unity Ontology: One KPI Definition for Genie and Dashboard",
+        "rel.r9.d": "Each area calculates revenue its own way, but Unity Ontology makes the modeled rule win over what Genie learned: certified metric view, domain and citations.",
         "rel.r10.t": "ai_forecast v2: Forecasting with Holidays and Campaigns in SQL",
         "rel.r10.d": "Do you keep a Python model just to forecast sales? ai_forecast v2 does it in a SQL query, with holidays, campaigns and confidence bands.",
         "rel.r11.t": "ai_decide: Ticket Triage with Probability in SQL",
@@ -94,7 +95,9 @@
         "rel.r16.t": "Multiple Triggers in Jobs, Finally!",
         "rel.r16.d": "You keep two identical jobs just to change the schedule at month close, but one job now takes up to five triggers: one for the routine, another for the close.",
         "rel.r17.t": "XML with Auto Loader, Natively",
-        "rel.r17.d": "You read partner XML with an external library or your own parser, but Databricks now reads XML natively: read_files and Auto Loader put each order in a row."
+        "rel.r17.d": "You read partner XML with an external library or your own parser, but Databricks now reads XML natively: read_files and Auto Loader put each order in a row.",
+        "rel.r18.t": "Unity Catalog Wikis: Business Context Right on the Table",
+        "rel.r18.d": "You document tables only in the comment, but the Unity Catalog wiki, in Beta, holds meaning, intended use and sources, and the team comments and suggests edits."
       },
       es: {
         "rel.title": "Vistas previas — CodaFy",
@@ -133,8 +136,8 @@
         "rel.r7.d": "Etiqueta las consultas de Databricks por equipo, proyecto y herramienta y responde quién gastó, quién está lento y quién falló, con SQL listo.",
         "rel.r8.t": "ai_parse_document: Del PDF a la Tabla con Jobs Incrementales",
         "rel.r8.d": "Las facturas de proveedores en PDF se vuelven tabla con ai_parse_document, ai_extract y AI Function tasks, que procesan solo los archivos nuevos en cada ejecución.",
-        "rel.r9.t": "Unity Ontology y Pages: Una Definición para Genie y Dashboard",
-        "rel.r9.d": "Cada área calcula los ingresos a su manera, pero una Page en Unity Ontology le da a Genie la misma definición del dashboard, gobernada en Unity Catalog.",
+        "rel.r9.t": "Unity Ontology: Una Definición de KPI para Genie y Dashboard",
+        "rel.r9.d": "Cada área calcula ingresos a su manera, pero Unity Ontology hace que la regla modelada gane a lo que Genie aprendió: metric view certificada, dominio y citas.",
         "rel.r10.t": "ai_forecast v2: Pronóstico con Feriados y Campañas en SQL",
         "rel.r10.d": "¿Mantienes un modelo en Python solo para pronosticar ventas? ai_forecast v2 lo hace en una consulta SQL, con feriados, campañas y bandas de confianza.",
         "rel.r11.t": "ai_decide: Triaje de Tickets con Probabilidad en SQL",
@@ -150,11 +153,12 @@
         "rel.r16.t": "¡Varios Disparadores en los Jobs, por Fin!",
         "rel.r16.d": "Mantienes dos jobs iguales solo por el horario del cierre de mes, pero un job ya acepta hasta cinco disparadores: uno para la rutina, otro para el cierre.",
         "rel.r17.t": "XML con Auto Loader de Forma Nativa",
-        "rel.r17.d": "Lees el XML del socio con una biblioteca externa o un parser propio, pero Databricks ya lee XML nativo: read_files y Auto Loader ponen cada pedido en una fila."
+        "rel.r17.d": "Lees el XML del socio con una biblioteca externa o un parser propio, pero Databricks ya lee XML nativo: read_files y Auto Loader ponen cada pedido en una fila.",
+        "rel.r18.t": "Unity Catalog Wikis: Contexto de Negocio en la Propia Tabla",
+        "rel.r18.d": "Documentas tablas solo en el comentario, pero la wiki de Unity Catalog (Beta) guarda significado, uso previsto y fuentes, y el equipo comenta y sugiere cambios."
       }
     };
   </script>
-  <script src="../../assets/js/theme.js"></script>
   <script src="../../assets/js/i18n.js"></script>
 </head>
 <body>
@@ -198,8 +202,8 @@
 
     <section class="wrap" style="padding-bottom:110px">
       <div class="blog-filter reveal" role="group" aria-label="Situação" data-i18n-attr="aria-label:rel.filtro">
-        <button class="chip" type="button" data-sit-filtro="todos" aria-pressed="true"><span data-i18n="rel.todos">Todos</span> <span class="rel-conta">15</span></button>
-        <button class="chip" type="button" data-sit-filtro="revisao" aria-pressed="false"><span data-i18n="rel.sit.revisao">Em revisão</span> <span class="rel-conta">10</span></button>
+        <button class="chip" type="button" data-sit-filtro="todos" aria-pressed="true"><span data-i18n="rel.todos">Todos</span> <span class="rel-conta">16</span></button>
+        <button class="chip" type="button" data-sit-filtro="revisao" aria-pressed="false"><span data-i18n="rel.sit.revisao">Em revisão</span> <span class="rel-conta">11</span></button>
         <button class="chip" type="button" data-sit-filtro="revisado" aria-pressed="false"><span data-i18n="rel.sit.revisado">Revisado</span> <span class="rel-conta">5</span></button>
         <button class="chip" type="button" data-sit-filtro="agendado" aria-pressed="false"><span data-i18n="rel.sit.agendado">Agendado</span> <span class="rel-conta">0</span></button>
       </div>
@@ -299,8 +303,8 @@
           <div class="body">
             <div class="rel-tags"><span class="rel-num">R9</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span></div>
             <div class="post-meta"><span data-i18n="rel.semdata">Sem data prevista</span><span class="sep"></span>6 min<span class="sep"></span>Databricks</div>
-            <h3><a class="rel-abrir" href="r9.html" data-i18n="rel.r9.t">Unity Ontology e Pages: Uma Definição para Genie e Dashboard</a></h3>
-            <p data-i18n="rel.r9.d">Cada área calcula receita do seu jeito, mas uma Page na Unity Ontology dá ao Genie a mesma definição do dashboard, governada no Unity Catalog.</p>
+            <h3><a class="rel-abrir" href="r9.html" data-i18n="rel.r9.t">Unity Ontology: Uma Definição de KPI para Genie e Dashboard</a></h3>
+            <p data-i18n="rel.r9.d">Cada área calcula receita do seu jeito, mas a Unity Ontology faz a regra modelada vencer o que o Genie aprendeu: metric view certificada, domínio e citações.</p>
             <div class="rel-acoes">
               <button class="btn btn-sm btn-ghost" type="button" data-pedido="publique a R9 amanhã às 9h" data-i18n="rel.copiar">Copiar pedido</button>
               <span class="rel-copiado" role="status" data-i18n="rel.copiado" hidden>Copiado</span>
@@ -417,6 +421,20 @@
               <button class="btn btn-sm btn-ghost" type="button" data-pedido="publique a R17 amanhã às 9h" data-i18n="rel.copiar">Copiar pedido</button>
               <span class="rel-copiado" role="status" data-i18n="rel.copiado" hidden>Copiado</span>
               <span class="rel-falhou" role="status" hidden><span data-i18n="rel.falhou">Não deu para copiar. Copie à mão:</span> <code>publique a R17 amanhã às 9h</code></span>
+            </div>
+          </div>
+        </article>
+        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-release="R18">
+          <div class="cover cover--uc-wikis" aria-hidden="true"></div>
+          <div class="body">
+            <div class="rel-tags"><span class="rel-num">R18</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span></div>
+            <div class="post-meta"><span data-i18n="rel.semdata">Sem data prevista</span><span class="sep"></span>7 min<span class="sep"></span>Databricks</div>
+            <h3><a class="rel-abrir" href="r18.html" data-i18n="rel.r18.t">Unity Catalog Wikis: Contexto de Negócio na Própria Tabela</a></h3>
+            <p data-i18n="rel.r18.d">Você documenta a tabela só no comentário, mas a wiki do Unity Catalog, em Beta, guarda significado, uso previsto e fontes, e o time comenta e sugere edições.</p>
+            <div class="rel-acoes">
+              <button class="btn btn-sm btn-ghost" type="button" data-pedido="publique a R18 amanhã às 9h" data-i18n="rel.copiar">Copiar pedido</button>
+              <span class="rel-copiado" role="status" data-i18n="rel.copiado" hidden>Copiado</span>
+              <span class="rel-falhou" role="status" hidden><span data-i18n="rel.falhou">Não deu para copiar. Copie à mão:</span> <code>publique a R18 amanhã às 9h</code></span>
             </div>
           </div>
         </article>

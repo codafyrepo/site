@@ -1,5 +1,5 @@
 {
-  "proximo_numero": 18,
+  "proximo_numero": 19,
   "releases": [
     {
       "numero": 3,
@@ -175,14 +175,14 @@
       "chave": "uop",
       "previa": "posts/r9.html",
       "titulo": {
-        "pt": "Unity Ontology e Pages: Uma Definição para Genie e Dashboard",
-        "en": "Unity Ontology and Pages: One Definition for Genie and Dashboard",
-        "es": "Unity Ontology y Pages: Una Definición para Genie y Dashboard"
+        "pt": "Unity Ontology: Uma Definição de KPI para Genie e Dashboard",
+        "en": "Unity Ontology: One KPI Definition for Genie and Dashboard",
+        "es": "Unity Ontology: Una Definición de KPI para Genie y Dashboard"
       },
       "descricao": {
-        "pt": "Cada área calcula receita do seu jeito, mas uma Page na Unity Ontology dá ao Genie a mesma definição do dashboard, governada no Unity Catalog.",
-        "en": "Each area calculates revenue its own way, but a Page in Unity Ontology gives Genie the same definition as the dashboard, governed in Unity Catalog.",
-        "es": "Cada área calcula los ingresos a su manera, pero una Page en Unity Ontology le da a Genie la misma definición del dashboard, gobernada en Unity Catalog."
+        "pt": "Cada área calcula receita do seu jeito, mas a Unity Ontology faz a regra modelada vencer o que o Genie aprendeu: metric view certificada, domínio e citações.",
+        "en": "Each area calculates revenue its own way, but Unity Ontology makes the modeled rule win over what Genie learned: certified metric view, domain and citations.",
+        "es": "Cada área calcula ingresos a su manera, pero Unity Ontology hace que la regla modelada gane a lo que Genie aprendió: metric view certificada, dominio y citas."
       },
       "categoria": "databricks",
       "capa": "cover--ontology",
@@ -416,6 +416,34 @@
         "es"
       ],
       "situacao": "revisado",
+      "data_prevista": null,
+      "leitura_min": 7,
+      "bloqueado": false,
+      "motivo_bloqueio": null
+    },
+    {
+      "numero": 18,
+      "slug": "unity-catalog-wikis",
+      "chave": "ucw",
+      "previa": "posts/r18.html",
+      "titulo": {
+        "pt": "Unity Catalog Wikis: Contexto de Negócio na Própria Tabela",
+        "en": "Unity Catalog Wikis: Business Context Right on the Table",
+        "es": "Unity Catalog Wikis: Contexto de Negocio en la Propia Tabla"
+      },
+      "descricao": {
+        "pt": "Você documenta a tabela só no comentário, mas a wiki do Unity Catalog, em Beta, guarda significado, uso previsto e fontes, e o time comenta e sugere edições.",
+        "en": "You document tables only in the comment, but the Unity Catalog wiki, in Beta, holds meaning, intended use and sources, and the team comments and suggests edits.",
+        "es": "Documentas tablas solo en el comentario, pero la wiki de Unity Catalog (Beta) guarda significado, uso previsto y fuentes, y el equipo comenta y sugiere cambios."
+      },
+      "categoria": "databricks",
+      "capa": "cover--uc-wikis",
+      "idiomas": [
+        "pt",
+        "en",
+        "es"
+      ],
+      "situacao": "em revisão",
       "data_prevista": null,
       "leitura_min": 7,
       "bloqueado": false,

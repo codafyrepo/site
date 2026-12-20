@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-previa>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <style>
+    .previa-faixa { display: flex; flex-wrap: wrap; gap: 4px 12px; width: fit-content; max-width: 100%; margin: 0 0 22px; border-color: var(--pink); color: var(--ink-2); }
+    .previa-faixa a { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; }
+  </style>
+  <!-- prévia: fim -->
+  <title data-i18n="ucw.title">Unity Catalog Wikis: Contexto de Negócio na Própria Tabela — CodaFy</title>
+  <meta name="description" content="Você documenta a tabela só no comentário, mas a wiki do Unity Catalog, em Beta, guarda significado, uso previsto e fontes, e o time comenta e sugere edições." data-i18n-attr="content:ucw.desc">
+  <meta name="author" content="Jean Martins">
+  <meta name="theme-color" content="#F3F2F5">
+  <link rel="icon" href="../../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script>
+    // Textos deste post em inglês e espanhol (o português fica no HTML). Ver assets/js/i18n.js.
+    window.CODAFY_I18N = {
+      en: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Preview R18, not published",
+        "previa.lista": "All previews",
+        "post.ucw.t": "Unity Catalog Wikis: Business Context Right on the Table",
+        // prévia: fim
+        "ucw.title": "Unity Catalog Wikis: Business Context Right on the Table — CodaFy",
+        "ucw.desc": "You document tables only in the comment, but the Unity Catalog wiki, in Beta, holds meaning, intended use and sources, and the team comments and suggests edits.",
+        "post.ucw.d": "You document tables only in the comment, but the Unity Catalog wiki, in Beta, holds meaning, intended use and sources, and the team comments and suggests edits.",
+        "ucw.time": "7 min read",
+        "ucw.p1": "Whoever opens the orders table in Catalog Explorer, the Databricks UI to explore and manage data, schemas and tables, sees the columns and, at most, a short comment. The comment does not say whether cancelled orders count in the total amount, where the data comes from or which caveats the team already knows.",
+        "ucw.p2": "Since November 2026, Unity Catalog wikis are in Beta. A wiki documents a table’s meaning, intended use and sources, directly in Catalog Explorer, and the team collaborates on that content right there.",
+        "ucw.p3": "Data owners and data stewards write and publish the wiki with the table’s business context, such as definitions and known caveats. Anyone who can view the table’s metadata reads the published wiki, comments on it, suggests edits and reacts to it.",
+        "ucw.p4": "The examples below use a fictional table, <code>loja.vendas.pedidos</code>.",
+        "ucw.h1": "The wiki has a description, a page body and sources",
+        "ucw.p5": "Each wiki has three fields:",
+        "ucw.l1": "<li><strong>Description.</strong> A one-line summary of the table, at the top of the wiki.</li><li><strong>Page body.</strong> The body of the page, in rich text, with headings, links, images and mentions of Unity Catalog and workspace objects in the middle of the text.</li><li><strong>Sources.</strong> Links to the Pages or external sources the content is based on.</li>",
+        "ucw.p6": "In the example, the <strong>Description</strong> sums up <code>loja.vendas.pedidos</code> in one line, and the <strong>Page body</strong> explains that cancelled orders stay in the table, with status <code>cancelado</code>. The <strong>Sources</strong> point to the documentation of the source system.",
+        "ucw.f1": "A published wiki on a table’s Overview tab, with the description, the page body sections and the Sources link. Image: <a href=\"https://docs.databricks.com/aws/en/uc-semantics/wikis#wiki-contents\" rel=\"noopener\" target=\"_blank\">official Databricks documentation</a>.",
+        "ucw.f1a": "A published wiki on a table’s Overview tab, with the description, the page body sections and the Sources link. Image: official Databricks documentation.",
+        "ucw.p7": "A wiki documents a single table. A Page, on the other hand, defines a business concept that can span many assets: the documentation recommends the wiki for context about a specific table and the Page for a shared definition.",
+        "ucw.h2": "Wikis exist on tables, views and metric views",
+        "ucw.p8": "You can create a wiki on these Unity Catalog objects:",
+        "ucw.l2": "<li><strong>Managed tables</strong>: Unity Catalog handles reading, writing, storage and optimization.</li><li><strong>External tables</strong>: the files sit in a storage location you define, and Unity Catalog manages the metadata, but not the data lifecycle.</li><li><strong>Foreign tables</strong>: registered as part of a foreign catalog, which mirrors an external database in Unity Catalog, with data and metadata managed by external systems.</li><li><strong>Streaming tables</strong>: Delta tables for streaming or incremental processing.</li><li><strong>Views</strong>: read-only objects, the result of a query over tables and views.</li><li><strong>Materialized views</strong>: they store the query result and refresh it on an interval.</li><li><strong>Metric views</strong>: they define a metric once so you can group by any available field.</li>",
+        "ucw.p9": "Objects shared through OpenSharing, the Databricks open protocol for sharing data with users outside the organization, do not have wikis.",
+        "ucw.h3": "Table privileges decide who reads, who sees drafts and who publishes",
+        "ucw.p10": "A wiki is not a securable, an object with its own privileges in Unity Catalog. It is metadata on its table, so the privileges you already have on the table decide what you can do with the wiki.",
+        "ucw.p11": "There are three levels:",
+        "ucw.l3": "<li><strong>Read and collaborate on the published wiki.</strong> This includes commenting, editing or deleting your own comments, suggesting edits and reacting. Any one of these is enough: <code>SELECT</code> on the table, with <code>USE SCHEMA</code> on the schema and <code>USE CATALOG</code> on the catalog; <code>BROWSE</code> on the catalog; <code>READ_METADATA</code>, <code>MANAGE</code> or ownership of the object; or being an admin of the metastore, the top-level container in Unity Catalog.</li><li><strong>See drafts.</strong> It takes <code>READ_METADATA</code> or <code>MANAGE</code>, ownership of the object or being a metastore admin.</li><li><strong>Manage the wiki.</strong> Creating, editing, publishing and unpublishing, accepting or rejecting suggestions and deleting any comment take <code>MANAGE</code>, ownership of the object or being a metastore admin.</li>",
+        "ucw.p12": "<code>READ_METADATA</code>, <code>MANAGE</code> and ownership count on the table or above it (schema, catalog and, for <code>READ_METADATA</code>, metastore), always with the usage privileges: <code>USE SCHEMA</code> on the schema and <code>USE CATALOG</code> on the catalog.",
+        "ucw.p13": "In plain words: <code>SELECT</code> reads the data; <code>BROWSE</code> shows the object and its metadata, without access to the data; <code>READ_METADATA</code> shows all the metadata the owner sees, without reading the data; and <code>MANAGE</code> manages the object’s privileges and ownership, and also renames and drops it.",
+        "ucw.h4": "The wiki is born in Catalog Explorer, as a draft or already published",
+        "ucw.p14": "To create a wiki, you need the privileges to manage it. These are the steps:",
+        "ucw.l4": "<li>In Catalog Explorer, open the table.</li><li>On the <strong>Overview</strong> tab, click <strong>Create wiki</strong>. If you dismissed the banner with that button, use the kebab menu (three dots) in the upper-right corner and select <strong>Create wiki</strong>. If the table already has a comment, it becomes the starting point of the page body.</li><li>Write the <strong>Description</strong>, the <strong>Page body</strong> and the <strong>Sources</strong>. To draft with Genie Code, the workspace AI assistant for code and data, use its pane in the wiki editor and attach files or other context for it to work from.</li><li>Click <strong>Save as draft</strong> to continue later, or <strong>Publish</strong> to make the wiki visible to everyone who can view the table’s metadata.</li>",
+        "ucw.f2": "The banner with the Create wiki button, above the table’s description on the Overview tab. Image: <a href=\"https://docs.databricks.com/aws/en/uc-semantics/wikis#create-wiki\" rel=\"noopener\" target=\"_blank\">official Databricks documentation</a>.",
+        "ucw.f2a": "The banner with the Create wiki button, above the table’s description on the Overview tab. Image: official Databricks documentation.",
+        "ucw.p15": "Once published, the wiki appears at the top of the <strong>Overview</strong> tab, and the table’s <strong>Description</strong> moves to the <strong>Details</strong> tab.",
+        "ucw.h5": "Editing, drafts and suggestions stay in the wiki itself",
+        "ucw.p16": "To edit, click <strong>Edit</strong> on the wiki, make your changes and click <strong>Save</strong>. On a draft, <strong>Publish</strong> makes the wiki visible. Editing also takes the privileges to manage the wiki.",
+        "ucw.f3": "A draft wiki in edit mode, with the Cancel, Save and Publish buttons. Image: <a href=\"https://docs.databricks.com/aws/en/uc-semantics/wikis#edit-publish\" rel=\"noopener\" target=\"_blank\">official Databricks documentation</a>.",
+        "ucw.f3a": "A draft wiki in edit mode, with the Cancel, Save and Publish buttons. Image: official Databricks documentation.",
+        "ucw.p17": "To unpublish a wiki, click <strong>Edit</strong>, open the kebab menu and select <strong>Unpublish</strong>. The wiki goes back to being a draft, visible only to those who can see drafts, and the table’s <strong>Description</strong> returns to the top of the <strong>Overview</strong> tab until the next publication.",
+        "ucw.p18": "Anyone who can see the published wiki can also collaborate on it:",
+        "ucw.l5": "<li><strong>Comment.</strong> To ask questions or add context; each person edits or deletes their own comments.</li><li><strong>Suggest edits.</strong> Click <strong>Suggest</strong>, edit the page body and click <strong>Save</strong>. Someone who manages the wiki accepts or rejects the suggestion.</li><li><strong>React.</strong> An upvote or a downvote says whether the wiki helped.</li>",
+        "ucw.h6": "The table comment still counts, separate from the wiki",
+        "ucw.p19": "A wiki does not replace the table’s comment, so pipelines that read or write comments keep working. The comment is still set with <code>COMMENT ON TABLE</code> or <code>ALTER TABLE</code> and shows up in <code>information_schema</code>, the metadata schema every Unity Catalog catalog includes, and in the <strong>Description</strong> field in Catalog Explorer.",
+        "ucw.p20": "When you create the wiki in Catalog Explorer, that comment becomes the starting point of the page body. After that, the wiki and the comment are independent: changing one does not update the other.",
+        "ucw.p21": "The documentation page on comments itself points to the wiki when a table calls for richer, collaborative documentation.",
+        "ucw.h7": "The REST API reads and writes the wiki",
+        "ucw.p22": "The wikis REST API lets a program read and update a table’s wiki without going through the UI. It has two operations: <strong>Get</strong>, which reads the wiki, and <strong>Update</strong>, which updates the wiki or creates one if the table does not have it yet.",
+        "ucw.p23": "Setting the wiki’s state to published publishes it. The API requires the same privileges as the UI and accepts authentication with a personal access token or OAuth; request and response details are in the <a href=\"https://docs.databricks.com/api/uc-wikis/v1/asset-page\" rel=\"noopener\" target=\"_blank\">API reference</a>.",
+        "ucw.h8": "On a foreign table, the wiki does not follow the external source",
+        "ucw.p24": "On a foreign table, Lakehouse Federation, which gives read-only access to external data through Unity Catalog foreign catalogs, can sync the table and column comments from the external source, if the connector supports it. The wiki adds to that comment documentation written and maintained in Unity Catalog itself:",
+        "ucw.l6": "<li><strong>Before the wiki.</strong> The synced comment shows up in the <strong>Description</strong> field.</li><li><strong>At creation.</strong> In Catalog Explorer, the table comment is copied once into the page body, without the column comments.</li><li><strong>After creation.</strong> Comment syncing continues, but the wiki does not change when the comments change at the source. When you publish the wiki, the <strong>Description</strong> moves to the <strong>Details</strong> tab.</li>",
+        "ucw.p25": "To keep the wiki in step with the source, the documentation says to update it with the REST API from your own pipeline. And Databricks does not write the wiki’s content back to the external source: the recommendation is to choose a single place to document each foreign table.",
+        "ucw.see": "What you should see",
+        "ucw.p26": "The result below is what the documentation describes:",
+        "ucw.l7": "<li>After <strong>Publish</strong>, the wiki at the top of the <strong>Overview</strong> tab, and the table’s <strong>Description</strong> on the <strong>Details</strong> tab.</li><li>The <code>information_schema</code> query returning the table comment, even with the wiki published.</li><li>A new <code>COMMENT ON TABLE</code> with no effect on the wiki, and an edit to the wiki with no effect on the comment.</li>",
+        "ucw.h9": "Points of attention",
+        "ucw.l8": "<li><strong>The feature is in Beta.</strong> Account admins control access on the <strong>Previews</strong> page of the account console.</li><li><strong>A wiki is no place for sensitive data.</strong> The content is encrypted at rest with Databricks-managed keys, without support for customer-managed keys (CMK), and the documentation asks you not to put personal data (PII), regulated data or other sensitive information in the description or the page body.</li><li><strong>Wiki and comment do not sync.</strong> The comment is only a starting point at creation; after that, each one changes without affecting the other.</li><li><strong>Each table has only one wiki.</strong> And wikis exist only on the listed objects: columns, schemas, catalogs and other securables do not have wikis.</li>",
+        "ucw.h10": "When not to use it",
+        "ucw.l9": "<li><strong>For a business concept that applies to many assets.</strong> In that case, the documentation points to a Page.</li><li><strong>For a foreign table documented at the external source.</strong> If the documentation is maintained there, the way is comment syncing.</li>",
+        "ucw.tl1": "Since November 2026, Unity Catalog wikis are in Beta: each table has at most one wiki, with description, page body and sources, in Catalog Explorer.",
+        "ucw.tl2": "Whoever manages the table creates, edits and publishes the wiki; whoever can view the table’s metadata reads it, comments, suggests edits and reacts.",
+        "ucw.tl3": "A wiki does not replace the table comment: the comment becomes the wiki’s starting point, and then the two stay independent.",
+        "ucw.src": "Official sources",
+        "ucw.ref2": "November 2026 release notes: Unity Catalog wikis in Beta"
+      },
+      es: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Vista previa R18, no publicado",
+        "previa.lista": "Todas las vistas previas",
+        "post.ucw.t": "Unity Catalog Wikis: Contexto de Negocio en la Propia Tabla",
+        // prévia: fim
+        "ucw.title": "Unity Catalog Wikis: Contexto de Negocio en la Propia Tabla — CodaFy",
+        "ucw.desc": "Documentas tablas solo en el comentario, pero la wiki de Unity Catalog (Beta) guarda significado, uso previsto y fuentes, y el equipo comenta y sugiere cambios.",
+        "post.ucw.d": "Documentas tablas solo en el comentario, pero la wiki de Unity Catalog (Beta) guarda significado, uso previsto y fuentes, y el equipo comenta y sugiere cambios.",
+        "ucw.time": "7 min de lectura",
+        "ucw.p1": "Quien abre la tabla de pedidos en Catalog Explorer, la interfaz de Databricks para explorar y gestionar datos, esquemas y tablas, ve las columnas y, como mucho, un comentario corto. El comentario no dice si los pedidos cancelados entran en el valor total, de dónde vienen los datos ni qué salvedades ya conoce el equipo.",
+        "ucw.p2": "Desde noviembre de 2026, las wikis de Unity Catalog están en Beta. Una wiki documenta el significado, el uso previsto y las fuentes de una tabla, directo en Catalog Explorer, y el equipo colabora en ese contenido ahí mismo.",
+        "ucw.p3": "Los dueños de los datos y los data stewards, los custodios de los datos, escriben y publican la wiki con el contexto de negocio de la tabla, como definiciones y salvedades conocidas. Quien puede ver los metadatos de la tabla lee la wiki publicada, la comenta, sugiere cambios y reacciona a ella.",
+        "ucw.p4": "Los ejemplos de abajo usan una tabla ficticia, <code>loja.vendas.pedidos</code>.",
+        "ucw.h1": "La wiki tiene descripción, cuerpo de la página y fuentes",
+        "ucw.p5": "Cada wiki tiene tres campos:",
+        "ucw.l1": "<li><strong>Description.</strong> Un resumen de la tabla en una línea, arriba de la wiki.</li><li><strong>Page body.</strong> El cuerpo de la página, en texto con formato, con títulos, enlaces, imágenes y menciones a objetos de Unity Catalog y del workspace en medio del texto.</li><li><strong>Sources.</strong> Enlaces a las Pages o a las fuentes externas en que se basa el contenido.</li>",
+        "ucw.p6": "En el ejemplo, la <strong>Description</strong> resume <code>loja.vendas.pedidos</code> en una línea, y el <strong>Page body</strong> explica que los pedidos cancelados siguen en la tabla, con estado <code>cancelado</code>. Las <strong>Sources</strong> apuntan a la documentación del sistema de origen.",
+        "ucw.f1": "Una wiki publicada en la pestaña Overview de una tabla, con la descripción, las secciones del cuerpo de la página y el enlace en Sources. Imagen: <a href=\"https://docs.databricks.com/aws/en/uc-semantics/wikis#wiki-contents\" rel=\"noopener\" target=\"_blank\">documentación oficial de Databricks</a>.",
+        "ucw.f1a": "Una wiki publicada en la pestaña Overview de una tabla, con la descripción, las secciones del cuerpo de la página y el enlace en Sources. Imagen: documentación oficial de Databricks.",
+        "ucw.p7": "Una wiki documenta una sola tabla. Una Page, en cambio, define un concepto de negocio que puede abarcar varios activos: la documentación indica la wiki para el contexto de una tabla específica y la Page para una definición compartida.",
+        "ucw.h2": "La wiki existe en tablas, vistas y metric views",
+        "ucw.p8": "Se puede crear una wiki en estos objetos de Unity Catalog:",
+        "ucw.l2": "<li><strong>Tablas administradas (managed)</strong>: Unity Catalog se encarga de la lectura, la escritura, el almacenamiento y la optimización.</li><li><strong>Tablas externas (external)</strong>: los archivos están en una ubicación de almacenamiento que tú defines, y Unity Catalog gestiona los metadatos, pero no el ciclo de vida de los datos.</li><li><strong>Foreign tables</strong>: registradas como parte de un foreign catalog, el espejo de una base de datos externa en Unity Catalog, con datos y metadatos gestionados por sistemas externos.</li><li><strong>Streaming tables</strong>: tablas Delta para procesamiento en streaming o incremental.</li><li><strong>Vistas (views)</strong>: objetos de solo lectura, resultado de una consulta sobre tablas y vistas.</li><li><strong>Vistas materializadas (materialized views)</strong>: guardan el resultado de la consulta y lo actualizan en un intervalo.</li><li><strong>Metric views</strong>: definen una métrica una vez para agrupar por cualquier campo disponible.</li>",
+        "ucw.p9": "Los objetos compartidos por OpenSharing, el protocolo abierto de Databricks para compartir datos con usuarios de fuera de la organización, no tienen wiki.",
+        "ucw.h3": "Los privilegios en la tabla deciden quién lee, quién ve borradores y quién publica",
+        "ucw.p10": "La wiki no es un securable, un objeto con privilegios propios en Unity Catalog. Es metadato de la tabla, así que los privilegios que ya tienes en la tabla deciden lo que puedes hacer con la wiki.",
+        "ucw.p11": "Son tres niveles:",
+        "ucw.l3": "<li><strong>Leer y colaborar en la wiki publicada.</strong> Incluye comentar, editar o borrar los propios comentarios, sugerir cambios y reaccionar. Basta una de estas opciones: <code>SELECT</code> en la tabla, con <code>USE SCHEMA</code> en el esquema y <code>USE CATALOG</code> en el catálogo; <code>BROWSE</code> en el catálogo; <code>READ_METADATA</code>, <code>MANAGE</code> o ser dueño del objeto; o ser admin del metastore, el contenedor de más alto nivel de Unity Catalog.</li><li><strong>Ver borradores.</strong> Pide <code>READ_METADATA</code> o <code>MANAGE</code>, ser dueño del objeto o ser admin del metastore.</li><li><strong>Gestionar la wiki.</strong> Crear, editar, publicar y despublicar, aceptar o rechazar sugerencias y borrar cualquier comentario pide <code>MANAGE</code>, ser dueño del objeto o ser admin del metastore.</li>",
+        "ucw.p12": "<code>READ_METADATA</code>, <code>MANAGE</code> y la propiedad valen en la tabla o por encima de ella (esquema, catálogo y, para <code>READ_METADATA</code>, metastore), siempre con los privilegios de uso: <code>USE SCHEMA</code> en el esquema y <code>USE CATALOG</code> en el catálogo.",
+        "ucw.p13": "En palabras simples: <code>SELECT</code> lee los datos; <code>BROWSE</code> muestra el objeto y sus metadatos, sin acceso a los datos; <code>READ_METADATA</code> muestra todos los metadatos que ve el dueño, sin leer los datos; y <code>MANAGE</code> gestiona los privilegios y la propiedad del objeto, además de renombrarlo y borrarlo.",
+        "ucw.h4": "La wiki nace en Catalog Explorer, como borrador o ya publicada",
+        "ucw.p14": "Para crear la wiki, necesitas los privilegios para gestionarla. Los pasos son estos:",
+        "ucw.l4": "<li>En Catalog Explorer, abre la tabla.</li><li>En la pestaña <strong>Overview</strong>, haz clic en <strong>Create wiki</strong>. Si cerraste el aviso con ese botón, usa el menú de tres puntos (kebab), en la esquina superior derecha, y elige <strong>Create wiki</strong>. Si la tabla ya tiene comentario, este se vuelve el punto de partida del cuerpo de la página.</li><li>Escribe la <strong>Description</strong>, el <strong>Page body</strong> y las <strong>Sources</strong>. Para hacer el borrador con Genie Code, el asistente de IA para código y datos del workspace, usa su panel en el editor de la wiki y adjunta archivos u otro contexto para que trabaje sobre ellos.</li><li>Haz clic en <strong>Save as draft</strong> para seguir después, o en <strong>Publish</strong> para dejar la wiki visible para todos los que pueden ver los metadatos de la tabla.</li>",
+        "ucw.f2": "El aviso con el botón Create wiki, encima de la descripción de la tabla, en la pestaña Overview. Imagen: <a href=\"https://docs.databricks.com/aws/en/uc-semantics/wikis#create-wiki\" rel=\"noopener\" target=\"_blank\">documentación oficial de Databricks</a>.",
+        "ucw.f2a": "El aviso con el botón Create wiki, encima de la descripción de la tabla, en la pestaña Overview. Imagen: documentación oficial de Databricks.",
+        "ucw.p15": "Una vez publicada, la wiki aparece arriba de la pestaña <strong>Overview</strong>, y la <strong>Description</strong> de la tabla pasa a la pestaña <strong>Details</strong>.",
+        "ucw.h5": "Edición, borradores y sugerencias quedan en la propia wiki",
+        "ucw.p16": "Para editar, haz clic en <strong>Edit</strong> en la wiki, haz los cambios y haz clic en <strong>Save</strong>. En un borrador, <strong>Publish</strong> deja la wiki visible. Editar también pide los privilegios para gestionar la wiki.",
+        "ucw.f3": "Una wiki en borrador en modo de edición, con los botones Cancel, Save y Publish. Imagen: <a href=\"https://docs.databricks.com/aws/en/uc-semantics/wikis#edit-publish\" rel=\"noopener\" target=\"_blank\">documentación oficial de Databricks</a>.",
+        "ucw.f3a": "Una wiki en borrador en modo de edición, con los botones Cancel, Save y Publish. Imagen: documentación oficial de Databricks.",
+        "ucw.p17": "Para despublicar una wiki, haz clic en <strong>Edit</strong>, abre el menú de tres puntos y elige <strong>Unpublish</strong>. La wiki vuelve a ser borrador, visible solo para quien puede ver borradores, y la <strong>Description</strong> de la tabla vuelve arriba de la pestaña <strong>Overview</strong> hasta la próxima publicación.",
+        "ucw.p18": "Quien ve la wiki publicada también colabora en ella:",
+        "ucw.l5": "<li><strong>Comentar.</strong> Para preguntar o agregar contexto; cada persona edita o borra sus propios comentarios.</li><li><strong>Sugerir cambios.</strong> Haz clic en <strong>Suggest</strong>, edita el cuerpo de la página y haz clic en <strong>Save</strong>. Quien gestiona la wiki acepta o rechaza la sugerencia.</li><li><strong>Reaccionar.</strong> Un voto positivo o negativo dice si la wiki ayudó.</li>",
+        "ucw.h6": "El comentario de la tabla sigue valiendo, separado de la wiki",
+        "ucw.p19": "La wiki no reemplaza el comentario de la tabla, así que los pipelines que leen o escriben comentarios siguen funcionando. El comentario todavía se define con <code>COMMENT ON TABLE</code> o <code>ALTER TABLE</code> y aparece en <code>information_schema</code>, el esquema de metadatos que trae todo catálogo de Unity Catalog, y en el campo <strong>Description</strong> de Catalog Explorer.",
+        "ucw.p20": "Al crear la wiki desde Catalog Explorer, ese comentario se vuelve el punto de partida del cuerpo de la página. Después, la wiki y el comentario son independientes: cambiar uno no actualiza el otro.",
+        "ucw.p21": "La propia página de la documentación sobre comentarios indica la wiki cuando la tabla pide una documentación más rica y colaborativa.",
+        "ucw.h7": "La REST API lee y escribe la wiki",
+        "ucw.p22": "La REST API de wikis permite que un programa lea y actualice la wiki de una tabla sin pasar por la interfaz. Tiene dos operaciones: <strong>Get</strong>, que lee la wiki, y <strong>Update</strong>, que actualiza la wiki o crea una si la tabla todavía no la tiene.",
+        "ucw.p23": "Definir el estado de la wiki como publicado la publica. La API pide los mismos privilegios que la interfaz y acepta autenticación con token de acceso personal (personal access token) u OAuth; los detalles de solicitud y respuesta están en la <a href=\"https://docs.databricks.com/api/uc-wikis/v1/asset-page\" rel=\"noopener\" target=\"_blank\">referencia de la API</a>.",
+        "ucw.h8": "En una foreign table, la wiki no sigue a la fuente externa",
+        "ucw.p24": "En una foreign table, Lakehouse Federation, que da acceso de solo lectura a datos externos a través de los foreign catalogs de Unity Catalog, puede sincronizar los comentarios de la tabla y de las columnas desde la fuente externa, si el conector lo soporta. La wiki agrega a ese comentario una documentación escrita y mantenida en el propio Unity Catalog:",
+        "ucw.l6": "<li><strong>Antes de la wiki.</strong> El comentario sincronizado aparece en el campo <strong>Description</strong>.</li><li><strong>En la creación.</strong> Desde Catalog Explorer, el comentario de la tabla se copia una vez al cuerpo de la página, sin los comentarios de las columnas.</li><li><strong>Después de la creación.</strong> La sincronización de comentarios sigue, pero la wiki no cambia cuando los comentarios cambian en la fuente. Al publicar la wiki, la <strong>Description</strong> pasa a la pestaña <strong>Details</strong>.</li>",
+        "ucw.p25": "Para mantener la wiki al día con la fuente, la documentación indica actualizarla con la REST API desde tu propio pipeline. Y Databricks no escribe el contenido de la wiki de vuelta en la fuente externa: la recomendación es elegir un solo lugar para documentar cada foreign table.",
+        "ucw.see": "Lo que debes ver",
+        "ucw.p26": "El resultado de abajo es lo que describe la documentación:",
+        "ucw.l7": "<li>Después de <strong>Publish</strong>, la wiki arriba de la pestaña <strong>Overview</strong>, y la <strong>Description</strong> de la tabla en la pestaña <strong>Details</strong>.</li><li>La consulta a <code>information_schema</code> devolviendo el comentario de la tabla, incluso con la wiki publicada.</li><li>Un nuevo <code>COMMENT ON TABLE</code> sin efecto en la wiki, y una edición en la wiki sin efecto en el comentario.</li>",
+        "ucw.h9": "Puntos de atención",
+        "ucw.l8": "<li><strong>El recurso está en Beta.</strong> Los admins de la cuenta controlan el acceso en la página <strong>Previews</strong> de la consola de la cuenta.</li><li><strong>La wiki no es lugar para datos sensibles.</strong> El contenido se cifra en reposo con claves gestionadas por Databricks, sin soporte para claves gestionadas por el cliente (CMK), y la documentación pide no poner datos personales (PII), datos regulados ni otra información sensible en la descripción ni en el cuerpo de la página.</li><li><strong>La wiki y el comentario no se sincronizan.</strong> El comentario solo es un punto de partida en la creación; después, cada uno cambia sin afectar al otro.</li><li><strong>Cada tabla tiene una sola wiki.</strong> Y la wiki existe solo en los objetos de la lista: columnas, esquemas, catálogos y otros securables no tienen wiki.</li>",
+        "ucw.h10": "Cuándo no usarla",
+        "ucw.l9": "<li><strong>Para un concepto de negocio que vale para varios activos.</strong> En ese caso, la documentación indica una Page.</li><li><strong>Para una foreign table documentada en la fuente externa.</strong> Si la documentación se mantiene allí, el camino es la sincronización de comentarios.</li>",
+        "ucw.tl1": "Desde noviembre de 2026, las wikis de Unity Catalog están en Beta: cada tabla tiene como máximo una wiki, con descripción, cuerpo de la página y fuentes, en Catalog Explorer.",
+        "ucw.tl2": "Quien gestiona la tabla crea, edita y publica la wiki; quien puede ver los metadatos de la tabla la lee, comenta, sugiere cambios y reacciona.",
+        "ucw.tl3": "La wiki no reemplaza el comentario de la tabla: el comentario se vuelve el punto de partida de la wiki, y después los dos siguen independientes.",
+        "ucw.src": "Fuentes oficiales",
+        "ucw.ref2": "Notas de la versión de noviembre de 2026: Unity Catalog wikis en Beta"
+      }
+    };
+  </script>
+  <script src="../../assets/js/theme.js"></script>
+  <script src="../../assets/js/i18n.js"></script>
+</head>
+<body>
+
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
+        <a href="../../index.html" data-i18n="nav.home">Home</a>
+        <a href="../../sobre.html" data-i18n="nav.about">Sobre</a>
+        <a href="../../blog.html" aria-current="page">Blog</a>
+      </nav>
+      <div class="header-tools">
+        <button class="theme-btn" type="button" aria-pressed="false" aria-label="Modo escuro" title="Modo escuro" data-theme-toggle data-i18n-attr="aria-label:ui.theme;title:ui.theme">
+          <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a7 7 0 0 0 9.7 9.7Z"/></svg>
+          <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5L7 7M17 17l1.5 1.5M5.5 18.5L7 17M17 7l1.5-1.5"/></svg>
+        </button>
+        <div class="lang" data-lang-menu>
+          <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
+            <img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+            <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+          </button>
+          <ul class="lang-list" id="lang-list" role="menu" hidden>
+            <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+            <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="../../assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+            <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="../../assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+          </ul>
+        </div>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <article>
+      <header class="article-head">
+        <div class="wrap">
+          <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+          <p class="notice previa-faixa" role="note"><span data-i18n="previa.faixa">Prévia R18, não publicado</span><a href="index.html" data-i18n="previa.lista">Todas as prévias</a></p>
+          <!-- prévia: fim -->
+          <nav class="crumbs reveal" aria-label="Trilha" data-i18n-attr="aria-label:art.crumbs"><a href="../../blog.html">← Blog</a></nav>
+          <h1 class="reveal" data-i18n="post.ucw.t">Unity Catalog Wikis: Contexto de Negócio na Própria Tabela</h1>
+          <div class="byline reveal">
+            <img class="avatar" src="../../assets/img/editor-96.jpg" alt="" width="42" height="42">
+            <div>
+              <strong>Jean Martins</strong>
+              <span><time datetime="2026-12-20">20 dez 2026</time> · <span data-i18n="ucw.time">7 min de leitura</span></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="wrap prose-wrap">
+        <div class="prose">
+          <p data-i18n="ucw.p1">Quem abre a tabela de pedidos no Catalog Explorer, a tela do Databricks para explorar e gerenciar dados, schemas e tabelas, vê as colunas e, quando muito, um comentário curto. O comentário não diz se os pedidos cancelados entram no valor total, de onde vêm os dados nem que ressalvas o time já conhece.</p>
+
+          <p data-i18n="ucw.p2">Desde novembro de 2026, as wikis do Unity Catalog estão em Beta. Uma wiki documenta o significado, o uso previsto e as fontes de uma tabela, direto no Catalog Explorer, e o time colabora nesse conteúdo ali mesmo.</p>
+
+          <p data-i18n="ucw.p3">Os donos dos dados e os data stewards, os guardiões dos dados, escrevem e publicam a wiki com o contexto de negócio da tabela, como definições e ressalvas conhecidas. Quem pode ver os metadados da tabela lê a wiki publicada, comenta, sugere edições e reage a ela.</p>
+
+          <p data-i18n="ucw.p4">Os exemplos abaixo usam uma tabela fictícia, <code>loja.vendas.pedidos</code>.</p>
+
+          <h2 data-i18n="ucw.h1">A wiki tem descrição, corpo da página e fontes</h2>
+
+          <p data-i18n="ucw.p5">Cada wiki tem três campos:</p>
+
+          <ol data-i18n="ucw.l1"><li><strong>Description.</strong> Um resumo da tabela em uma linha, no topo da wiki.</li><li><strong>Page body.</strong> O corpo da página, em texto formatado, com títulos, links, imagens e menções a objetos do Unity Catalog e do workspace no meio do texto.</li><li><strong>Sources.</strong> Links para as Pages ou para as fontes externas em que o conteúdo se baseia.</li></ol>
+
+          <p data-i18n="ucw.p6">No exemplo, a <strong>Description</strong> resume <code>loja.vendas.pedidos</code> em uma linha, e o <strong>Page body</strong> explica que os pedidos cancelados continuam na tabela, com status <code>cancelado</code>. As <strong>Sources</strong> apontam para a documentação do sistema de origem.</p>
+
+          <figure>
+            <a href="https://docs.databricks.com/aws/en/images/uc-semantics/wiki-overview.png"><img src="https://docs.databricks.com/aws/en/images/uc-semantics/wiki-overview.png" alt="Uma wiki publicada na aba Overview de uma tabela, com a descrição, as seções do corpo da página e o link em Sources. Imagem: documentação oficial da Databricks." width="1712" height="1046" loading="lazy" data-i18n-attr="alt:ucw.f1a"></a>
+          </figure>
+          <p class="fig-legenda" data-i18n="ucw.f1">Uma wiki publicada na aba Overview de uma tabela, com a descrição, as seções do corpo da página e o link em Sources. Imagem: <a href="https://docs.databricks.com/aws/en/uc-semantics/wikis#wiki-contents" rel="noopener" target="_blank">documentação oficial da Databricks</a>.</p>
+
+          <p data-i18n="ucw.p7">Uma wiki documenta uma tabela só. Já uma Page define um conceito de negócio que pode abranger vários ativos: a documentação indica a wiki para o contexto de uma tabela específica e a Page para uma definição compartilhada.</p>
+
+          <h2 data-i18n="ucw.h2">A wiki existe em tabelas, views e metric views</h2>
+
+          <p data-i18n="ucw.p8">Dá para criar uma wiki nestes objetos do Unity Catalog:</p>
+
+          <ol data-i18n="ucw.l2"><li><strong>Tabelas gerenciadas (managed)</strong>: o Unity Catalog cuida da leitura, da escrita, do armazenamento e da otimização.</li><li><strong>Tabelas externas (external)</strong>: os arquivos ficam num local de armazenamento que você define, e o Unity Catalog gerencia os metadados, mas não o ciclo de vida dos dados.</li><li><strong>Foreign tables</strong>: registradas como parte de um foreign catalog, o espelho de um banco de dados externo no Unity Catalog, com dados e metadados geridos por sistemas externos.</li><li><strong>Streaming tables</strong>: tabelas Delta para processamento em streaming ou incremental.</li><li><strong>Views</strong>: objetos só de leitura, resultado de uma consulta sobre tabelas e views.</li><li><strong>Materialized views</strong>: guardam o resultado da consulta e o atualizam num intervalo.</li><li><strong>Metric views</strong>: definem uma métrica uma vez para agrupar por qualquer campo disponível.</li></ol>
+
+          <p data-i18n="ucw.p9">Objetos compartilhados por OpenSharing, o protocolo aberto da Databricks para compartilhar dados com usuários de fora da organização, não têm wiki.</p>
+
+          <h2 data-i18n="ucw.h3">Os privilégios na tabela decidem quem lê, quem vê rascunho e quem publica</h2>
+
+          <p data-i18n="ucw.p10">A wiki não é um securable, um objeto com privilégios próprios no Unity Catalog. Ela é metadado da tabela, então os privilégios que você já tem na tabela decidem o que dá para fazer com a wiki.</p>
+
+          <p data-i18n="ucw.p11">São três níveis:</p>
+
+          <ol data-i18n="ucw.l3"><li><strong>Ler e colaborar na wiki publicada.</strong> Inclui comentar, editar ou apagar os próprios comentários, sugerir edições e reagir. Basta uma destas opções: <code>SELECT</code> na tabela, com <code>USE SCHEMA</code> no schema e <code>USE CATALOG</code> no catálogo; <code>BROWSE</code> no catálogo; <code>READ_METADATA</code>, <code>MANAGE</code> ou ser dono do objeto; ou ser admin do metastore, o contêiner de mais alto nível do Unity Catalog.</li><li><strong>Ver rascunhos.</strong> Pede <code>READ_METADATA</code> ou <code>MANAGE</code>, ser dono do objeto ou ser admin do metastore.</li><li><strong>Gerenciar a wiki.</strong> Criar, editar, publicar e despublicar, aceitar ou recusar sugestões e apagar qualquer comentário pede <code>MANAGE</code>, ser dono do objeto ou ser admin do metastore.</li></ol>
+
+          <p data-i18n="ucw.p12"><code>READ_METADATA</code>, <code>MANAGE</code> e a posse valem na tabela ou acima dela (schema, catálogo e, para <code>READ_METADATA</code>, metastore), sempre com os privilégios de uso: <code>USE SCHEMA</code> no schema e <code>USE CATALOG</code> no catálogo.</p>
+
+          <p data-i18n="ucw.p13">Em linguagem simples: <code>SELECT</code> lê os dados; <code>BROWSE</code> mostra o objeto e os metadados, sem acesso aos dados; <code>READ_METADATA</code> mostra todos os metadados que o dono vê, sem ler os dados; e <code>MANAGE</code> gerencia os privilégios e a posse do objeto, além de renomeá-lo e apagá-lo.</p>
+
+          <h2 data-i18n="ucw.h4">A wiki nasce no Catalog Explorer, como rascunho ou já publicada</h2>
+
+          <p data-i18n="ucw.p14">Para criar a wiki, você precisa dos privilégios de gerenciar. Os passos são estes:</p>
+
+          <ol data-i18n="ucw.l4"><li>No Catalog Explorer, abra a tabela.</li><li>Na aba <strong>Overview</strong>, clique em <strong>Create wiki</strong>. Se você fechou o aviso com esse botão, use o menu de três pontos (kebab), no canto superior direito, e escolha <strong>Create wiki</strong>. Se a tabela já tem comentário, ele vira o ponto de partida do corpo da página.</li><li>Escreva a <strong>Description</strong>, o <strong>Page body</strong> e as <strong>Sources</strong>. Para rascunhar com o Genie Code, o assistente de IA para código e dados do workspace, use o painel dele no editor da wiki e anexe arquivos ou outro contexto para ele usar como base.</li><li>Clique em <strong>Save as draft</strong> para continuar depois, ou em <strong>Publish</strong> para deixar a wiki visível a todos que podem ver os metadados da tabela.</li></ol>
+
+          <figure>
+            <a href="https://docs.databricks.com/aws/en/images/uc-semantics/wiki-create-banner.png"><img src="https://docs.databricks.com/aws/en/images/uc-semantics/wiki-create-banner.png" alt="O aviso com o botão Create wiki, acima da descrição da tabela, na aba Overview. Imagem: documentação oficial da Databricks." width="2048" height="459" loading="lazy" data-i18n-attr="alt:ucw.f2a"></a>
+          </figure>
+          <p class="fig-legenda" data-i18n="ucw.f2">O aviso com o botão Create wiki, acima da descrição da tabela, na aba Overview. Imagem: <a href="https://docs.databricks.com/aws/en/uc-semantics/wikis#create-wiki" rel="noopener" target="_blank">documentação oficial da Databricks</a>.</p>
+
+          <p data-i18n="ucw.p15">Depois de publicada, a wiki aparece no topo da aba <strong>Overview</strong>, e a <strong>Description</strong> da tabela vai para a aba <strong>Details</strong>.</p>
+
+          <h2 data-i18n="ucw.h5">Edição, rascunho e sugestões ficam na própria wiki</h2>
+
+          <p data-i18n="ucw.p16">Para editar, clique em <strong>Edit</strong> na wiki, faça as mudanças e clique em <strong>Save</strong>. Num rascunho, <strong>Publish</strong> deixa a wiki visível. Editar também pede os privilégios de gerenciar a wiki.</p>
+
+          <figure>
+            <a href="https://docs.databricks.com/aws/en/images/uc-semantics/wiki-edit-draft.png"><img src="https://docs.databricks.com/aws/en/images/uc-semantics/wiki-edit-draft.png" alt="Uma wiki em rascunho no modo de edição, com os botões Cancel, Save e Publish. Imagem: documentação oficial da Databricks." width="2048" height="670" loading="lazy" data-i18n-attr="alt:ucw.f3a"></a>
+          </figure>
+          <p class="fig-legenda" data-i18n="ucw.f3">Uma wiki em rascunho no modo de edição, com os botões Cancel, Save e Publish. Imagem: <a href="https://docs.databricks.com/aws/en/uc-semantics/wikis#edit-publish" rel="noopener" target="_blank">documentação oficial da Databricks</a>.</p>
+
+          <p data-i18n="ucw.p17">Para despublicar uma wiki, clique em <strong>Edit</strong>, abra o menu de três pontos e escolha <strong>Unpublish</strong>. A wiki volta a ser rascunho, visível só para quem pode ver rascunhos, e a <strong>Description</strong> da tabela volta ao topo da aba <strong>Overview</strong> até a próxima publicação.</p>
+
+          <p data-i18n="ucw.p18">Quem vê a wiki publicada também colabora nela:</p>
+
+          <ol data-i18n="ucw.l5"><li><strong>Comentar.</strong> Para perguntar ou acrescentar contexto; cada pessoa edita ou apaga os próprios comentários.</li><li><strong>Sugerir edições.</strong> Clique em <strong>Suggest</strong>, edite o corpo da página e clique em <strong>Save</strong>. Quem gerencia a wiki aceita ou recusa a sugestão.</li><li><strong>Reagir.</strong> Um voto positivo ou negativo diz se a wiki ajudou.</li></ol>
+
+          <h2 data-i18n="ucw.h6">O comentário da tabela continua valendo, separado da wiki</h2>
+
+          <p data-i18n="ucw.p19">A wiki não substitui o comentário da tabela, então os pipelines que leem ou gravam comentários continuam funcionando. O comentário ainda é definido com <code>COMMENT ON TABLE</code> ou <code>ALTER TABLE</code> e aparece no <code>information_schema</code>, o schema de metadados que todo catálogo do Unity Catalog traz, e no campo <strong>Description</strong> do Catalog Explorer.</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">COMMENT</span> <span class="tok-k">ON</span> <span class="tok-k">TABLE</span> loja.vendas.pedidos <span class="tok-k">IS</span> <span class="tok-s">'Pedidos da loja, um por linha.'</span>;
+
+<span class="tok-k">SELECT</span> table_name, comment
+<span class="tok-k">FROM</span> loja.information_schema.tables
+<span class="tok-k">WHERE</span> table_schema = <span class="tok-s">'vendas'</span>
+  <span class="tok-k">AND</span> table_name = <span class="tok-s">'pedidos'</span>;</code></pre>
+
+          <p data-i18n="ucw.p20">Ao criar a wiki pelo Catalog Explorer, esse comentário vira o ponto de partida do corpo da página. Depois disso, wiki e comentário são independentes: mudar um não atualiza o outro.</p>
+
+          <p data-i18n="ucw.p21">A própria página da documentação sobre comentários indica a wiki quando a tabela pede uma documentação mais rica e colaborativa.</p>
+
+          <h2 data-i18n="ucw.h7">A REST API lê e grava a wiki</h2>
+
+          <p data-i18n="ucw.p22">A REST API de wikis permite que um programa leia e atualize a wiki de uma tabela sem passar pela interface. São duas operações: <strong>Get</strong>, que lê a wiki, e <strong>Update</strong>, que atualiza a wiki ou cria uma, se a tabela ainda não tiver.</p>
+
+          <p data-i18n="ucw.p23">Definir o estado da wiki como publicado faz a publicação. A API pede os mesmos privilégios da interface e aceita autenticação com token de acesso pessoal (personal access token) ou OAuth; os detalhes de requisição e resposta estão na <a href="https://docs.databricks.com/api/uc-wikis/v1/asset-page" rel="noopener" target="_blank">referência da API</a>.</p>
+
+          <h2 data-i18n="ucw.h8">Numa foreign table, a wiki não acompanha a fonte externa</h2>
+
+          <p data-i18n="ucw.p24">Numa foreign table, o Lakehouse Federation, que dá acesso só de leitura a dados externos por meio dos foreign catalogs do Unity Catalog, pode sincronizar os comentários da tabela e das colunas a partir da fonte externa, se o conector tiver suporte. A wiki acrescenta a esse comentário uma documentação escrita e mantida no próprio Unity Catalog:</p>
+
+          <ol data-i18n="ucw.l6"><li><strong>Antes da wiki.</strong> O comentário sincronizado aparece no campo <strong>Description</strong>.</li><li><strong>Na criação.</strong> Pelo Catalog Explorer, o comentário da tabela é copiado uma vez para o corpo da página, sem os comentários das colunas.</li><li><strong>Depois da criação.</strong> A sincronização dos comentários continua, mas a wiki não muda quando eles mudam na fonte. Ao publicar a wiki, a <strong>Description</strong> vai para a aba <strong>Details</strong>.</li></ol>
+
+          <p data-i18n="ucw.p25">Para manter a wiki em dia com a fonte, a documentação indica atualizá-la pela REST API, a partir do seu próprio pipeline. E a Databricks não grava o conteúdo da wiki de volta na fonte externa: a recomendação é escolher um lugar só para documentar cada foreign table.</p>
+
+          <h2 data-i18n="ucw.see">O que você deve ver</h2>
+
+          <p data-i18n="ucw.p26">O resultado abaixo é o que a documentação descreve:</p>
+
+          <ol data-i18n="ucw.l7"><li>Depois de <strong>Publish</strong>, a wiki no topo da aba <strong>Overview</strong>, e a <strong>Description</strong> da tabela na aba <strong>Details</strong>.</li><li>A consulta ao <code>information_schema</code> devolvendo o comentário da tabela, mesmo com a wiki publicada.</li><li>Um novo <code>COMMENT ON TABLE</code> sem efeito na wiki, e uma edição na wiki sem efeito no comentário.</li></ol>
+
+          <h2 data-i18n="ucw.h9">Pontos de atenção</h2>
+
+          <ol data-i18n="ucw.l8"><li><strong>O recurso está em Beta.</strong> Os admins da conta controlam o acesso na página <strong>Previews</strong> do console da conta.</li><li><strong>A wiki não é lugar de dado sensível.</strong> O conteúdo é criptografado em repouso com chaves gerenciadas pela Databricks, sem suporte a chave gerenciada pelo cliente (CMK), e a documentação pede para não pôr dados pessoais (PII), dados regulados nem outras informações sensíveis na descrição ou no corpo da página.</li><li><strong>Wiki e comentário não se sincronizam.</strong> O comentário só serve de ponto de partida na criação; depois, cada um muda sem afetar o outro.</li><li><strong>Cada tabela tem uma wiki só.</strong> E a wiki existe só nos objetos da lista: colunas, schemas, catálogos e outros securables não têm wiki.</li></ol>
+
+          <h2 data-i18n="ucw.h10">Quando não usar</h2>
+
+          <ol data-i18n="ucw.l9"><li><strong>Para um conceito de negócio que vale para vários ativos.</strong> Nesse caso, a documentação indica uma Page.</li><li><strong>Para uma foreign table documentada na fonte externa.</strong> Se a documentação é mantida lá, o caminho é a sincronização de comentários.</li></ol>
+
+          <h2><span data-i18n="art.sum">Resumo</span> <span class="h-aside">(<abbr class="tip" tabindex="0" data-tip="Do inglês “Too Long; Didn’t Read”: longo demais, não li. É o resumo para quem tem pressa." data-i18n-attr="data-tip:art.sum.tip">TL;DR</abbr>)</span></h2>
+
+          <div class="tldr">
+            <div data-i18n="ucw.tl1">Desde novembro de 2026, as wikis do Unity Catalog estão em Beta: cada tabela tem no máximo uma wiki, com descrição, corpo da página e fontes, no Catalog Explorer.</div>
+            <div data-i18n="ucw.tl2">Quem gerencia a tabela cria, edita e publica a wiki; quem pode ver os metadados da tabela lê, comenta, sugere edições e reage.</div>
+            <div data-i18n="ucw.tl3">A wiki não substitui o comentário da tabela: o comentário vira o ponto de partida da wiki, e depois os dois seguem independentes.</div>
+          </div>
+
+          <h2 data-i18n="ucw.src">Fontes oficiais</h2>
+
+          <ul class="refs">
+            <li><a href="https://docs.databricks.com/aws/en/uc-semantics/wikis" rel="noopener" target="_blank">Unity Catalog wikis</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#unity-catalog-wikis-are-in-beta" rel="noopener" target="_blank" data-i18n="ucw.ref2">Release notes de novembro de 2026: Unity Catalog wikis em Beta</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/comments/" rel="noopener" target="_blank">Add comments to data and AI assets</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/uc-semantics/pages" rel="noopener" target="_blank">Pages</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/access-control/privileges-reference" rel="noopener" target="_blank">Unity Catalog privileges reference</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/tables/foreign" rel="noopener" target="_blank">Work with foreign tables</a></li>
+            <li><a href="https://docs.databricks.com/api/uc-wikis/v1/asset-page" rel="noopener" target="_blank">Wikis REST API reference</a></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../../assets/js/site.js" defer></script>
+</body>
+</html>
