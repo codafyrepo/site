@@ -76,6 +76,8 @@ a { color: inherit; text-decoration: none; }
 .hero .eyebrow .dash { width: 21px; height: 3px; border-radius: 1.5px; }
 
 h1, h2, h3 { font-family: var(--f-display); font-weight: 600; letter-spacing: -.02em; line-height: 1.15; margin: 0; }
+/* duplo toque seleciona o parágrafo inteiro (assets/js/selecao-paragrafo.js): sem zoom no duplo toque nesses textos */
+main p, main li, main blockquote, main h1, main h2, main h3, main h4 { touch-action: manipulation; }
 
 /* ==========================================================================
    Header
