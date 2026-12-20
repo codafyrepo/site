@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-previa>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <style>
+    .previa-faixa { display: flex; flex-wrap: wrap; gap: 4px 12px; width: fit-content; max-width: 100%; margin: 0 0 22px; border-color: var(--pink); color: var(--ink-2); }
+    .previa-faixa a { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; }
+  </style>
+  <!-- prévia: fim -->
+  <title data-i18n="ctd.title">Tags Certified e Deprecated: Sinalize Dados no Unity Catalog — CodaFy</title>
+  <meta name="description" content="Você sabe qual tabela usar pelo nome, mas o time novo não: o status certified aparece na busca e uma automação (Beta) deprecia o que ficou sem uso." data-i18n-attr="content:ctd.desc">
+  <meta name="author" content="Jean Martins">
+  <meta name="theme-color" content="#F3F2F5">
+  <link rel="icon" href="../../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script>
+    // Textos deste post em inglês e espanhol (o português fica no HTML). Ver assets/js/i18n.js.
+    window.CODAFY_I18N = {
+      en: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Preview R20, not published",
+        "previa.lista": "All previews",
+        "post.ctd.t": "Certified and Deprecated Tags: Flag Data in Unity Catalog",
+        // prévia: fim
+        "ctd.title": "Certified and Deprecated Tags: Flag Data in Unity Catalog — CodaFy",
+        "ctd.desc": "You know which table to use by name, but new teammates do not: the certified status shows in search, and an automation (Beta) deprecates what went unused.",
+        "post.ctd.d": "You know which table to use by name, but new teammates do not: the certified status shows in search, and an automation (Beta) deprecates what went unused.",
+        "post.ctd.t": "Certified and Deprecated Tags: Flag Data in Unity Catalog",
+        "ctd.time": "5 min read",
+        "ctd.src": "Official sources",
+        "ctd.p1": "At Bricks, a fictional company, the <code>financeiro.vendas</code> schema has two revenue tables: <code>receita_diaria</code> and <code>receita_diaria_v1</code>. Whoever joins now only learns which one to use by asking a colleague, and the question comes back with every new person.",
+        "ctd.p2": "In Unity Catalog, the system tag <code>system.certification_status</code> answers that on the object itself. It has two values: <code>certified</code>, for an object that meets internal standards of accuracy, completeness and trust, and <code>deprecated</code>, for one that is outdated and should not be used in new work.",
+        "ctd.p3": "The tag arrived in Public Preview in October 2025. It is a governed tag, whose use is controlled by permission, and a system tag, meaning Databricks predefines it: nobody can change the key or the values.",
+        "ctd.h1": "The status shows next to the object name",
+        "ctd.p4": "In the workspace, the tag shows next to the object name. <code>certified</code> shows a check mark, and <code>deprecated</code> shows a restricted icon.",
+        "ctd.f1": "A table with a blue check mark next to its name, the certified status.",
+        "ctd.f1a": "A table with a blue check mark next to its name, the certified status.",
+        "ctd.f2": "The same table with the restricted icon next to its name, the deprecated status.",
+        "ctd.f2a": "The same table with the restricted icon next to its name, the deprecated status.",
+        "ctd.p5": "The documentation says certification helps Genie One, the simplified Databricks UI for business users, prioritize the objects your company vouches for. In the 2026 release notes, Genie One started prioritizing certified objects in its answers and boosting them in search rankings, with a filter by status.",
+        "ctd.p6": "In impact analysis, which shows what depends on a table before you change it, certified assets come first, and the summary counts how many dependents are certified or deprecated.",
+        "ctd.h2": "The tag works on catalogs, tables, notebooks and other objects",
+        "ctd.p7": "The documentation page lists these objects: catalogs, schemas, tables, views, metric views, volumes, functions, registered models, dashboards, Genie Agents, Databricks Apps and notebooks. A metric view defines a business metric once, to be queried by any field.",
+        "ctd.p8": "The list grew after launch. The October 2025 note named catalogs, schemas, tables, views, volumes, dashboards, registered models and Genie Agents. In March 2026, notebooks started to accept the tag, and in April 2026, functions did, with Databricks Runtime 18.1 or above.",
+        "ctd.h3": "Whoever has ASSIGN on the tag and permission on the object applies the status",
+        "ctd.p9": "Two permissions are involved. The first is <code>ASSIGN</code> on the <code>system.certification_status</code> tag, which controls who can use the governed tag. Account admins have <code>ASSIGN</code> by default and can grant it to others.",
+        "ctd.p10": "The second, on Unity Catalog objects, is owning the object or having <code>APPLY TAG</code> on it, with <code>USE SCHEMA</code> on the parent schema and <code>USE CATALOG</code> on the parent catalog.",
+        "ctd.h4": "In the UI or in SQL, the status is applied and updated",
+        "ctd.p11": "In the UI, it takes four steps:",
+        "ctd.l1": "<li>Open the object.</li><li>Click the ⋮ menu and choose <strong>Assign certification</strong>.</li><li>Choose <strong>Certified</strong>, <strong>Deprecated</strong> or <strong>None</strong>.</li><li>Click <strong>Save</strong>.</li>",
+        "ctd.f3": "The Assign certification dialog, with the Certified, Deprecated and None options and the Cancel and Save buttons.",
+        "ctd.f3a": "The Assign certification dialog, with the Certified, Deprecated and None options and the Cancel and Save buttons.",
+        "ctd.p12": "The status can be updated or removed at any time.",
+        "ctd.p13": "In SQL, <code>SET TAG</code> applies the value. It works in Databricks SQL and in Databricks Runtime 16.1 or above and, for a governed tag, also requires <code>ASSIGN</code>:",
+        "ctd.h5": "Search filters by certificationStatus",
+        "ctd.p14": "On the search page, the <strong>Search</strong> field accepts the <code>certificationStatus</code> keyword. The first example returns only certified tables, and the second, deprecated objects of every type that accepts the tag:",
+        "ctd.p15": "The search filters also have a <strong>Certification status</strong> menu, with the <strong>Certified</strong> and <strong>Deprecated</strong> options.",
+        "ctd.f4": "The search page with the query type:table certificationStatus:certified, the Certified filter on and a certified table in the results.",
+        "ctd.f4a": "The search page with the query type:table certificationStatus:certified, the Certified filter on and a certified table in the results.",
+        "ctd.h6": "An automation (Beta) certifies or deprecates many objects at once",
+        "ctd.p16": "For many objects, Databricks recommends automating tag assignment. An automation applies <code>system.certification_status</code> to every table or volume that matches conditions you define, such as query usage, age, owner, description, name or tags. In August 2026, tag automations entered Beta.",
+        "ctd.p17": "In the documentation example, the automation takes the tables in the <code>temp</code> catalog with no read or write queries in the last 30 days, applies <code>deprecated</code> and emails the owners.",
+        "ctd.f5": "An automation form: scope on the tables of the temp catalog, a condition of zero read and write queries in 30 days, and an action that applies system.certification_status with the value deprecated, with an email to the owners.",
+        "ctd.f5a": "An automation form: scope on the tables of the temp catalog, a condition of zero read and write queries in 30 days, and an action that applies system.certification_status with the value deprecated, with an email to the owners.",
+        "ctd.p18": "To certify, the documentation gives the example of tables whose owner is responsible for production data, that have a description and had more than 100 read queries in 30 days. To create the automation, you need <code>USE CATALOG</code>, <code>USE SCHEMA</code>, <code>APPLY TAG</code> and <code>MANAGE</code> on the catalog in scope, plus <code>ASSIGN</code> on the tag.",
+        "ctd.h7": "Points of attention",
+        "ctd.l2": "<li><strong>The automation is Beta and has limits.</strong> Each one targets a single asset type (tables, columns or volumes) and a single catalog, processes up to 500 targets per run and typically delivers results within 24 hours, with no custom schedule. Scope and action do not change after creation: to change them, create a new one.</li><li><strong>Tag search does not cover dashboards, Genie Agents and Databricks Apps.</strong> These objects accept the tag, but they do not show up in that search.</li><li><strong>Search takes a few minutes to reflect the change.</strong> A new certification or deprecation may take that long to appear in the results.</li><li><strong>deprecated is a warning.</strong> The documentation describes it as the alert that the object is outdated, no longer reliable or should not be used in new work.</li>",
+        "ctd.tl1": "The system tag <code>system.certification_status</code> marks objects as <code>certified</code> or <code>deprecated</code>, and the status shows next to the object name in the workspace.",
+        "ctd.tl2": "Whoever has <code>ASSIGN</code> on the tag and owns the object or has <code>APPLY TAG</code> on it applies it, through the <strong>Assign certification</strong> menu or through <code>SET TAG</code> (Databricks Runtime 16.1 or above).",
+        "ctd.tl3": "Search filters by <code>certificationStatus</code>, except on dashboards, Genie Agents and Databricks Apps, and an automation in Beta applies the status to tables and volumes at scale.",
+        "ctd.ref7": "October 2025 release notes: certification tag in Public Preview",
+        "ctd.ref8": "March 2026 release notes: notebook tagging",
+        "ctd.ref9": "April 2026 release notes: tagging functions",
+        "ctd.ref10": "August 2026 release notes: tag automations in Beta"
+      },
+      es: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Vista previa R20, no publicado",
+        "previa.lista": "Todas las vistas previas",
+        "post.ctd.t": "Tags Certified y Deprecated: Señala Datos en Unity Catalog",
+        // prévia: fim
+        "ctd.title": "Tags Certified y Deprecated: Señala Datos en Unity Catalog — CodaFy",
+        "ctd.desc": "Tú sabes qué tabla usar por el nombre, pero el equipo nuevo no: el estado certified aparece en la búsqueda y una automatización (Beta) depreca lo no usado.",
+        "post.ctd.d": "Tú sabes qué tabla usar por el nombre, pero el equipo nuevo no: el estado certified aparece en la búsqueda y una automatización (Beta) depreca lo no usado.",
+        "post.ctd.t": "Tags Certified y Deprecated: Señala Datos en Unity Catalog",
+        "ctd.time": "5 min de lectura",
+        "ctd.src": "Fuentes oficiales",
+        "ctd.p1": "En Bricks, una empresa ficticia, el schema <code>financeiro.vendas</code> tiene dos tablas de ingresos: <code>receita_diaria</code> y <code>receita_diaria_v1</code>. Quien llega ahora solo descubre cuál usar preguntando a un colega, y la pregunta se repite con cada persona nueva.",
+        "ctd.p2": "En Unity Catalog, la tag de sistema <code>system.certification_status</code> responde eso en el propio objeto. Tiene dos valores: <code>certified</code>, para el objeto que cumple los estándares internos de precisión, completitud y confianza, y <code>deprecated</code>, para el que está viejo y no debe entrar en trabajos nuevos.",
+        "ctd.p3": "La tag llegó en Public Preview en octubre de 2025. Es una tag gobernada, con uso controlado por permiso, y de sistema, es decir, predefinida por Databricks: nadie cambia la clave ni los valores.",
+        "ctd.h1": "El estado aparece junto al nombre del objeto",
+        "ctd.p4": "En el workspace, la tag aparece junto al nombre del objeto. <code>certified</code> muestra una marca de verificación, y <code>deprecated</code>, un ícono de restringido.",
+        "ctd.f1": "Una tabla con la marca de verificación azul junto al nombre, el estado certified.",
+        "ctd.f1a": "Una tabla con la marca de verificación azul junto al nombre, el estado certified.",
+        "ctd.f2": "La misma tabla con el ícono de restringido junto al nombre, el estado deprecated.",
+        "ctd.f2a": "La misma tabla con el ícono de restringido junto al nombre, el estado deprecated.",
+        "ctd.p5": "La documentación dice que la certificación ayuda a Genie One, la interfaz simplificada de Databricks para usuarios de negocio, a priorizar los objetos que la empresa garantiza. En las notas de 2026, Genie One pasó a priorizar los objetos certificados en las respuestas y a subirlos en el ranking de búsqueda, con filtro por estado.",
+        "ctd.p6": "En el análisis de impacto, que muestra qué depende de una tabla antes de que la cambies, los activos certificados aparecen primero, y el resumen cuenta cuántos dependientes son certified o deprecated.",
+        "ctd.h2": "La tag vale para catálogos, tablas, notebooks y otros objetos",
+        "ctd.p7": "La página de la documentación lista estos objetos: catálogos, schemas, tablas, views, metric views, volúmenes, functions, modelos registrados (registered models), dashboards, Genie Agents, Databricks Apps y notebooks. Una metric view define una métrica de negocio una sola vez, para consultar por cualquier campo.",
+        "ctd.p8": "La lista creció después del lanzamiento. La nota de octubre de 2025 citaba catálogos, schemas, tablas, views, volúmenes, dashboards, modelos registrados y Genie Agents. En marzo de 2026, los notebooks pasaron a aceptar la tag, y en abril de 2026, las functions, con Databricks Runtime 18.1 o más nuevo.",
+        "ctd.h3": "Quien tiene ASSIGN en la tag y permiso en el objeto aplica el estado",
+        "ctd.p9": "Son dos permisos. El primero es <code>ASSIGN</code> en la tag <code>system.certification_status</code>, que controla quién puede usar la tag gobernada. Los admins de la cuenta tienen <code>ASSIGN</code> por defecto y pueden concederlo a otros.",
+        "ctd.p10": "El segundo, en los objetos de Unity Catalog, es ser dueño del objeto o tener <code>APPLY TAG</code> en él, con <code>USE SCHEMA</code> en el schema padre y <code>USE CATALOG</code> en el catálogo padre.",
+        "ctd.h4": "Por la interfaz o por SQL, el estado se aplica y se actualiza",
+        "ctd.p11": "Por la interfaz, son cuatro pasos:",
+        "ctd.l1": "<li>Abre el objeto.</li><li>Haz clic en el menú ⋮ y elige <strong>Assign certification</strong>.</li><li>Elige <strong>Certified</strong>, <strong>Deprecated</strong> o <strong>None</strong>.</li><li>Haz clic en <strong>Save</strong>.</li>",
+        "ctd.f3": "El diálogo Assign certification, con las opciones Certified, Deprecated y None y los botones Cancel y Save.",
+        "ctd.f3a": "El diálogo Assign certification, con las opciones Certified, Deprecated y None y los botones Cancel y Save.",
+        "ctd.p12": "El estado se puede actualizar o quitar en cualquier momento.",
+        "ctd.p13": "En SQL, <code>SET TAG</code> aplica el valor. Funciona en Databricks SQL y en Databricks Runtime 16.1 o más nuevo y, para una tag gobernada, pide también <code>ASSIGN</code>:",
+        "ctd.h5": "La búsqueda filtra por certificationStatus",
+        "ctd.p14": "En la página de búsqueda, el campo <strong>Search</strong> acepta la palabra clave <code>certificationStatus</code>. El primer ejemplo trae solo las tablas certificadas, y el segundo, los objetos deprecated de todos los tipos que aceptan la tag:",
+        "ctd.p15": "Los filtros de la búsqueda también tienen el menú <strong>Certification status</strong>, con las opciones <strong>Certified</strong> y <strong>Deprecated</strong>.",
+        "ctd.f4": "La página de búsqueda con la consulta type:table certificationStatus:certified, el filtro Certified activo y una tabla certificada en el resultado.",
+        "ctd.f4a": "La página de búsqueda con la consulta type:table certificationStatus:certified, el filtro Certified activo y una tabla certificada en el resultado.",
+        "ctd.h6": "Una automatización (Beta) certifica o depreca muchos objetos a la vez",
+        "ctd.p16": "Para muchos objetos, Databricks recomienda automatizar la asignación de la tag. Una automatización aplica <code>system.certification_status</code> a toda tabla o volumen que cumple condiciones que tú defines, como uso en consultas, antigüedad, dueño, descripción, nombre o tags. En agosto de 2026, las tag automations entraron en Beta.",
+        "ctd.p17": "En el ejemplo de la documentación, la automatización toma las tablas del catálogo <code>temp</code> sin consultas de lectura ni de escritura en los últimos 30 días, aplica <code>deprecated</code> y avisa a los dueños por correo.",
+        "ctd.f5": "El formulario de una automatización: alcance en las tablas del catálogo temp, condición de cero consultas de lectura y de escritura en 30 días y acción que aplica system.certification_status con el valor deprecated, con aviso por correo a los dueños.",
+        "ctd.f5a": "El formulario de una automatización: alcance en las tablas del catálogo temp, condición de cero consultas de lectura y de escritura en 30 días y acción que aplica system.certification_status con el valor deprecated, con aviso por correo a los dueños.",
+        "ctd.p18": "Para certificar, la documentación da el ejemplo de tablas cuyo dueño es responsable de los datos de producción, que tienen descripción y tuvieron más de 100 consultas de lectura en 30 días. Para crear la automatización, hace falta <code>USE CATALOG</code>, <code>USE SCHEMA</code>, <code>APPLY TAG</code> y <code>MANAGE</code> en el catálogo del alcance, más <code>ASSIGN</code> en la tag.",
+        "ctd.h7": "Puntos de atención",
+        "ctd.l2": "<li><strong>La automatización es Beta y tiene límites.</strong> Cada una apunta a un solo tipo de activo (tablas, columnas o volúmenes) y a un solo catálogo, procesa hasta 500 objetivos por ejecución y suele entregar el resultado en hasta 24 horas, sin agenda personalizada. El alcance y la acción no cambian después de creada: para cambiarlos, crea otra.</li><li><strong>La búsqueda por tag no vale para dashboards, Genie Agents y Databricks Apps.</strong> Esos objetos aceptan la tag, pero no aparecen en esa búsqueda.</li><li><strong>La búsqueda demora unos minutos en reflejar el cambio.</strong> Una certificación o depreciación nueva puede tardar ese tiempo en aparecer en los resultados.</li><li><strong>deprecated es un aviso.</strong> La documentación lo describe como la alerta de que el objeto está viejo, ya no es confiable o no debe usarse en trabajos nuevos.</li>",
+        "ctd.tl1": "La tag de sistema <code>system.certification_status</code> marca objetos como <code>certified</code> o <code>deprecated</code>, y el estado aparece junto al nombre del objeto en el workspace.",
+        "ctd.tl2": "Lo aplica quien tiene <code>ASSIGN</code> en la tag y es dueño del objeto o tiene <code>APPLY TAG</code> en él, por el menú <strong>Assign certification</strong> o por <code>SET TAG</code> (Databricks Runtime 16.1 o más nuevo).",
+        "ctd.tl3": "La búsqueda filtra por <code>certificationStatus</code>, salvo en dashboards, Genie Agents y Databricks Apps, y una automatización en Beta aplica el estado a tablas y volúmenes a escala.",
+        "ctd.ref7": "Notas de la versión de octubre de 2025: tag de certificación en Public Preview",
+        "ctd.ref8": "Notas de la versión de marzo de 2026: tags en notebooks",
+        "ctd.ref9": "Notas de la versión de abril de 2026: tags en functions",
+        "ctd.ref10": "Notas de la versión de agosto de 2026: tag automations en Beta"
+      }
+    };
+  </script>
+  <script src="../../assets/js/theme.js"></script>
+  <script src="../../assets/js/i18n.js"></script>
+</head>
+<body>
+
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
+        <a href="../../index.html" data-i18n="nav.home">Home</a>
+        <a href="../../sobre.html" data-i18n="nav.about">Sobre</a>
+        <a href="../../blog.html" aria-current="page">Blog</a>
+      </nav>
+      <div class="header-tools">
+        <button class="theme-btn" type="button" aria-pressed="false" aria-label="Modo escuro" title="Modo escuro" data-theme-toggle data-i18n-attr="aria-label:ui.theme;title:ui.theme">
+          <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a7 7 0 0 0 9.7 9.7Z"/></svg>
+          <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5L7 7M17 17l1.5 1.5M5.5 18.5L7 17M17 7l1.5-1.5"/></svg>
+        </button>
+        <div class="lang" data-lang-menu>
+          <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
+            <img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+            <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+          </button>
+          <ul class="lang-list" id="lang-list" role="menu" hidden>
+            <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+            <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="../../assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+            <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="../../assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+          </ul>
+        </div>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <article>
+      <header class="article-head">
+        <div class="wrap">
+          <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+          <p class="notice previa-faixa" role="note"><span data-i18n="previa.faixa">Prévia R20, não publicado</span><span class="rel-ass">Data Governance</span><a href="index.html" data-i18n="previa.lista">Todas as prévias</a></p>
+          <!-- prévia: fim -->
+          <nav class="crumbs reveal" aria-label="Trilha" data-i18n-attr="aria-label:art.crumbs"><a href="../../blog.html">← Blog</a></nav>
+          <h1 class="reveal" data-i18n="post.ctd.t">Tags Certified e Deprecated: Sinalize Dados no Unity Catalog</h1>
+          <div class="byline reveal">
+            <img class="avatar" src="../../assets/img/editor-96.jpg" alt="" width="42" height="42">
+            <div>
+              <strong>Jean Martins</strong>
+              <span><time datetime="2026-12-20">20 dez 2026</time> · <span data-i18n="ctd.time">5 min de leitura</span></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="wrap prose-wrap">
+        <div class="prose">
+          <p data-i18n="ctd.p1">Na Bricks, empresa fictícia, o schema <code>financeiro.vendas</code> tem duas tabelas de receita: <code>receita_diaria</code> e <code>receita_diaria_v1</code>. Quem chega agora só descobre qual usar perguntando a um colega, e a pergunta volta a cada pessoa nova.</p>
+
+          <p data-i18n="ctd.p2">No Unity Catalog, a tag de sistema <code>system.certification_status</code> responde isso no próprio objeto. Ela tem dois valores: <code>certified</code>, para o objeto que atende aos padrões internos de precisão, completude e confiança, e <code>deprecated</code>, para o que está velho e não deve entrar em trabalhos novos.</p>
+
+          <p data-i18n="ctd.p3">A tag chegou em Public Preview em outubro de 2025. Ela é uma tag governada, com uso controlado por permissão, e de sistema, ou seja, predefinida pela Databricks: ninguém altera a chave nem os valores.</p>
+
+          <h2 data-i18n="ctd.h1">O status aparece ao lado do nome do objeto</h2>
+
+          <p data-i18n="ctd.p4">No workspace, a tag aparece ao lado do nome do objeto. O <code>certified</code> mostra uma marca de verificação, e o <code>deprecated</code>, um ícone de restrito.</p>
+
+          <figure>
+            <a href="https://docs.databricks.com/aws/en/images/policies/certified-tag.png"><img src="https://docs.databricks.com/aws/en/images/policies/certified-tag.png" alt="Uma tabela com a marca de verificação azul ao lado do nome, o status certified." width="400" height="78" loading="lazy" data-i18n-attr="alt:ctd.f1a"></a>
+          </figure>
+          <p class="fig-legenda" data-i18n="ctd.f1">Uma tabela com a marca de verificação azul ao lado do nome, o status certified.</p>
+
+          <figure>
+            <a href="https://docs.databricks.com/aws/en/images/policies/deprecated-tag.png"><img src="https://docs.databricks.com/aws/en/images/policies/deprecated-tag.png" alt="A mesma tabela com o ícone de restrito ao lado do nome, o status deprecated." width="400" height="80" loading="lazy" data-i18n-attr="alt:ctd.f2a"></a>
+          </figure>
+          <p class="fig-legenda" data-i18n="ctd.f2">A mesma tabela com o ícone de restrito ao lado do nome, o status deprecated.</p>
+
+          <p data-i18n="ctd.p5">A documentação diz que a certificação ajuda o Genie One, a interface simplificada da Databricks para usuários de negócio, a priorizar os objetos que a empresa garante. Nas notas de 2026, o Genie One passou a dar prioridade aos objetos certificados nas respostas e a subi-los no ranking da busca, com filtro por status.</p>
+
+          <p data-i18n="ctd.p6">Na análise de impacto, que mostra o que depende de uma tabela antes de você mudá-la, os ativos certificados aparecem primeiro, e o resumo conta quantos dependentes são certified ou deprecated.</p>
+
+          <h2 data-i18n="ctd.h2">A tag vale para catálogos, tabelas, notebooks e outros objetos</h2>
+
+          <p data-i18n="ctd.p7">A página da documentação lista estes objetos: catálogos, schemas, tabelas, views, metric views, volumes, functions, modelos registrados (registered models), dashboards, Genie Agents, Databricks Apps e notebooks. Uma metric view define uma métrica de negócio uma só vez, para consultar por qualquer campo.</p>
+
+          <p data-i18n="ctd.p8">A lista cresceu depois do lançamento. A nota de outubro de 2025 citava catálogos, schemas, tabelas, views, volumes, dashboards, modelos registrados e Genie Agents. Em março de 2026, os notebooks passaram a aceitar a tag, e, em abril de 2026, as functions, com Databricks Runtime 18.1 ou mais novo.</p>
+
+          <h2 data-i18n="ctd.h3">Quem tem ASSIGN na tag e permissão no objeto aplica o status</h2>
+
+          <p data-i18n="ctd.p9">São duas permissões. A primeira é o <code>ASSIGN</code> na tag <code>system.certification_status</code>, que controla quem pode usar a tag governada. Os admins da conta têm <code>ASSIGN</code> por padrão e podem conceder a outros.</p>
+
+          <p data-i18n="ctd.p10">A segunda, nos objetos do Unity Catalog, é ser dono do objeto ou ter <code>APPLY TAG</code> nele, com <code>USE SCHEMA</code> no schema pai e <code>USE CATALOG</code> no catálogo pai.</p>
+
+          <h2 data-i18n="ctd.h4">Pela interface ou pelo SQL, o status se aplica e se atualiza</h2>
+
+          <p data-i18n="ctd.p11">Pela interface, são quatro passos:</p>
+
+          <ol data-i18n="ctd.l1"><li>Abra o objeto.</li><li>Clique no menu ⋮ e escolha <strong>Assign certification</strong>.</li><li>Escolha <strong>Certified</strong>, <strong>Deprecated</strong> ou <strong>None</strong>.</li><li>Clique em <strong>Save</strong>.</li></ol>
+
+          <figure>
+            <a href="https://docs.databricks.com/aws/en/images/policies/edit-certification-deprecation.png"><img src="https://docs.databricks.com/aws/en/images/policies/edit-certification-deprecation.png" alt="O diálogo Assign certification, com as opções Certified, Deprecated e None e os botões Cancel e Save." width="700" height="419" loading="lazy" data-i18n-attr="alt:ctd.f3a"></a>
+          </figure>
+          <p class="fig-legenda" data-i18n="ctd.f3">O diálogo Assign certification, com as opções Certified, Deprecated e None e os botões Cancel e Save.</p>
+
+          <p data-i18n="ctd.p12">O status pode ser atualizado ou removido a qualquer momento.</p>
+
+          <p data-i18n="ctd.p13">No SQL, o <code>SET TAG</code> aplica o valor. Ele funciona no Databricks SQL e no Databricks Runtime 16.1 ou mais novo e, para uma tag governada, pede também o <code>ASSIGN</code>:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">SET</span> <span class="tok-k">TAG</span> <span class="tok-k">ON</span> <span class="tok-k">TABLE</span> financeiro.vendas.receita_diaria <span class="tok-s">`system.certification_status`</span> = <span class="tok-s">`certified`</span>;
+<span class="tok-k">SET</span> <span class="tok-k">TAG</span> <span class="tok-k">ON</span> <span class="tok-k">TABLE</span> financeiro.vendas.receita_diaria_v1 <span class="tok-s">`system.certification_status`</span> = <span class="tok-s">`deprecated`</span>;</code></pre>
+
+          <h2 data-i18n="ctd.h5">A busca filtra por certificationStatus</h2>
+
+          <p data-i18n="ctd.p14">Na página de busca, o campo <strong>Search</strong> aceita a palavra-chave <code>certificationStatus</code>. O primeiro exemplo traz só as tabelas certificadas, e o segundo, os objetos deprecated de todos os tipos que aceitam a tag:</p>
+
+          <div class="code-label"><span>Search</span><span>Unity Catalog</span></div>
+<pre><code>type:table certificationStatus:certified
+certificationStatus:deprecated</code></pre>
+
+          <p data-i18n="ctd.p15">Os filtros da busca também têm o menu <strong>Certification status</strong>, com as opções <strong>Certified</strong> e <strong>Deprecated</strong>.</p>
+
+          <figure>
+            <a href="https://docs.databricks.com/aws/en/images/policies/search-certification-status.png"><img src="https://docs.databricks.com/aws/en/images/policies/search-certification-status.png" alt="A página de busca com a consulta type:table certificationStatus:certified, o filtro Certified ativo e uma tabela certificada no resultado." width="1000" height="457" loading="lazy" data-i18n-attr="alt:ctd.f4a"></a>
+          </figure>
+          <p class="fig-legenda" data-i18n="ctd.f4">A página de busca com a consulta type:table certificationStatus:certified, o filtro Certified ativo e uma tabela certificada no resultado.</p>
+
+          <h2 data-i18n="ctd.h6">Uma automação (Beta) certifica ou deprecia muitos objetos de uma vez</h2>
+
+          <p data-i18n="ctd.p16">Para muitos objetos, a Databricks recomenda automatizar a atribuição da tag. Uma automação aplica <code>system.certification_status</code> a toda tabela ou volume que bate com condições que você define, como uso em consultas, idade, dono, descrição, nome ou tags. Em agosto de 2026, as tag automations entraram em Beta.</p>
+
+          <p data-i18n="ctd.p17">No exemplo da documentação, a automação pega as tabelas do catálogo <code>temp</code> sem consulta de leitura nem de escrita nos últimos 30 dias, aplica <code>deprecated</code> e avisa os donos por e-mail.</p>
+
+          <figure>
+            <a href="https://docs.databricks.com/aws/en/images/policies/certify-deprecate-automation.png"><img src="https://docs.databricks.com/aws/en/images/policies/certify-deprecate-automation.png" alt="O formulário de uma automação: escopo nas tabelas do catálogo temp, condição de zero consultas de leitura e de escrita em 30 dias e ação que aplica system.certification_status com o valor deprecated, com aviso por e-mail aos donos." width="1748" height="1400" loading="lazy" data-i18n-attr="alt:ctd.f5a"></a>
+          </figure>
+          <p class="fig-legenda" data-i18n="ctd.f5">O formulário de uma automação: escopo nas tabelas do catálogo temp, condição de zero consultas de leitura e de escrita em 30 dias e ação que aplica system.certification_status com o valor deprecated, com aviso por e-mail aos donos.</p>
+
+          <p data-i18n="ctd.p18">Para certificar, a documentação dá o exemplo de tabelas cujo dono é responsável pelos dados de produção, que têm descrição e tiveram mais de 100 consultas de leitura em 30 dias. Para criar a automação, é preciso <code>USE CATALOG</code>, <code>USE SCHEMA</code>, <code>APPLY TAG</code> e <code>MANAGE</code> no catálogo do escopo, mais <code>ASSIGN</code> na tag.</p>
+
+          <h2 data-i18n="ctd.h7">Pontos de atenção</h2>
+
+          <ol data-i18n="ctd.l2"><li><strong>A automação é Beta e tem limites.</strong> Cada uma mira um tipo de ativo (tabelas, colunas ou volumes) e um catálogo só, processa até 500 alvos por execução e costuma entregar o resultado em até 24 horas, sem agenda personalizada. O escopo e a ação não mudam depois de criada: para mudar, crie outra.</li><li><strong>A busca por tag não vale para dashboards, Genie Agents e Databricks Apps.</strong> Esses objetos aceitam a tag, mas não aparecem nessa busca.</li><li><strong>A busca demora alguns minutos para refletir a mudança.</strong> Uma certificação ou depreciação nova pode levar esse tempo para aparecer nos resultados.</li><li><strong>O deprecated é um aviso.</strong> A documentação o descreve como o alerta de que o objeto está velho, não é mais confiável ou não deve ser usado em trabalhos novos.</li></ol>
+
+          <h2><span data-i18n="art.sum">Resumo</span> <span class="h-aside">(<abbr class="tip" tabindex="0" data-tip="Do inglês “Too Long; Didn’t Read”: longo demais, não li. É o resumo para quem tem pressa." data-i18n-attr="data-tip:art.sum.tip">TL;DR</abbr>)</span></h2>
+
+          <div class="tldr">
+            <div data-i18n="ctd.tl1">A tag de sistema <code>system.certification_status</code> marca objetos como <code>certified</code> ou <code>deprecated</code>, e o status aparece ao lado do nome do objeto no workspace.</div>
+            <div data-i18n="ctd.tl2">Aplica quem tem <code>ASSIGN</code> na tag e é dono do objeto ou tem <code>APPLY TAG</code> nele, pelo menu <strong>Assign certification</strong> ou pelo <code>SET TAG</code> (Databricks Runtime 16.1 ou mais novo).</div>
+            <div data-i18n="ctd.tl3">A busca filtra por <code>certificationStatus</code>, menos em dashboards, Genie Agents e Databricks Apps, e uma automação em Beta aplica o status em tabelas e volumes em escala.</div>
+          </div>
+
+          <h2 data-i18n="ctd.src">Fontes oficiais</h2>
+
+          <ul class="refs">
+            <li><a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/certify-deprecate-data" rel="noopener" target="_blank">Flag data as certified or deprecated</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/admin/governed-tags/manage-permissions" rel="noopener" target="_blank">Manage permissions on governed tags</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-set-tag" rel="noopener" target="_blank">SET TAG</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/admin/governed-tags/automate-tag-assignment" rel="noopener" target="_blank">Automate governed tag assignment</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/impact-analysis" rel="noopener" target="_blank">Impact analysis</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/ai-bi/release-notes/2026" rel="noopener" target="_blank">AI/BI release notes 2026</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2025/october#certification-status-system-tag-is-in-public-preview" rel="noopener" target="_blank" data-i18n="ctd.ref7">Release notes de outubro de 2025: tag de certificação em Public Preview</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/march#notebook-tagging-public-preview" rel="noopener" target="_blank" data-i18n="ctd.ref8">Release notes de março de 2026: tags em notebooks</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/april#tag-unity-catalog-functions" rel="noopener" target="_blank" data-i18n="ctd.ref9">Release notes de abril de 2026: tags em functions</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/august#tag-automations-beta" rel="noopener" target="_blank" data-i18n="ctd.ref10">Release notes de agosto de 2026: tag automations em Beta</a></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../../assets/js/site.js" defer></script>
+  <script src="../../assets/js/selecao-paragrafo.js" defer></script>
+</body>
+</html>

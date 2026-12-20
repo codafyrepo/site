@@ -103,7 +103,9 @@
         "rel.r18.t": "Unity Catalog Wikis: Business Context Right on the Table",
         "rel.r18.d": "You document tables only in the comment, but the Unity Catalog wiki, in Beta, holds meaning, intended use and sources, and the team comments and suggests edits.",
         "rel.r19.t": "Unity Catalog Pages: One Official Definition per Concept",
-        "rel.r19.d": "You define a business term once, in the domain, and Genie One cites that definition. It is not the table wiki: a Page is modeled knowledge in Unity Ontology."
+        "rel.r19.d": "You define a business term once, in the domain, and Genie One cites that definition. It is not the table wiki: a Page is modeled knowledge in Unity Ontology.",
+        "rel.r20.t": "Certified and Deprecated Tags: Flag Data in Unity Catalog",
+        "rel.r20.d": "You know which table to use by name, but new teammates do not: the certified status shows in search, and an automation (Beta) deprecates what went unused."
       },
       es: {
         "rel.title": "Vistas previas — CodaFy",
@@ -166,7 +168,9 @@
         "rel.r18.t": "Unity Catalog Wikis: Contexto de Negocio en la Propia Tabla",
         "rel.r18.d": "Documentas tablas solo en el comentario, pero la wiki de Unity Catalog (Beta) guarda significado, uso previsto y fuentes, y el equipo comenta y sugiere cambios.",
         "rel.r19.t": "Pages de Unity Catalog: Una Definición Oficial por Concepto",
-        "rel.r19.d": "Defines un término del negocio una vez, en el dominio, y Genie One cita esa definición. No es la wiki de la tabla: es conocimiento modelado de Unity Ontology."
+        "rel.r19.d": "Defines un término del negocio una vez, en el dominio, y Genie One cita esa definición. No es la wiki de la tabla: es conocimiento modelado de Unity Ontology.",
+        "rel.r20.t": "Tags Certified y Deprecated: Señala Datos en Unity Catalog",
+        "rel.r20.d": "Tú sabes qué tabla usar por el nombre, pero el equipo nuevo no: el estado certified aparece en la búsqueda y una automatización (Beta) depreca lo no usado."
       }
     };
   </script>
@@ -213,14 +217,14 @@
 
     <section class="wrap" style="padding-bottom:110px">
       <div class="blog-filter reveal" role="group" aria-label="Situação" data-i18n-attr="aria-label:rel.filtro">
-        <button class="chip" type="button" data-sit-filtro="todos" aria-pressed="true"><span data-i18n="rel.todos">Todos</span> <span class="rel-conta">17</span></button>
-        <button class="chip" type="button" data-sit-filtro="revisao" aria-pressed="false"><span data-i18n="rel.sit.revisao">Em revisão</span> <span class="rel-conta">12</span></button>
+        <button class="chip" type="button" data-sit-filtro="todos" aria-pressed="true"><span data-i18n="rel.todos">Todos</span> <span class="rel-conta">18</span></button>
+        <button class="chip" type="button" data-sit-filtro="revisao" aria-pressed="false"><span data-i18n="rel.sit.revisao">Em revisão</span> <span class="rel-conta">13</span></button>
         <button class="chip" type="button" data-sit-filtro="revisado" aria-pressed="false"><span data-i18n="rel.sit.revisado">Revisado</span> <span class="rel-conta">5</span></button>
         <button class="chip" type="button" data-sit-filtro="agendado" aria-pressed="false"><span data-i18n="rel.sit.agendado">Agendado</span> <span class="rel-conta">0</span></button>
       </div>
       <div class="blog-filter reveal rel-filtro-ass" role="group" aria-label="Assunto" data-i18n-attr="aria-label:rel.ass.filtro">
-        <button class="chip" type="button" data-ass-filtro="todos" aria-pressed="true"><span data-i18n="rel.ass.todos">Todos os assuntos</span> <span class="rel-conta">17</span></button>
-        <button class="chip" type="button" data-ass-filtro="governanca" aria-pressed="false">Data Governance <span class="rel-conta">4</span></button>
+        <button class="chip" type="button" data-ass-filtro="todos" aria-pressed="true"><span data-i18n="rel.ass.todos">Todos os assuntos</span> <span class="rel-conta">18</span></button>
+        <button class="chip" type="button" data-ass-filtro="governanca" aria-pressed="false">Data Governance <span class="rel-conta">5</span></button>
         <button class="chip" type="button" data-ass-filtro="ia" aria-pressed="false">Artificial Intelligence <span class="rel-conta">7</span></button>
       </div>
       <p class="rel-vazio" role="status" data-sit-vazio="revisao" data-i18n="rel.vazio.revisao" hidden>Nenhuma prévia em revisão.</p>
@@ -466,6 +470,20 @@
               <button class="btn btn-sm btn-ghost" type="button" data-pedido="publique a R19 amanhã às 9h" data-i18n="rel.copiar">Copiar pedido</button>
               <span class="rel-copiado" role="status" data-i18n="rel.copiado" hidden>Copiado</span>
               <span class="rel-falhou" role="status" hidden><span data-i18n="rel.falhou">Não deu para copiar. Copie à mão:</span> <code>publique a R19 amanhã às 9h</code></span>
+            </div>
+          </div>
+        </article>
+        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-ass="governanca" data-release="R20">
+          <div class="cover cover--certified" aria-hidden="true"></div>
+          <div class="body">
+            <div class="rel-tags"><span class="rel-num">R20</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span><span class="rel-ass">Data Governance</span></div>
+            <div class="post-meta"><span data-i18n="rel.semdata">Sem data prevista</span><span class="sep"></span>5 min<span class="sep"></span>Databricks</div>
+            <h3><a class="rel-abrir" href="r20.html" data-i18n="rel.r20.t">Tags Certified e Deprecated: Sinalize Dados no Unity Catalog</a></h3>
+            <p data-i18n="rel.r20.d">Você sabe qual tabela usar pelo nome, mas o time novo não: o status certified aparece na busca e uma automação (Beta) deprecia o que ficou sem uso.</p>
+            <div class="rel-acoes">
+              <button class="btn btn-sm btn-ghost" type="button" data-pedido="publique a R20 amanhã às 9h" data-i18n="rel.copiar">Copiar pedido</button>
+              <span class="rel-copiado" role="status" data-i18n="rel.copiado" hidden>Copiado</span>
+              <span class="rel-falhou" role="status" hidden><span data-i18n="rel.falhou">Não deu para copiar. Copie à mão:</span> <code>publique a R20 amanhã às 9h</code></span>
             </div>
           </div>
         </article>

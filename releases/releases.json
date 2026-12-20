@@ -1,5 +1,5 @@
 {
-  "proximo_numero": 20,
+  "proximo_numero": 21,
   "releases": [
     {
       "numero": 3,
@@ -512,6 +512,37 @@
       "situacao": "em revisão",
       "data_prevista": null,
       "leitura_min": 7,
+      "bloqueado": false,
+      "motivo_bloqueio": null
+    },
+    {
+      "numero": 20,
+      "slug": "tags-certified-deprecated",
+      "chave": "ctd",
+      "previa": "posts/r20.html",
+      "titulo": {
+        "pt": "Tags Certified e Deprecated: Sinalize Dados no Unity Catalog",
+        "en": "Certified and Deprecated Tags: Flag Data in Unity Catalog",
+        "es": "Tags Certified y Deprecated: Señala Datos en Unity Catalog"
+      },
+      "descricao": {
+        "pt": "Você sabe qual tabela usar pelo nome, mas o time novo não: o status certified aparece na busca e uma automação (Beta) deprecia o que ficou sem uso.",
+        "en": "You know which table to use by name, but new teammates do not: the certified status shows in search, and an automation (Beta) deprecates what went unused.",
+        "es": "Tú sabes qué tabla usar por el nombre, pero el equipo nuevo no: el estado certified aparece en la búsqueda y una automatización (Beta) depreca lo no usado."
+      },
+      "categoria": "databricks",
+      "tags": [
+        "governanca"
+      ],
+      "capa": "cover--certified",
+      "idiomas": [
+        "pt",
+        "en",
+        "es"
+      ],
+      "situacao": "em revisão",
+      "data_prevista": null,
+      "leitura_min": 5,
       "bloqueado": false,
       "motivo_bloqueio": null
     }
