@@ -180,9 +180,9 @@
         "es": "Unity Ontology: Una Definición de KPI para Genie y Dashboard"
       },
       "descricao": {
-        "pt": "Cada área calcula receita do seu jeito, mas a Unity Ontology faz a regra modelada vencer o que o Genie aprendeu: metric view certificada, domínio e citações.",
-        "en": "Each area calculates revenue its own way, but Unity Ontology makes the modeled rule win over what Genie learned: certified metric view, domain and citations.",
-        "es": "Cada área calcula ingresos a su manera, pero Unity Ontology hace que la regla modelada gane a lo que Genie aprendió: metric view certificada, dominio y citas."
+        "pt": "Cada área calcula receita do seu jeito, mas a Unity Ontology faz a regra modelada vencer o que o Genie aprendeu: metric view, citações e Ontology Manager.",
+        "en": "Each area calculates revenue its own way, but Unity Ontology makes the modeled rule win over what Genie learned: metric view, citations and Ontology Manager.",
+        "es": "Cada área calcula ingresos a su manera, pero Unity Ontology hace que la regla modelada gane a lo que Genie aprendió: metric view, citas y Ontology Manager."
       },
       "categoria": "databricks",
       "capa": "cover--ontology",
@@ -193,7 +193,7 @@
       ],
       "situacao": "em revisão",
       "data_prevista": null,
-      "leitura_min": 6,
+      "leitura_min": 5,
       "bloqueado": false,
       "motivo_bloqueio": null
     },

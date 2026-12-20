@@ -12,7 +12,7 @@
   </style>
   <!-- prévia: fim -->
   <title data-i18n="uop.title">Unity Ontology: Uma Definição de KPI para Genie e Dashboard — CodaFy</title>
-  <meta name="description" content="Cada área calcula receita do seu jeito, mas a Unity Ontology faz a regra modelada vencer o que o Genie aprendeu: metric view certificada, domínio e citações." data-i18n-attr="content:uop.desc">
+  <meta name="description" content="Cada área calcula receita do seu jeito, mas a Unity Ontology faz a regra modelada vencer o que o Genie aprendeu: metric view, citações e Ontology Manager." data-i18n-attr="content:uop.desc">
   <meta name="author" content="Jean Martins">
   <meta name="theme-color" content="#F3F2F5">
   <link rel="icon" href="../../assets/img/favicon-32.png" sizes="32x32" type="image/png">
@@ -32,48 +32,41 @@
         "post.uop.t": "Unity Ontology: One KPI Definition for Genie and Dashboard",
         // prévia: fim
         "uop.title": "Unity Ontology: One KPI Definition for Genie and Dashboard — CodaFy",
-        "uop.desc": "Each area calculates revenue its own way, but Unity Ontology makes the modeled rule win over what Genie learned: certified metric view, domain and citations.",
-        "uop.time": "6 min read",
+        "uop.desc": "Each area calculates revenue its own way, but Unity Ontology makes the modeled rule win over what Genie learned: metric view, citations and Ontology Manager.",
+        "uop.time": "5 min read",
         "uop.p1": "The board opens the sales dashboard and sees November's net revenue. On the same day, someone asks Genie “what was November's net revenue?” and gets a different number. Nobody got the math wrong: the dashboard deducts returns, and Genie learned the rule from an old query that did not deduct them.",
         "uop.p2": "Databricks tackled this problem with Genie Ontology, GA in November 2026 and renamed <strong>Unity Ontology</strong> in December 2026.",
         "uop.h1": "Unity Ontology brings together what you define and what it learns",
-        "uop.p3": "Unity Ontology is the context layer that Genie One, Genie Code and other agents consult before answering. It has two sources of knowledge:",
-        "uop.l1": "<li><strong>Modeled knowledge.</strong> It is what your team defines and governs in Unity Catalog: metric views, domains, certified assets and curated Genie Agents. Pages, the official definition of a business concept, also count here.</li><li><strong>Learned knowledge.</strong> These are short excerpts (snippets) extracted automatically from metric views, dashboards and SQL queries in the history, including dbt ones. Each excerpt gets an authority score based on its origin, usage and age.</li>",
+        "uop.p3": "Unity Ontology is the context layer that Genie One and Genie Code consult before answering. Agents on other platforms, such as ChatGPT and Claude, also use it when connected through MCP (Model Context Protocol). It has two sources of knowledge:",
+        "uop.l1": "<li><strong>Modeled knowledge.</strong> It is what your team defines and governs, such as Unity Catalog metric views and curated Genie Agents. Pages, the official definition of a business concept, also count here.</li><li><strong>Learned knowledge.</strong> These are short excerpts (snippets) extracted automatically from metric views, dashboards and SQL queries in the history, including dbt ones. Each excerpt gets an authority score based on its origin, usage and age.</li>",
         "uop.p4": "When the two sources disagree, the modeled one wins. That is why, in the hook, the fix goes to a governed place: the “net revenue” rule enters as modeled knowledge and takes precedence over the old query. Unity Catalog permissions apply to both sources: a user without access to a dashboard does not see the snippets taken from it.",
-        "uop.p5": "To resolve conflicts, the ontology weighs the authority of each source by signals such as certification, popularity and author. Every agent that uses the ontology receives the same resolution. If the conflict cannot be resolved, the agent may ask you for clarification.",
+        "uop.p5": "To resolve conflicts, the ontology weighs the authority of each source by signals such as popularity and author. Every agent that uses the ontology receives the same resolution. If the conflict cannot be resolved, the agent may ask you for clarification.",
         "uop.h2": "Example: Net Revenue and Active Customer at a Retailer",
         "uop.p6": "The example is fictitious: Bricks, a supermarket chain with stores in São Paulo, Minas Gerais and Paraná. The orders are in <code>varejo.vendas.pedidos</code>, with gross amount, discount, return, store, state, customer and date. The team already has the “Vendas Mensais” dashboard and the “Vendas Bricks” Genie Agent.",
-        "uop.p7": "The documentation recommends modeling first what must be right: KPIs in metric views, trusted assets certified and assets organized in domains. The example follows that order.",
+        "uop.p7": "The documentation recommends modeling what must be right and defining critical KPIs as metric views. The example starts there.",
         "uop.h3": "1. A metric view with the two measures",
         "uop.p8": "The calculation rule goes in a metric view, which the dashboard, the Genie Agent and any SQL client read. Metric views arrived in Databricks Runtime 16.4; comments and synonyms on measures use YAML specification 1.1 and require 17.3 or above, or a SQL warehouse.",
         "uop.p9": "Synonyms help Genie find the measure when the question uses another word, such as “faturamento líquido” (net billing). To check the number the dashboard will show:",
-        "uop.h4": "2. Certify the metric view",
-        "uop.p10": "Certification makes Genie One prioritize the assets your company vouches for. After checking the number, open the ⋮ menu on the metric view page and choose <strong>Assign certification</strong> → <strong>Certified</strong> → <strong>Save</strong>, which applies the system tag <code>system.certification_status</code> with the value <code>certified</code>. You need <code>ASSIGN</code> on that tag and must own the metric view or have <code>APPLY TAG</code> on it, plus <code>USE SCHEMA</code> and <code>USE CATALOG</code>.",
-        "uop.h5": "3. A domain and a subdomain",
-        "uop.p11": "Domains live at the account level and rely on a governed tag, an account tag whose use is controlled by a policy. On the Discover page, create the domain <strong>Varejo</strong> (tag <code>Varejo</code>) and, inside it, the subdomain <strong>Vendas</strong> (tag <code>Varejo/Vendas</code>). This requires <code>MANAGE DISCOVER</code> on the account or <code>MANAGE DOMAIN</code> on the domain.",
-        "uop.p12": "Then put the subdomain tag on the <code>varejo.vendas</code> schema: its tables and metric views inherit the tag and appear in the domain. On the subdomain page, the dashboard and the Genie Agent come in through the <strong>Add to Domain</strong> button, which requires permission to apply the subdomain tag to the asset.",
-        "uop.p13": "The domain and the subdomain start as drafts, visible only to curators. To publish, open each one and click <strong>Edit Sections</strong>, then <strong>Publish</strong>; republish the parent domain so the subdomain card appears on it.",
-        "uop.h6": "4. Ask Genie One and check the citations",
+        "uop.h6": "2. Ask Genie One and check the citations",
         "uop.p14": "Open Genie One from the app switcher in the upper-right corner and ask two questions:",
         "uop.l2": "<li>“What was November's net revenue by state?”</li><li>“How many active customers do we have in Minas Gerais?”</li>",
         "uop.p15": "In each answer, click the citation icons to see the sources Genie One used, such as the metric view <code>metricas_vendas</code>, the “Vendas Bricks” Genie Agent and learned snippets. If the old query, without returns, appears among the snippets, change that query or restrict access to it.",
-        "uop.h7": "5. Track the domain in Ontology Manager",
-        "uop.p16": "Ontology Manager, GA in December 2026, is in the <strong>Ontology</strong> tab of the Discover page. Open the Varejo domain: the map shows its subdomains, snippets, metric views and Genie Agents, and the <strong>Detail</strong> tab lists the snippets most cited in Genie One conversations.",
-        "uop.p17": "The right panel shows the domain's health over the last 30 days: how many conversations retrieved the domain and how many cited it in the answer. If it is retrieved often and rarely cited, review its snippets or add modeled knowledge, such as metric views.",
+        "uop.h7": "3. Track the ontology in Ontology Manager",
+        "uop.p16": "Ontology Manager, GA in December 2026, is where the company explores, curates and monitors the ontology. It is in the <strong>Ontology</strong> tab of the Discover page, and the <strong>Detail</strong> tab, in the right panel, lists the snippets most cited in Genie One conversations.",
+        "uop.p21": "Curating means adding to what the ontology learns on its own. In Ontology Manager, this falls to admins and to whoever manages domains, the groups of assets by business unit, region or function: they create domains and review Genie's suggestions in the <strong>Review queue</strong> tab, such as an asset to add to a domain.",
+        "uop.p17": "When you open Ontology Manager, the right panel shows the health of the whole ontology over the last 30 days: the total of Genie One conversations, how many needed the ontology and how many cited something from it in the answer.",
+        "uop.f1a": "Ontology Manager with the ontology map on the left and, in the right panel, the three health metrics highlighted.",
+        "uop.f1": "The three ontology health metrics in the right panel: conversations in the workspace, conversations that needed the ontology and conversations that cited something from it.",
         "uop.see": "What you should see",
         "uop.p18": "The result below is what the documentation describes:",
-        "uop.l3": "<li>The metric view <code>metricas_vendas</code> with the certified tag next to its name.</li><li>The Varejo domain and the Vendas subdomain published on the Discover page, with the metric view inside through the tag inherited from the schema.</li><li>Genie One's answers with the sources in the citations, such as the metric view <code>metricas_vendas</code> and the snippets.</li><li>In Ontology Manager, the health metrics of the Varejo domain for the last 30 days.</li><li>The same revenue rule in Genie and in the dashboard, because both read the same metric view.</li>",
-        "uop.h8": "Agents from other platforms use the same ontology through MCP",
-        "uop.p19": "MCP (Model Context Protocol) is the protocol that lets an agent query data, search documents and call external services. Since December 2026, any MCP client, such as ChatGPT, Claude or an agent you build, queries Unity Ontology through the Genie One MCP server. The agent reasons with its own model, and each call runs as the calling user or service principal.",
-        "uop.p20": "The tools include:",
-        "uop.l4": "<li><code>ontology_search</code>: returns the snippets most relevant to a question.</li><li><code>ontology_get_asset_info</code>: returns the details of an asset, such as a table.</li><li><code>ontology_list_domains</code>: lists the domains you can access.</li><li><code>ontology_submit_feedback</code>: reports which results the agent used and how useful they were.</li>",
+        "uop.l3": "<li>Genie One's answers with the sources in the citations, such as the metric view <code>metricas_vendas</code> and the snippets.</li><li>In Ontology Manager, the ontology's health metrics for the last 30 days.</li><li>The same revenue rule in Genie and in the dashboard, because both read the same metric view.</li>",
         "uop.h9": "Points of attention",
-        "uop.l5": "<li><strong>A cached dashboard may show a different number.</strong> Dashboards reuse results less than 24 hours old, even when the data has changed. Schedule the published dashboard's refresh and, if the KPI diverges, check whether both use the same metric view.</li><li><strong>Learned knowledge cannot be edited.</strong> Change the source asset, restrict access to it or define the concept as modeled knowledge.</li><li><strong>No personal or sensitive data in tags and domains.</strong> Tag data and domain metadata are replicated globally, and ontology snippets do not support customer-managed keys (CMK).</li><li><strong>The compliance security profile turns off Discover.</strong> In workspaces with this profile, the Discover page, which includes domains and Ontology Manager, is off by default and a workspace admin must turn it on.</li><li><strong>The name changed.</strong> Old links and texts mention Genie Ontology and Genie Search; the current names are Unity Ontology and Unity Search.</li><li><strong>Curation is not charged today.</strong> The documentation warns that Databricks may change the price.</li>",
+        "uop.l5": "<li><strong>A cached dashboard may show a different number.</strong> Dashboards reuse results less than 24 hours old, even when the data has changed. Schedule the published dashboard's refresh and, if the KPI diverges, check whether both use the same metric view.</li><li><strong>Learned knowledge cannot be edited.</strong> Change the source asset, restrict access to it or define the concept as modeled knowledge.</li><li><strong>Snippets without customer keys.</strong> Ontology snippets do not support customer-managed keys (CMK).</li><li><strong>The compliance security profile turns off Discover.</strong> In workspaces with this profile, the Discover page, which includes Ontology Manager, is off by default and a workspace admin must turn it on.</li><li><strong>The name changed.</strong> Old links and texts mention Genie Ontology and Genie Search; the current names are Unity Ontology and Unity Search.</li><li><strong>Snippet curation is not charged today.</strong> The documentation warns that Databricks may change the price.</li>",
         "uop.h10": "When not to use it",
         "uop.l6": "<li><strong>To document a table.</strong> Use the Unity Catalog wiki.</li><li><strong>For terms nobody asks about.</strong> Start with the concepts that cause divergence and let the ontology learn the rest.</li>",
         "uop.tl1": "Genie Ontology became GA in November 2026 and, in December 2026, was renamed Unity Ontology.",
         "uop.tl2": "It combines the knowledge modeled in Unity Catalog with snippets it learns on its own; when the two disagree, the modeled one wins.",
-        "uop.tl3": "Put the KPI rule in a certified metric view, organize assets in domains and check in Genie One's citations and in Ontology Manager where the answer came from.",
+        "uop.tl3": "Put the KPI rule in a metric view and check in Genie One's citations and in Ontology Manager where the answer came from.",
         "uop.src": "Official sources",
         "uop.ref1": "November 2026 release notes: Genie Ontology GA",
         "uop.ref2": "December 2026 release notes: Genie Ontology is now Unity Ontology",
@@ -87,48 +80,41 @@
         "post.uop.t": "Unity Ontology: Una Definición de KPI para Genie y Dashboard",
         // prévia: fim
         "uop.title": "Unity Ontology: Una Definición de KPI para Genie y Dashboard — CodaFy",
-        "uop.desc": "Cada área calcula ingresos a su manera, pero Unity Ontology hace que la regla modelada gane a lo que Genie aprendió: metric view certificada, dominio y citas.",
-        "uop.time": "6 min de lectura",
+        "uop.desc": "Cada área calcula ingresos a su manera, pero Unity Ontology hace que la regla modelada gane a lo que Genie aprendió: metric view, citas y Ontology Manager.",
+        "uop.time": "5 min de lectura",
         "uop.p1": "La dirección abre el dashboard de ventas y ve los ingresos netos de noviembre. El mismo día, alguien le pregunta a Genie “¿cuáles fueron los ingresos netos de noviembre?” y recibe otro número. Nadie se equivocó en la cuenta: el dashboard descuenta las devoluciones, y Genie aprendió la regla con una consulta antigua que no las descontaba.",
         "uop.p2": "Databricks atacó este problema con Genie Ontology, GA en noviembre de 2026 y renombrada <strong>Unity Ontology</strong> en diciembre de 2026.",
         "uop.h1": "Unity Ontology junta lo que defines y lo que ella aprende",
-        "uop.p3": "Unity Ontology es la capa de contexto que Genie One, Genie Code y otros agentes consultan antes de responder. Tiene dos orígenes de conocimiento:",
-        "uop.l1": "<li><strong>Conocimiento modelado.</strong> Es lo que tu equipo define y gobierna en Unity Catalog: metric views, dominios, activos certificados y Genie Agents curados. También entran las Pages, la definición oficial de un concepto de negocio.</li><li><strong>Conocimiento aprendido.</strong> Son fragmentos cortos (snippets) extraídos automáticamente de metric views, dashboards y consultas SQL del historial, incluidas las de dbt. Cada fragmento recibe una puntuación de autoridad según su origen, su uso y su antigüedad.</li>",
+        "uop.p3": "Unity Ontology es la capa de contexto que Genie One y Genie Code consultan antes de responder. Agentes de otras plataformas, como ChatGPT y Claude, también la usan cuando se conectan por MCP (Model Context Protocol). Tiene dos orígenes de conocimiento:",
+        "uop.l1": "<li><strong>Conocimiento modelado.</strong> Es lo que tu equipo define y gobierna, como las metric views de Unity Catalog y los Genie Agents curados. También entran las Pages, la definición oficial de un concepto de negocio.</li><li><strong>Conocimiento aprendido.</strong> Son fragmentos cortos (snippets) extraídos automáticamente de metric views, dashboards y consultas SQL del historial, incluidas las de dbt. Cada fragmento recibe una puntuación de autoridad según su origen, su uso y su antigüedad.</li>",
         "uop.p4": "Cuando los dos orígenes discrepan, gana el modelado. Por eso, en el gancho, la corrección va a un lugar gobernado: la regla de “ingresos netos” entra como conocimiento modelado y pasa por delante de la consulta antigua. Los permisos de Unity Catalog valen en los dos orígenes: un usuario sin acceso a un dashboard no ve los snippets sacados de él.",
-        "uop.p5": "Para resolver conflictos, la ontología pesa la autoridad de cada fuente por señales como certificación, popularidad y autor. Todo agente que usa la ontología recibe la misma resolución. Si el conflicto no se resuelve, el agente puede pedirte una aclaración.",
+        "uop.p5": "Para resolver conflictos, la ontología pesa la autoridad de cada fuente por señales como popularidad y autor. Todo agente que usa la ontología recibe la misma resolución. Si el conflicto no se resuelve, el agente puede pedirte una aclaración.",
         "uop.h2": "Ejemplo: Ingresos Netos y Cliente Activo en un Minorista",
         "uop.p6": "El ejemplo es ficticio: Bricks, una cadena de supermercados con tiendas en São Paulo, Minas Gerais y Paraná. Los pedidos están en <code>varejo.vendas.pedidos</code>, con monto bruto, descuento, devolución, tienda, estado, cliente y fecha. El equipo ya tiene el dashboard “Vendas Mensais” y el Genie Agent “Vendas Bricks”.",
-        "uop.p7": "La documentación recomienda modelar primero lo que tiene que estar bien: KPIs en metric views, activos de confianza certificados y activos organizados en dominios. El ejemplo sigue ese orden.",
+        "uop.p7": "La documentación recomienda modelar lo que tiene que estar bien y definir los KPIs críticos en metric views. El ejemplo empieza por ahí.",
         "uop.h3": "1. Una metric view con las dos medidas",
         "uop.p8": "La regla de cálculo queda en una metric view, que leen el dashboard, el Genie Agent y cualquier cliente SQL. Las metric views llegaron en Databricks Runtime 16.4; los comentarios y sinónimos en las medidas usan la especificación YAML 1.1 y exigen 17.3 o superior, o un SQL warehouse.",
         "uop.p9": "Los sinónimos ayudan a Genie a encontrar la medida cuando la pregunta usa otra palabra, como “faturamento líquido” (facturación neta). Para verificar el número que el dashboard va a mostrar:",
-        "uop.h4": "2. Certifica la metric view",
-        "uop.p10": "La certificación hace que Genie One priorice los activos que la empresa garantiza. Después de verificar el número, abre el menú ⋮ en la página de la metric view y elige <strong>Assign certification</strong> → <strong>Certified</strong> → <strong>Save</strong>, lo que aplica la tag de sistema <code>system.certification_status</code> con el valor <code>certified</code>. Necesitas <code>ASSIGN</code> en esa tag y ser dueño de la metric view o tener <code>APPLY TAG</code> en ella, además de <code>USE SCHEMA</code> y <code>USE CATALOG</code>.",
-        "uop.h5": "3. Un dominio y un subdominio",
-        "uop.p11": "Los dominios quedan a nivel de cuenta y se apoyan en una governed tag, una tag de la cuenta cuyo uso controla una política. En la página Discover, crea el dominio <strong>Varejo</strong> (tag <code>Varejo</code>) y, dentro de él, el subdominio <strong>Vendas</strong> (tag <code>Varejo/Vendas</code>). Esto exige <code>MANAGE DISCOVER</code> en la cuenta o <code>MANAGE DOMAIN</code> en el dominio.",
-        "uop.p12": "Después, pon la tag del subdominio en el schema <code>varejo.vendas</code>: sus tablas y metric views heredan la tag y aparecen en el dominio. En la página del subdominio, el dashboard y el Genie Agent entran por el botón <strong>Add to Domain</strong>, que exige permiso para aplicar la tag del subdominio en el activo.",
-        "uop.p13": "El dominio y el subdominio nacen como borrador, visibles solo para los curators. Para publicar, abre cada uno y haz clic en <strong>Edit Sections</strong> y después en <strong>Publish</strong>; vuelve a publicar el dominio padre para que la tarjeta del subdominio aparezca en él.",
-        "uop.h6": "4. Pregúntale a Genie One y revisa las citas",
+        "uop.h6": "2. Pregúntale a Genie One y revisa las citas",
         "uop.p14": "Abre Genie One desde el selector de apps, en la esquina superior derecha, y haz dos preguntas:",
         "uop.l2": "<li>“¿Cuáles fueron los ingresos netos de noviembre por estado?”</li><li>“¿Cuántos clientes activos tenemos en Minas Gerais?”</li>",
         "uop.p15": "En cada respuesta, haz clic en los iconos de cita para ver las fuentes que usó Genie One, como la metric view <code>metricas_vendas</code>, el Genie Agent “Vendas Bricks” y los snippets aprendidos. Si la consulta antigua, sin devoluciones, aparece entre los snippets, cambia esa consulta o restringe el acceso a ella.",
-        "uop.h7": "5. Sigue el dominio en Ontology Manager",
-        "uop.p16": "Ontology Manager, GA en diciembre de 2026, está en la pestaña <strong>Ontology</strong> de la página Discover. Abre el dominio Varejo: el mapa muestra sus subdominios, snippets, metric views y Genie Agents, y la pestaña <strong>Detail</strong> lista los snippets más citados en las conversaciones de Genie One.",
-        "uop.p17": "El panel de la derecha muestra la salud del dominio en los últimos 30 días: cuántas conversaciones buscaron el dominio y cuántas lo citaron en la respuesta. Si se busca mucho y se cita poco, revisa sus snippets o añade conocimiento modelado, como metric views.",
+        "uop.h7": "3. Sigue la ontología en Ontology Manager",
+        "uop.p16": "Ontology Manager, GA en diciembre de 2026, es donde la empresa explora, hace la curaduría y sigue la ontología. Está en la pestaña <strong>Ontology</strong> de la página Discover, y la pestaña <strong>Detail</strong>, en el panel de la derecha, lista los snippets más citados en las conversaciones de Genie One.",
+        "uop.p21": "Hacer la curaduría es completar lo que la ontología aprende por su cuenta. En Ontology Manager, eso les toca a los admins y a quien gestiona dominios, los grupos de activos por unidad de negocio, región o función: ellos crean dominios y revisan las sugerencias de Genie en la pestaña <strong>Review queue</strong>, como un activo para agregar a un dominio.",
+        "uop.p17": "Al abrir Ontology Manager, el panel de la derecha muestra la salud de toda la ontología en los últimos 30 días: el total de conversaciones de Genie One, cuántas necesitaron la ontología y cuántas citaron algo de ella en la respuesta.",
+        "uop.f1a": "Ontology Manager con el mapa de la ontología a la izquierda y, en el panel de la derecha, las tres métricas de salud destacadas.",
+        "uop.f1": "Las tres métricas de salud de la ontología en el panel de la derecha: conversaciones en el workspace, conversaciones que necesitaron la ontología y conversaciones que citaron algo de ella.",
         "uop.see": "Lo que debes ver",
         "uop.p18": "El resultado de abajo es lo que describe la documentación:",
-        "uop.l3": "<li>La metric view <code>metricas_vendas</code> con la tag de certificada junto al nombre.</li><li>El dominio Varejo y el subdominio Vendas publicados en la página Discover, con la metric view dentro por la tag heredada del schema.</li><li>Las respuestas de Genie One con las fuentes en las citas, como la metric view <code>metricas_vendas</code> y los snippets.</li><li>En Ontology Manager, las métricas de salud del dominio Varejo en los últimos 30 días.</li><li>La misma regla de ingresos en Genie y en el dashboard, porque los dos leen la misma metric view.</li>",
-        "uop.h8": "Agentes de otras plataformas usan la misma ontología por MCP",
-        "uop.p19": "MCP (Model Context Protocol) es el protocolo que permite a un agente consultar datos, buscar documentos y llamar a servicios externos. Desde diciembre de 2026, cualquier cliente MCP, como ChatGPT, Claude o un agente propio, consulta Unity Ontology por el servidor MCP de Genie One. El agente razona con su propio modelo, y cada llamada se ejecuta como el usuario o el service principal que llama.",
-        "uop.p20": "Entre las herramientas están:",
-        "uop.l4": "<li><code>ontology_search</code>: devuelve los snippets más relevantes para una pregunta.</li><li><code>ontology_get_asset_info</code>: devuelve los detalles de un activo, como una tabla.</li><li><code>ontology_list_domains</code>: lista los dominios a los que tienes acceso.</li><li><code>ontology_submit_feedback</code>: informa qué resultados usó el agente y cuánto ayudaron.</li>",
+        "uop.l3": "<li>Las respuestas de Genie One con las fuentes en las citas, como la metric view <code>metricas_vendas</code> y los snippets.</li><li>En Ontology Manager, las métricas de salud de la ontología en los últimos 30 días.</li><li>La misma regla de ingresos en Genie y en el dashboard, porque los dos leen la misma metric view.</li>",
         "uop.h9": "Puntos de atención",
-        "uop.l5": "<li><strong>Un dashboard con caché puede mostrar otro número.</strong> Los dashboards reutilizan resultados con menos de 24 horas, aunque el dato haya cambiado. Programa la actualización del dashboard publicado y, si el KPI diverge, revisa si los dos usan la misma metric view.</li><li><strong>El conocimiento aprendido no se edita.</strong> Cambia el activo de origen, restringe el acceso a él o define el concepto como conocimiento modelado.</li><li><strong>Nada de datos personales o sensibles en tags y dominios.</strong> Los datos de las tags y los metadatos de los dominios se replican globalmente, y los snippets de la ontología no admiten clave administrada por el cliente (CMK).</li><li><strong>El compliance security profile apaga Discover.</strong> En los workspaces con este perfil, la página Discover, que incluye los dominios y Ontology Manager, viene apagada y un admin del workspace tiene que activarla.</li><li><strong>El nombre cambió.</strong> Los enlaces y textos antiguos hablan de Genie Ontology y Genie Search; los nombres actuales son Unity Ontology y Unity Search.</li><li><strong>La curaduría hoy no se cobra.</strong> La documentación avisa que Databricks puede cambiar el precio.</li>",
+        "uop.l5": "<li><strong>Un dashboard con caché puede mostrar otro número.</strong> Los dashboards reutilizan resultados con menos de 24 horas, aunque el dato haya cambiado. Programa la actualización del dashboard publicado y, si el KPI diverge, revisa si los dos usan la misma metric view.</li><li><strong>El conocimiento aprendido no se edita.</strong> Cambia el activo de origen, restringe el acceso a él o define el concepto como conocimiento modelado.</li><li><strong>Snippets sin clave del cliente.</strong> Los snippets de la ontología no admiten clave administrada por el cliente (CMK).</li><li><strong>El compliance security profile apaga Discover.</strong> En los workspaces con este perfil, la página Discover, que incluye Ontology Manager, viene apagada y un admin del workspace tiene que activarla.</li><li><strong>El nombre cambió.</strong> Los enlaces y textos antiguos hablan de Genie Ontology y Genie Search; los nombres actuales son Unity Ontology y Unity Search.</li><li><strong>La curaduría de los snippets hoy no se cobra.</strong> La documentación avisa que Databricks puede cambiar el precio.</li>",
         "uop.h10": "Cuándo no usarlo",
         "uop.l6": "<li><strong>Para documentar una tabla.</strong> Usa la wiki de Unity Catalog.</li><li><strong>Para términos por los que nadie pregunta.</strong> Empieza por los conceptos que generan divergencia y deja que la ontología aprenda el resto.</li>",
         "uop.tl1": "Genie Ontology pasó a GA en noviembre de 2026 y, en diciembre de 2026, pasó a llamarse Unity Ontology.",
         "uop.tl2": "Junta el conocimiento modelado en Unity Catalog con snippets que aprende por su cuenta; cuando los dos discrepan, gana el modelado.",
-        "uop.tl3": "Pon la regla del KPI en una metric view certificada, organiza los activos en dominios y revisa en las citas de Genie One y en Ontology Manager de dónde vino la respuesta.",
+        "uop.tl3": "Pon la regla del KPI en una metric view y revisa en las citas de Genie One y en Ontology Manager de dónde vino la respuesta.",
         "uop.src": "Fuentes oficiales",
         "uop.ref1": "Notas de la versión de noviembre de 2026: Genie Ontology GA",
         "uop.ref2": "Notas de la versión de diciembre de 2026: Genie Ontology ahora es Unity Ontology",
@@ -183,7 +169,7 @@
             <img class="avatar" src="../../assets/img/editor-96.jpg" alt="" width="42" height="42">
             <div>
               <strong>Jean Martins</strong>
-              <span><time datetime="2026-12-17">17 dez 2026</time> · <span data-i18n="uop.time">6 min de leitura</span></span>
+              <span><time datetime="2026-12-17">17 dez 2026</time> · <span data-i18n="uop.time">5 min de leitura</span></span>
             </div>
           </div>
         </div>
@@ -197,19 +183,19 @@
 
           <h2 data-i18n="uop.h1">A Unity Ontology junta o que você define e o que ela aprende</h2>
 
-          <p data-i18n="uop.p3">A Unity Ontology é a camada de contexto que o Genie One, a Genie Code e outros agentes consultam antes de responder. Ela tem duas origens de conhecimento:</p>
+          <p data-i18n="uop.p3">A Unity Ontology é a camada de contexto que o Genie One e a Genie Code consultam antes de responder. Agentes de outras plataformas, como o ChatGPT e o Claude, também a usam quando ligados por MCP (Model Context Protocol). Ela tem duas origens de conhecimento:</p>
 
-          <ol data-i18n="uop.l1"><li><strong>Conhecimento modelado.</strong> É o que o seu time define e governa no Unity Catalog: metric views, domínios, ativos certificados e Genie Agents curados. Também entram as Pages, a definição oficial de um conceito de negócio.</li><li><strong>Conhecimento aprendido.</strong> São trechos curtos (snippets) extraídos sozinhos de metric views, dashboards e consultas SQL do histórico, inclusive as do dbt. Cada trecho recebe uma nota de autoridade pela origem, pelo uso e pela idade.</li></ol>
+          <ol data-i18n="uop.l1"><li><strong>Conhecimento modelado.</strong> É o que o seu time define e governa, como as metric views do Unity Catalog e os Genie Agents curados. Também entram as Pages, a definição oficial de um conceito de negócio.</li><li><strong>Conhecimento aprendido.</strong> São trechos curtos (snippets) extraídos sozinhos de metric views, dashboards e consultas SQL do histórico, inclusive as do dbt. Cada trecho recebe uma nota de autoridade pela origem, pelo uso e pela idade.</li></ol>
 
           <p data-i18n="uop.p4">Quando as duas origens discordam, o modelado vence. Por isso, no gancho, a correção vai para um lugar governado: a regra de “receita líquida” entra como conhecimento modelado e passa à frente da consulta antiga. As permissões do Unity Catalog valem nas duas origens: um usuário sem acesso a um dashboard não vê os snippets tirados dele.</p>
 
-          <p data-i18n="uop.p5">Para resolver conflitos, a ontologia pesa a autoridade de cada fonte por sinais como certificação, popularidade e autor. Todo agente que usa a ontologia recebe a mesma resolução. Se o conflito não se resolve, o agente pode pedir um esclarecimento a você.</p>
+          <p data-i18n="uop.p5">Para resolver conflitos, a ontologia pesa a autoridade de cada fonte por sinais como popularidade e autor. Todo agente que usa a ontologia recebe a mesma resolução. Se o conflito não se resolve, o agente pode pedir um esclarecimento a você.</p>
 
           <h2 data-i18n="uop.h2">Exemplo: Receita Líquida e Cliente Ativo num Varejo</h2>
 
           <p data-i18n="uop.p6">O exemplo é fictício: a Bricks, uma rede de supermercados com lojas em São Paulo, Minas Gerais e Paraná. Os pedidos ficam em <code>varejo.vendas.pedidos</code>, com valor bruto, desconto, devolução, loja, UF, cliente e data. O time já tem o dashboard “Vendas Mensais” e o Genie Agent “Vendas Bricks”.</p>
 
-          <p data-i18n="uop.p7">A documentação recomenda modelar primeiro o que precisa estar certo: KPIs em metric views, ativos confiáveis certificados e ativos organizados em domínios. O exemplo segue essa ordem.</p>
+          <p data-i18n="uop.p7">A documentação recomenda modelar o que precisa estar certo e definir os KPIs críticos em metric views. O exemplo começa por aí.</p>
 
           <h3 data-i18n="uop.h3">1. Uma metric view com as duas medidas</h3>
 
@@ -248,19 +234,7 @@ $$</code></pre>
 <span class="tok-k">GROUP</span> <span class="tok-k">BY</span> <span class="tok-k">ALL</span>
 <span class="tok-k">ORDER</span> <span class="tok-k">BY</span> Mes <span class="tok-k">DESC</span>;</code></pre>
 
-          <h3 data-i18n="uop.h4">2. Certifique a metric view</h3>
-
-          <p data-i18n="uop.p10">A certificação faz o Genie One priorizar os ativos que a empresa garante. Depois de conferir o número, abra o menu ⋮ na página da metric view e escolha <strong>Assign certification</strong> → <strong>Certified</strong> → <strong>Save</strong>, o que aplica a tag de sistema <code>system.certification_status</code> com o valor <code>certified</code>. É preciso ter <code>ASSIGN</code> nessa tag e ser dono da metric view ou ter <code>APPLY TAG</code> nela, além de <code>USE SCHEMA</code> e <code>USE CATALOG</code>.</p>
-
-          <h3 data-i18n="uop.h5">3. Um domínio e um subdomínio</h3>
-
-          <p data-i18n="uop.p11">Domínios ficam no nível da conta e se apoiam numa governed tag, uma tag da conta cujo uso é controlado por uma política. Na página Discover, crie o domínio <strong>Varejo</strong> (tag <code>Varejo</code>) e, dentro dele, o subdomínio <strong>Vendas</strong> (tag <code>Varejo/Vendas</code>). Isso pede <code>MANAGE DISCOVER</code> na conta ou <code>MANAGE DOMAIN</code> no domínio.</p>
-
-          <p data-i18n="uop.p12">Depois, coloque a tag do subdomínio no schema <code>varejo.vendas</code>: as tabelas e metric views dele herdam a tag e aparecem no domínio. Na página do subdomínio, o dashboard e o Genie Agent entram pelo botão <strong>Add to Domain</strong>, que pede permissão para aplicar a tag do subdomínio no ativo.</p>
-
-          <p data-i18n="uop.p13">Domínio e subdomínio nascem como rascunho, visíveis só para os curators. Para publicar, abra cada um e clique em <strong>Edit Sections</strong> e depois em <strong>Publish</strong>; republique o domínio pai para o cartão do subdomínio aparecer nele.</p>
-
-          <h3 data-i18n="uop.h6">4. Pergunte ao Genie One e confira as citações</h3>
+          <h3 data-i18n="uop.h6">2. Pergunte ao Genie One e confira as citações</h3>
 
           <p data-i18n="uop.p14">Abra o Genie One pelo seletor de apps, no canto superior direito, e faça duas perguntas:</p>
 
@@ -268,29 +242,28 @@ $$</code></pre>
 
           <p data-i18n="uop.p15">Em cada resposta, clique nos ícones de citação para ver as fontes que o Genie One usou, como a metric view <code>metricas_vendas</code>, o Genie Agent “Vendas Bricks” e os snippets aprendidos. Se a consulta antiga, sem devolução, aparecer entre os snippets, mude essa consulta ou restrinja o acesso a ela.</p>
 
-          <h3 data-i18n="uop.h7">5. Acompanhe o domínio no Ontology Manager</h3>
+          <h3 data-i18n="uop.h7">3. Acompanhe a ontologia no Ontology Manager</h3>
 
-          <p data-i18n="uop.p16">O Ontology Manager, GA em dezembro de 2026, fica na aba <strong>Ontology</strong> da página Discover. Abra o domínio Varejo: o mapa mostra os subdomínios, os snippets, as metric views e os Genie Agents, e a aba <strong>Detail</strong> lista os snippets mais citados nas conversas do Genie One.</p>
+          <p data-i18n="uop.p16">O Ontology Manager, GA em dezembro de 2026, é onde a empresa explora, faz a curadoria e acompanha a ontologia. Ele fica na aba <strong>Ontology</strong> da página Discover, e a aba <strong>Detail</strong>, no painel da direita, lista os snippets mais citados nas conversas do Genie One.</p>
 
-          <p data-i18n="uop.p17">O painel da direita mostra a saúde do domínio nos últimos 30 dias: quantas conversas buscaram o domínio e quantas o citaram na resposta. Se ele é muito buscado e pouco citado, revise os snippets ou acrescente conhecimento modelado, como metric views.</p>
+          <p data-i18n="uop.p21">Fazer a curadoria é completar o que a ontologia aprende sozinha. No Ontology Manager, isso cabe aos admins e a quem gerencia domínios, os grupos de ativos por área de negócio, região ou função: eles criam domínios e revisam as sugestões do Genie na aba <strong>Review queue</strong>, como um ativo para pôr num domínio.</p>
+
+          <p data-i18n="uop.p17">Ao abrir o Ontology Manager, o painel da direita mostra a saúde da ontologia inteira nos últimos 30 dias: o total de conversas do Genie One, quantas precisaram da ontologia e quantas citaram algo dela na resposta.</p>
+
+          <figure>
+            <a href="https://docs.databricks.com/aws/en/images/genie/ontology-manager/ontology-manager-health.png"><img src="https://docs.databricks.com/aws/en/images/genie/ontology-manager/ontology-manager-health.png" alt="O Ontology Manager com o mapa da ontologia à esquerda e, no painel da direita, as três métricas de saúde em destaque." width="1000" height="547" loading="lazy" data-i18n-attr="alt:uop.f1a"></a>
+          </figure>
+          <p class="fig-legenda" data-i18n="uop.f1">As três métricas de saúde da ontologia no painel da direita: conversas no workspace, conversas que precisaram da ontologia e conversas que citaram algo dela.</p>
 
           <h2 data-i18n="uop.see">O que você deve ver</h2>
 
           <p data-i18n="uop.p18">O resultado abaixo é o que a documentação descreve:</p>
 
-          <ol data-i18n="uop.l3"><li>A metric view <code>metricas_vendas</code> com a tag de certificada ao lado do nome.</li><li>O domínio Varejo e o subdomínio Vendas publicados na página Discover, com a metric view dentro pela tag herdada do schema.</li><li>As respostas do Genie One com as fontes nas citações, como a metric view <code>metricas_vendas</code> e os snippets.</li><li>No Ontology Manager, as métricas de saúde do domínio Varejo nos últimos 30 dias.</li><li>A mesma regra de receita no Genie e no dashboard, porque os dois leem a mesma metric view.</li></ol>
-
-          <h2 data-i18n="uop.h8">Agentes de outras plataformas usam a mesma ontologia por MCP</h2>
-
-          <p data-i18n="uop.p19">MCP (Model Context Protocol) é o protocolo que deixa um agente consultar dados, buscar documentos e chamar serviços externos. Desde dezembro de 2026, qualquer cliente MCP, como o ChatGPT, o Claude ou um agente próprio, consulta a Unity Ontology pelo servidor MCP do Genie One. O agente raciocina com o próprio modelo, e cada chamada roda como o usuário ou o service principal que chama.</p>
-
-          <p data-i18n="uop.p20">Entre as ferramentas estão:</p>
-
-          <ol data-i18n="uop.l4"><li><code>ontology_search</code>: devolve os snippets mais relevantes para uma pergunta.</li><li><code>ontology_get_asset_info</code>: devolve os detalhes de um ativo, como uma tabela.</li><li><code>ontology_list_domains</code>: lista os domínios que você acessa.</li><li><code>ontology_submit_feedback</code>: informa quais resultados o agente usou e quanto ajudaram.</li></ol>
+          <ol data-i18n="uop.l3"><li>As respostas do Genie One com as fontes nas citações, como a metric view <code>metricas_vendas</code> e os snippets.</li><li>No Ontology Manager, as métricas de saúde da ontologia nos últimos 30 dias.</li><li>A mesma regra de receita no Genie e no dashboard, porque os dois leem a mesma metric view.</li></ol>
 
           <h2 data-i18n="uop.h9">Pontos de atenção</h2>
 
-          <ol data-i18n="uop.l5"><li><strong>Dashboard com cache pode mostrar outro número.</strong> Dashboards reaproveitam resultados com menos de 24 horas, mesmo que o dado tenha mudado. Agende a atualização do dashboard publicado e, se o KPI divergir, confira se os dois usam a mesma metric view.</li><li><strong>Conhecimento aprendido não se edita.</strong> Mude o ativo de origem, restrinja o acesso a ele ou defina o conceito como conhecimento modelado.</li><li><strong>Nada de dado pessoal ou sensível em tags e domínios.</strong> Os dados das tags e os metadados dos domínios são replicados globalmente, e os snippets da ontologia não suportam chave gerenciada pelo cliente (CMK).</li><li><strong>O compliance security profile desliga a Discover.</strong> Nos workspaces com esse perfil, a página Discover, que inclui os domínios e o Ontology Manager, vem desligada, e um admin do workspace precisa ligá-la.</li><li><strong>O nome mudou.</strong> Links e textos antigos falam em Genie Ontology e Genie Search; os nomes atuais são Unity Ontology e Unity Search.</li><li><strong>A curadoria hoje não é cobrada.</strong> A documentação avisa que a Databricks pode mudar o preço.</li></ol>
+          <ol data-i18n="uop.l5"><li><strong>Dashboard com cache pode mostrar outro número.</strong> Dashboards reaproveitam resultados com menos de 24 horas, mesmo que o dado tenha mudado. Agende a atualização do dashboard publicado e, se o KPI divergir, confira se os dois usam a mesma metric view.</li><li><strong>Conhecimento aprendido não se edita.</strong> Mude o ativo de origem, restrinja o acesso a ele ou defina o conceito como conhecimento modelado.</li><li><strong>Snippets sem chave do cliente.</strong> Os snippets da ontologia não suportam chave gerenciada pelo cliente (CMK).</li><li><strong>O compliance security profile desliga a Discover.</strong> Nos workspaces com esse perfil, a página Discover, que inclui o Ontology Manager, vem desligada, e um admin do workspace precisa ligá-la.</li><li><strong>O nome mudou.</strong> Links e textos antigos falam em Genie Ontology e Genie Search; os nomes atuais são Unity Ontology e Unity Search.</li><li><strong>A curadoria dos snippets hoje não é cobrada.</strong> A documentação avisa que a Databricks pode mudar o preço.</li></ol>
 
           <h2 data-i18n="uop.h10">Quando não usar</h2>
 
@@ -301,7 +274,7 @@ $$</code></pre>
           <div class="tldr">
             <div data-i18n="uop.tl1">A Genie Ontology ficou GA em novembro de 2026 e, em dezembro de 2026, passou a se chamar Unity Ontology.</div>
             <div data-i18n="uop.tl2">Ela junta o conhecimento modelado no Unity Catalog com snippets que aprende sozinha; quando os dois discordam, o modelado vence.</div>
-            <div data-i18n="uop.tl3">Ponha a regra do KPI numa metric view certificada, organize os ativos em domínios e confira nas citações do Genie One e no Ontology Manager de onde veio a resposta.</div>
+            <div data-i18n="uop.tl3">Ponha a regra do KPI numa metric view e confira nas citações do Genie One e no Ontology Manager de onde veio a resposta.</div>
           </div>
 
           <h2 data-i18n="uop.src">Fontes oficiais</h2>
@@ -309,10 +282,8 @@ $$</code></pre>
           <ul class="refs">
             <li><a href="https://docs.databricks.com/aws/en/unity-ontology/" rel="noopener" target="_blank">Unity Ontology</a></li>
             <li><a href="https://docs.databricks.com/aws/en/unity-ontology/ontology-manager" rel="noopener" target="_blank">Ontology Manager</a></li>
-            <li><a href="https://docs.databricks.com/aws/en/uc-semantics/domains" rel="noopener" target="_blank">Domains and subdomains</a></li>
             <li><a href="https://docs.databricks.com/aws/en/uc-semantics/metric-views/create" rel="noopener" target="_blank">Create a metric view</a></li>
             <li><a href="https://docs.databricks.com/aws/en/uc-semantics/agent-metadata" rel="noopener" target="_blank">Agent metadata in metric views</a></li>
-            <li><a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/certify-deprecate-data" rel="noopener" target="_blank">Flag data as certified or deprecated</a></li>
             <li><a href="https://docs.databricks.com/aws/en/getting-started/starter-journey/genie-ontology/" rel="noopener" target="_blank">Answer business questions with Unity Ontology</a></li>
             <li><a href="https://docs.databricks.com/aws/en/agents/mcp-tools/unity-ontology" rel="noopener" target="_blank">Unity Ontology MCP tools</a></li>
             <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#genie-ontology-is-now-generally-available" rel="noopener" target="_blank" data-i18n="uop.ref1">Release notes de novembro de 2026: Genie Ontology GA</a></li>
