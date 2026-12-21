@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-previa>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <style>
+    .previa-faixa { display: flex; flex-wrap: wrap; gap: 4px 12px; width: fit-content; max-width: 100%; margin: 0 0 22px; border-color: var(--pink); color: var(--ink-2); }
+    .previa-faixa a { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; }
+  </style>
+  <!-- prévia: fim -->
+  <title data-i18n="aib.title">Dashboards AI/BI: O Que Testar Antes de Adotar — CodaFy</title>
+  <meta name="description" content="Levar um painel para o AI/BI parece só refazer os gráficos, mas o modo padrão mostra tudo com as permissões de quem publicou: veja o que testar antes." data-i18n-attr="content:aib.desc">
+  <meta name="author" content="Jean Martins">
+  <meta name="theme-color" content="#F3F2F5">
+  <link rel="icon" href="../../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script>
+    // Textos deste post em inglês e espanhol (o português fica no HTML). Ver assets/js/i18n.js.
+    window.CODAFY_I18N = {
+      en: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Preview R22, not published",
+        "previa.lista": "All previews",
+        "post.aib.t": "AI/BI Dashboards: What to Test Before Adopting",
+        // prévia: fim
+        "aib.title": "AI/BI Dashboards: What to Test Before Adopting — CodaFy",
+        "aib.desc": "Moving a report to AI/BI looks like redrawing charts, but the default mode shows everything with the publisher’s permissions: see what to test first.",
+        "post.aib.d": "Moving a report to AI/BI looks like redrawing charts, but the default mode shows everything with the publisher’s permissions: see what to test first.",
+        "post.aib.t": "AI/BI Dashboards: What to Test Before Adopting",
+        "aib.time": "7 min read",
+        "aib.src": "Official sources",
+        "aib.p1": "At Bricks, a fictional supermarket chain, the “Vendas por Loja” report lives in Power BI, and each regional manager sees only their own region. The team wants to move it to an AI/BI dashboard, Databricks’ own dashboard. Redoing the charts is the easy part: Genie Code, the Databricks AI assistant, imports the report file and builds a first version.",
+        "aib.p2": "What changes is around the charts: where the revenue calculation lives, when the SQL warehouse (the engine that runs the queries) is started and who sees what. Below are six points from the documentation to test before the switch.",
+        "aib.p3": "The one that weighs most is the publishing mode. In the default one, everyone sees the dashboard with the publisher’s permissions, and a Unity Catalog row filter (which shows each person only their own rows) does not apply; for each manager to see only their region, the dashboard needs individual mode.",
+        "aib.h1": "The revenue calculation matters more than the charts",
+        "aib.p4": "In the Bricks report, revenue and margin are measures written in DAX, the Power BI formula language. In AI/BI, they live in a Unity Catalog metric view, which keeps each metric’s calculation outside the dashboard: if the margin rule changes, it changes in one place.",
+        "aib.p5": "Importing with Genie Code has been generally available (GA) since August 2026. A report template (<code>.pbit</code>) becomes a dashboard and metric views, and a <code>.tmdl</code> file, with only the data model, becomes metric views only.",
+        "aib.f1a": "The menu next to the Create dashboard button, with the options Create dashboard, Import dashboard from file, Import from Tableau and Import from Power BI.",
+        "aib.p6": "The import requires partner-powered AI features to be turned on for the account and the workspace. The result is a starting point: review each generated measure with someone who knows the business.",
+        "aib.h2": "The numbers must match under the same filters",
+        "aib.p7": "Matching the grand total is not enough: compare revenue by region and by month, with the same period and the same filters in both dashboards. Errors up and down in different regions cancel out in the total.",
+        "aib.p8": "The import page recommends always sending a screenshot of the source report, so Genie Code can check layout and numbers. With the Power BI connection, in Public Preview since November 2026, it checks the measures with read-only DAX queries against the live model.",
+        "aib.p9": "Also check how old the number is. The dashboard cache returns results up to 24 hours old, even if the table already has new data, and only the dashboard’s own schedule refreshes it reliably; the end of the pipeline that loads the table does not.",
+        "aib.h3": "Not every click queries the warehouse",
+        "aib.p10": "Each chart reads a dataset, the query that brings the data into the dashboard. With up to 100,000 rows and 100 MB, filters and sums run in the browser after the first load; above that, each new filter queries the warehouse, unless the result is already in the cache.",
+        "aib.p11": "Parameter filters, which swap a value inside the query, always show up in the query history. In a published dashboard with several pages, only the datasets of the open page run.",
+        "aib.p12": "The dashboard looks for the result first in its own cache and then in the general query result cache, which never returns stale data; if the result comes from the dashboard cache, the warehouse does not need to start. This cache is best effort and, in the default mode, it is shared by everyone; in individual mode and in the draft, each person has their own.",
+        "aib.p13": "For dashboards that query live, the documentation recommends a serverless warehouse (Databricks manages the machines), auto-stop after 15 to 30 minutes idle and warehouses separate from batch load ones. People who only view the dashboard, with the Consumer access entitlement or as account users, do not need a special license.",
+        "aib.h4": "The publishing mode decides who sees what",
+        "aib.p15": "When publishing, you choose the mode. In the default one, <strong>Share data permissions</strong>, viewers run the queries with the publisher’s permissions, even without access to the data, and the documentation warns that this can expose data.",
+        "aib.p16": "In the individual one, <strong>Individual data permissions</strong>, each person uses their own credentials and needs access to the data. Unity Catalog row filters and column masks (which hide or replace a column’s value) apply person by person, and access to the warehouse still comes from the publisher.",
+        "aib.p17": "At Bricks, the region becomes a row filter on the sales table, and the dashboard goes out in individual mode: each manager opens the same dashboard and sees only their region.",
+        "aib.p17b": "After you publish, the <strong>Sharing</strong> dialog opens on its own: there you give access to people and groups, or to anyone in the Databricks account.",
+        "aib.f2a": "A dashboard’s Sharing dialog: the All workspace users group with Can Run and, below it, the menu with Only people with access can view checked and the Anyone in my account can view option.",
+        "aib.p18": "Materialization, in GA, computes the datasets ahead of time and serves the dashboard from the stored result. It charges for storage and for serverless compute of Lakeflow pipelines, and it needs serverless in the workspace, a warehouse with Databricks Runtime 17.3 or newer, and datasets without parameters.",
+        "aib.p19": "It works only in the default mode and cannot be created on data with row filters, column masks or ABAC (attribute-based access control, access policies based on tags). That is why the Bricks managers’ dashboard stays without materialization.",
+        "aib.h5": "Reports that stay in Power BI read the same metric view",
+        "aib.p20": "Before the switch, list the features the report uses. The dashboards documentation does not mention paginated reports or “Analyze in Excel”. Drill-through (clicking a point to open another page already filtered) and bookmarks (named saved filters) exist: up to 10 shared per dashboard and up to 20 private per person.",
+        "aib.p21": "Custom visualizations, in Vega-Lite (a chart language), are in Public Preview. Excel downloads go up to 1 million rows, and the published dashboard can be exported to PDF.",
+        "aib.p22": "Whatever stays in Power BI reads the same metric view if it is published there. Publishing metric views to Power BI has been GA since December 2026: dimensions become columns, and measures become DAX.",
+        "aib.p23": "Sync is one-way: a metric view measure edited in Power BI is lost at the next publish. It requires Power BI Premium (Premium, PPU or Fabric) with the XMLA endpoint, the external access to the model, in read-write mode, and it leaves out measures such as year to date, which combines more than one time window, and those that use parameters.",
+        "aib.h6": "The pilot starts with the dashboards people open",
+        "aib.p24": "Start with two or three heavily used dashboards that have an owner who knows the numbers. Dashboard usage monitoring, in Public Preview, shows who opens each one from the audit table <code>system.access.audit</code>, which account admins can already query.",
+        "aib.p25": "The query below, written for the Bricks case, counts people, opens and the last access of each published dashboard over the last 90 days:",
+        "aib.p26": "The <code>getPublishedDashboard</code> action records access to the published version, and <code>getDashboard</code>, to the draft. In the pilot, keep both dashboards running side by side for a full cycle, such as a month-end close, and turn off the old one only when the numbers match.",
+        "aib.p26b": "Bulk import, also in GA, brings in the pilot’s reports at once from a Unity Catalog volume, with one run per file.",
+        "aib.f3a": "The Bulk import started card with 3 of 3 runs completed, one for each Tableau file (Superstore Dashboard 1, 2 and 3, in .twbx).",
+        "aib.h7": "What you should see",
+        "aib.p27": "According to the documentation, this is the expected result:",
+        "aib.l1": "<li>When you click <strong>Publish</strong>, the dialog shows both modes; in the default one, the <strong>Publisher Credential</strong> field shows your user, which can be switched to a service principal (an identity for applications).</li><li>In individual mode, a manager with a row filter sees only their region; in the default mode, they see the same as the publisher.</li>",
+        "aib.h8": "Points of attention",
+        "aib.l2": "<li><strong>The draft uses your permissions.</strong> Even with the dashboard in the default mode, the draft shows what you can see. Test the published version with different profiles, such as a regional manager and someone from another area.</li><li><strong>A dashboard filter is not access control.</strong> Whoever views the dashboard has access to the whole dataset, not only to what the filter shows. Bring only the columns and rows you need and avoid <code>SELECT *</code>.</li><li><strong>The documentation diverges on the stopped warehouse.</strong> The caching page says a result served from the cache does not start the warehouse; the SQL warehouses page lists opening a dashboard with its own warehouse among the cases that restart it. Follow the more specific caching page and check it in the pilot.</li><li><strong>A workspace-bound catalog stays empty for account-only users.</strong> People outside the workspace can view the dashboard, in both modes, if they are registered in the Databricks account and get access to it. But they get no data from catalogs bound only to the workspace (workspace-bound), even with permission on the tables.</li>",
+        "aib.f4a": "An account user without workspace access leaves a published dashboard, opens the dashboard list and goes into another one, on a screen without the workspace sidebar.",
+        "aib.tl1": "Datasets of up to 100,000 rows and 100 MB are filtered in the browser, and a result served from the dashboard cache does not start the warehouse.",
+        "aib.tl2": "In the default mode, everyone sees data with the publisher’s permissions; row filters and masks apply only in individual mode, which does not support materialization.",
+        "aib.tl3": "Importing Power BI files with Genie Code has been GA since August 2026, and usage monitoring, in Public Preview, helps choose the pilot.",
+        "aib.ref13": "December 2026 release notes: publishing metric views to Power BI in GA"
+      },
+      es: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Vista previa R22, no publicado",
+        "previa.lista": "Todas las vistas previas",
+        "post.aib.t": "Dashboards AI/BI: Qué Probar Antes de Adoptar",
+        // prévia: fim
+        "aib.title": "Dashboards AI/BI: Qué Probar Antes de Adoptar — CodaFy",
+        "aib.desc": "Llevar un panel a AI/BI parece solo rehacer los gráficos, pero el modo por defecto lo muestra todo con los permisos de quien publicó: mira qué probar antes.",
+        "post.aib.d": "Llevar un panel a AI/BI parece solo rehacer los gráficos, pero el modo por defecto lo muestra todo con los permisos de quien publicó: mira qué probar antes.",
+        "post.aib.t": "Dashboards AI/BI: Qué Probar Antes de Adoptar",
+        "aib.time": "7 min de lectura",
+        "aib.src": "Fuentes oficiales",
+        "aib.p1": "En Bricks, una cadena de supermercados ficticia, el informe “Vendas por Loja” está en Power BI, y cada gerente regional ve solo su propia región. El equipo quiere llevarlo a un dashboard AI/BI, el panel de la propia Databricks. Rehacer los gráficos es la parte fácil: Genie Code, el asistente de IA de Databricks, importa el archivo del informe y arma una primera versión.",
+        "aib.p2": "Lo que cambia está alrededor de los gráficos: dónde queda el cálculo de los ingresos, cuándo se enciende el SQL warehouse (el motor que ejecuta las consultas) y quién ve qué. Abajo hay seis puntos de la documentación para probar antes del cambio.",
+        "aib.p3": "Lo que más pesa es el modo de publicación. En el por defecto, todos ven el dashboard con los permisos de quien publicó, y el filtro de filas de Unity Catalog (row filter, que muestra a cada persona solo sus filas) no se aplica; para que cada gerente vea solo su región, el panel necesita el modo individual.",
+        "aib.h1": "El cálculo de los ingresos pesa más que los gráficos",
+        "aib.p4": "En el informe de Bricks, los ingresos y el margen son medidas escritas en DAX, el lenguaje de fórmulas de Power BI. En AI/BI, quedan en una metric view de Unity Catalog, que guarda el cálculo de cada métrica fuera del dashboard: si la regla del margen cambia, cambia en un solo lugar.",
+        "aib.p5": "La importación con Genie Code está disponible para todos (GA) desde agosto de 2026. Una plantilla de informe (<code>.pbit</code>) se convierte en dashboard y metric views, y un archivo <code>.tmdl</code>, solo con el modelo de datos, se convierte solo en metric views.",
+        "aib.f1a": "El menú junto al botón Create dashboard, con las opciones Create dashboard, Import dashboard from file, Import from Tableau e Import from Power BI.",
+        "aib.p6": "La importación exige las funciones de IA de socios (partner-powered AI features) activadas en la cuenta y en el workspace. El resultado es un punto de partida: revisa cada medida generada con quien conoce el negocio.",
+        "aib.h2": "Los números tienen que coincidir con los mismos filtros",
+        "aib.p7": "Que coincida el total general no basta: compara los ingresos por región y por mes, con el mismo período y los mismos filtros en los dos paneles. Errores hacia arriba y hacia abajo en regiones distintas se anulan en el total.",
+        "aib.p8": "La página de importación recomienda enviar siempre una captura del informe de origen, para que Genie Code revise el diseño y los números. Con la conexión a Power BI, en Public Preview desde noviembre de 2026, revisa las medidas con consultas DAX de solo lectura en el modelo en vivo.",
+        "aib.p9": "Mira también la antigüedad del número. La caché del dashboard devuelve resultados de hasta 24 horas, aunque la tabla ya tenga datos nuevos, y solo la programación del propio dashboard la renueva de forma confiable; el final del pipeline que carga la tabla, no.",
+        "aib.h3": "No todo clic consulta el warehouse",
+        "aib.p10": "Cada gráfico lee un dataset, la consulta que trae los datos al panel. Con hasta 100 mil filas y 100 MB, los filtros y las sumas se ejecutan en el navegador después de la primera carga; por encima de eso, cada filtro nuevo consulta el warehouse, salvo que el resultado ya esté en la caché.",
+        "aib.p11": "Los filtros por parámetro, que cambian un valor dentro de la consulta, siempre aparecen en el historial de consultas. En un dashboard publicado con varias páginas, solo se ejecutan los datasets de la página abierta.",
+        "aib.p12": "El dashboard busca el resultado primero en su propia caché y después en la caché general de resultados, que nunca devuelve datos viejos; si el resultado sale de la caché del dashboard, no hace falta encender el warehouse. Esa caché es best effort (por intento) y, en el modo por defecto, es una sola para todos; en el individual y en el borrador, cada persona tiene la suya.",
+        "aib.p13": "Para paneles que consultan en vivo, la documentación recomienda un warehouse serverless (Databricks se encarga de las máquinas), apagado automático tras 15 a 30 minutos sin uso y warehouses separados de los de carga por lotes. Quien solo ve el panel, con el permiso Consumer access o como usuario de la cuenta, no necesita una licencia especial.",
+        "aib.h4": "El modo de publicación decide quién ve qué",
+        "aib.p15": "Al publicar, eliges el modo. En el por defecto, <strong>Share data permissions</strong>, quien ve ejecuta las consultas con los permisos de quien publicó, incluso sin acceso a los datos, y la documentación advierte que esto puede exponer datos.",
+        "aib.p16": "En el individual, <strong>Individual data permissions</strong>, cada persona usa sus propias credenciales y necesita acceso a los datos. Los filtros de filas y las máscaras de columna (column masks, que ocultan o reemplazan el valor de una columna) de Unity Catalog se aplican persona por persona, y el acceso al warehouse sigue viniendo de quien publicó.",
+        "aib.p17": "En Bricks, la región se convierte en un filtro de filas en la tabla de ventas, y el panel sale en el modo individual: cada gerente abre el mismo dashboard y ve solo su región.",
+        "aib.p17b": "Después de publicar, el diálogo <strong>Sharing</strong> se abre solo: en él das acceso a personas y grupos, o a cualquier persona de la cuenta de Databricks.",
+        "aib.f2a": "El diálogo Sharing de un dashboard: el grupo All workspace users con Can Run y, debajo, el menú con Only people with access can view marcado y la opción Anyone in my account can view.",
+        "aib.p18": "La materialización, en GA, calcula los datasets de antemano y sirve el panel desde el resultado guardado. Cobra almacenamiento y cómputo serverless de pipelines Lakeflow, y exige serverless en el workspace, un warehouse con Databricks Runtime 17.3 o más nuevo y datasets sin parámetros.",
+        "aib.p19": "Solo funciona en el modo por defecto y no puede crearse sobre datos con filtros de filas, máscaras de columna o ABAC (attribute-based access control, las políticas de acceso por tag). Por eso, el panel de los gerentes de Bricks queda sin materialización.",
+        "aib.h5": "Los informes que se quedan en Power BI leen la misma metric view",
+        "aib.p20": "Antes del cambio, haz una lista de los recursos que usa el informe. La documentación de los dashboards no menciona informes paginados ni “Analyze in Excel”. El drill-through (hacer clic en un punto y abrir otra página ya filtrada) y los bookmarks (filtros guardados con nombre) existen: hasta 10 compartidos por dashboard y hasta 20 privados por persona.",
+        "aib.p21": "Las visualizaciones personalizadas, en Vega-Lite (un lenguaje de gráficos), están en Public Preview. La descarga a Excel llega a 1 millón de filas, y el dashboard publicado sale en PDF.",
+        "aib.p22": "Lo que se quede en Power BI lee la misma metric view, si se publica allí. La publicación de metric views en Power BI está en GA desde diciembre de 2026: las dimensiones se convierten en columnas, y las medidas, en DAX.",
+        "aib.p23": "La sincronización es de un solo sentido: una medida de la metric view editada en Power BI se pierde en la siguiente publicación. Exige Power BI Premium (Premium, PPU o Fabric) con el endpoint XMLA, el acceso externo al modelo, en lectura y escritura, y deja fuera medidas como el acumulado del año, que combina más de una ventana de tiempo, y las que usan parámetros.",
+        "aib.h6": "El piloto empieza por los paneles que la gente abre",
+        "aib.p24": "Empieza con dos o tres paneles muy usados y con un responsable que conozca los números. El monitoreo de uso de los dashboards, en Public Preview, muestra quién abre cada uno a partir de la tabla de auditoría <code>system.access.audit</code>, que los admins de la cuenta ya pueden consultar.",
+        "aib.p25": "La consulta de abajo, escrita para el caso de Bricks, cuenta personas, aperturas y el último acceso de cada dashboard publicado en los últimos 90 días:",
+        "aib.p26": "La acción <code>getPublishedDashboard</code> registra los accesos a la versión publicada, y <code>getDashboard</code>, al borrador. En el piloto, mantén los dos paneles en paralelo durante un ciclo completo, como un cierre de mes, y apaga el antiguo solo cuando los números coincidan.",
+        "aib.p26b": "La importación por lotes, también en GA, trae los informes del piloto de una vez desde un volumen de Unity Catalog, con una ejecución por archivo.",
+        "aib.f3a": "La tarjeta Bulk import started con 3 de 3 ejecuciones completadas, una por cada archivo de Tableau (Superstore Dashboard 1, 2 y 3, en .twbx).",
+        "aib.h7": "Lo que debes ver",
+        "aib.p27": "Según la documentación, este es el resultado esperado:",
+        "aib.l1": "<li>Al hacer clic en <strong>Publish</strong>, el diálogo muestra los dos modos; en el por defecto, el campo <strong>Publisher Credential</strong> trae tu usuario, que se puede cambiar por un service principal (una identidad para aplicaciones).</li><li>En el modo individual, un gerente con filtro de filas ve solo su región; en el por defecto, ve lo mismo que quien publicó.</li>",
+        "aib.h8": "Puntos de atención",
+        "aib.l2": "<li><strong>El borrador usa tus permisos.</strong> Aunque el panel esté en el modo por defecto, el borrador muestra lo que tú puedes ver. Prueba la versión publicada con perfiles distintos, como un gerente regional y alguien de otra área.</li><li><strong>El filtro del dashboard no es control de acceso.</strong> Quien ve el panel tiene acceso al dataset completo, no solo a lo que muestra el filtro. Trae solo las columnas y las filas necesarias y evita <code>SELECT *</code>.</li><li><strong>La documentación diverge sobre el warehouse detenido.</strong> La página de caché dice que el resultado servido desde la caché no enciende el warehouse; la de SQL warehouses pone la apertura de un dashboard con warehouse propio entre los casos que lo reinician. Sigue la de caché, más específica, y compruébalo en el piloto.</li><li><strong>Un catálogo ligado a un workspace queda vacío para quien solo está en la cuenta.</strong> Quien no es del workspace puede ver el panel, en los dos modos, si está registrado en la cuenta de Databricks y recibe acceso a él. Pero no recibe datos de catálogos ligados solo al workspace (workspace-bound), aunque tenga permiso sobre las tablas.</li>",
+        "aib.f4a": "Un usuario de la cuenta sin acceso al workspace sale de un dashboard publicado, abre la lista de dashboards y entra en otro, en una pantalla sin la barra lateral del workspace.",
+        "aib.tl1": "Los datasets de hasta 100 mil filas y 100 MB se filtran en el navegador, y el resultado servido desde la caché del dashboard no enciende el warehouse.",
+        "aib.tl2": "En el modo por defecto, todos ven con los permisos de quien publicó; los filtros de filas y las máscaras solo se aplican en el modo individual, que no admite materialización.",
+        "aib.tl3": "La importación de Power BI con Genie Code está en GA desde agosto de 2026, y el monitoreo de uso, en Public Preview, ayuda a elegir el piloto.",
+        "aib.ref13": "Notas de la versión de diciembre de 2026: publicación de metric views en Power BI en GA"
+      }
+    };
+  </script>
+  <script src="../../assets/js/theme.js"></script>
+  <script src="../../assets/js/i18n.js"></script>
+</head>
+<body>
+
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
+        <a href="../../index.html" data-i18n="nav.home">Home</a>
+        <a href="../../sobre.html" data-i18n="nav.about">Sobre</a>
+        <a href="../../blog.html" aria-current="page">Blog</a>
+      </nav>
+      <div class="header-tools">
+        <button class="theme-btn" type="button" aria-pressed="false" aria-label="Modo escuro" title="Modo escuro" data-theme-toggle data-i18n-attr="aria-label:ui.theme;title:ui.theme">
+          <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a7 7 0 0 0 9.7 9.7Z"/></svg>
+          <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5L7 7M17 17l1.5 1.5M5.5 18.5L7 17M17 7l1.5-1.5"/></svg>
+        </button>
+        <div class="lang" data-lang-menu>
+          <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
+            <img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+            <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+          </button>
+          <ul class="lang-list" id="lang-list" role="menu" hidden>
+            <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+            <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="../../assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+            <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="../../assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+          </ul>
+        </div>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <article>
+      <header class="article-head">
+        <div class="wrap">
+          <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+          <p class="notice previa-faixa" role="note"><span data-i18n="previa.faixa">Prévia R22, não publicado</span><span class="rel-ass">Data Governance</span><a href="index.html" data-i18n="previa.lista">Todas as prévias</a></p>
+          <!-- prévia: fim -->
+          <nav class="crumbs reveal" aria-label="Trilha" data-i18n-attr="aria-label:art.crumbs"><a href="../../blog.html">← Blog</a></nav>
+          <h1 class="reveal" data-i18n="post.aib.t">Dashboards AI/BI: O Que Testar Antes de Adotar</h1>
+          <div class="byline reveal">
+            <img class="avatar" src="../../assets/img/editor-96.jpg" alt="" width="42" height="42">
+            <div>
+              <strong>Jean Martins</strong>
+              <span><time datetime="2026-12-21">21 dez 2026</time> · <span data-i18n="aib.time">7 min de leitura</span></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="wrap prose-wrap">
+        <div class="prose">
+          <p data-i18n="aib.p1">Na Bricks, rede de supermercados fictícia, o relatório “Vendas por Loja” está no Power BI, e cada gerente regional vê só a própria região. O time quer levá-lo para um dashboard AI/BI, o painel da própria Databricks. Refazer os gráficos é a parte fácil: o Genie Code, assistente de IA da Databricks, importa o arquivo do relatório e monta uma primeira versão.</p>
+
+          <p data-i18n="aib.p2">O que muda está em volta dos gráficos: onde fica a conta da receita, quando o SQL warehouse (o motor que roda as consultas) é ligado e quem vê o quê. Abaixo estão seis pontos da documentação para testar antes da troca.</p>
+
+          <p data-i18n="aib.p3">O que mais pesa é o modo de publicação. No padrão, todos veem o dashboard com as permissões de quem publicou, e o filtro de linha do Unity Catalog (row filter, que mostra a cada pessoa só as linhas dela) não vale; para cada gerente ver só a sua região, o painel precisa do modo individual.</p>
+
+          <h2 data-i18n="aib.h1">A conta da receita pesa mais que os gráficos</h2>
+
+          <p data-i18n="aib.p4">No relatório da Bricks, a receita e a margem são medidas escritas em DAX, a linguagem de fórmulas do Power BI. No AI/BI, elas ficam numa metric view do Unity Catalog, que guarda a conta de cada métrica fora do dashboard: se a regra da margem mudar, ela muda num lugar só.</p>
+
+          <p data-i18n="aib.p5">A importação pelo Genie Code está disponível para todos (GA) desde agosto de 2026. Um modelo de relatório (<code>.pbit</code>) vira dashboard e metric views, e um arquivo <code>.tmdl</code>, só com o modelo de dados, vira só metric views.</p>
+
+          <figure>
+            <a href="https://docs.databricks.com/aws/en/images/dashboards/import-bi-create-menu.png"><img src="https://docs.databricks.com/aws/en/images/dashboards/import-bi-create-menu.png" alt="O menu ao lado do botão Create dashboard, com as opções Create dashboard, Import dashboard from file, Import from Tableau e Import from Power BI." width="321" height="183" loading="lazy" data-i18n-attr="alt:aib.f1a"></a>
+          </figure>
+
+          <p data-i18n="aib.p6">A importação exige os recursos de IA de parceiros (partner-powered AI features) ligados na conta e no workspace. O resultado é um ponto de partida: revise cada medida gerada com quem conhece o negócio.</p>
+
+          <h2 data-i18n="aib.h2">Os números precisam bater com os mesmos filtros</h2>
+
+          <p data-i18n="aib.p7">Bater o total geral não basta: compare a receita por região e por mês, com o mesmo período e os mesmos filtros nos dois painéis. Erros para mais e para menos em regiões diferentes se anulam no total.</p>
+
+          <p data-i18n="aib.p8">A página de importação recomenda sempre um print do relatório de origem, para o Genie Code conferir layout e números. Com a conexão ao Power BI, em Public Preview desde novembro de 2026, ele confere as medidas com consultas DAX só de leitura no modelo vivo.</p>
+
+          <p data-i18n="aib.p9">Confira também a idade do número. O cache do dashboard devolve resultados de até 24 horas, mesmo que a tabela já tenha dado novo, e só o agendamento do próprio dashboard o renova de forma confiável; o fim do pipeline que carrega a tabela, não.</p>
+
+          <h2 data-i18n="aib.h3">Nem todo clique consulta o warehouse</h2>
+
+          <p data-i18n="aib.p10">Cada gráfico lê um dataset, a consulta que traz os dados para o painel. Com até 100 mil linhas e 100 MB, filtros e somas rodam no navegador depois da primeira carga; acima disso, cada filtro novo consulta o warehouse, a não ser que o resultado já esteja no cache.</p>
+
+          <p data-i18n="aib.p11">Filtros por parâmetro, que trocam um valor dentro da consulta, sempre aparecem no histórico de consultas. Num dashboard publicado com várias páginas, só rodam os datasets da página aberta.</p>
+
+          <p data-i18n="aib.p12">O dashboard procura o resultado primeiro no próprio cache e depois no cache geral de resultados, que nunca devolve dado velho; se o resultado sai do cache do dashboard, o warehouse não precisa ser ligado. Esse cache é best effort (por tentativa) e, no modo padrão, é um só para todos; no individual e no rascunho, cada pessoa tem o seu.</p>
+
+          <p data-i18n="aib.p13">Para painéis que consultam ao vivo, a documentação recomenda warehouse serverless (a Databricks cuida das máquinas), desligamento automático após 15 a 30 minutos sem uso e warehouses separados dos de carga em lote. Quem só vê o painel, com o direito Consumer access ou como usuário da conta, não precisa de licença especial.</p>
+
+          <h2 data-i18n="aib.h4">O modo de publicação decide quem vê o quê</h2>
+
+          <p data-i18n="aib.p15">Ao publicar, você escolhe o modo. No padrão, <strong>Share data permissions</strong>, quem vê roda as consultas com as permissões de quem publicou, mesmo sem acesso aos dados, e a documentação avisa que isso pode expor dados.</p>
+
+          <p data-i18n="aib.p16">No individual, <strong>Individual data permissions</strong>, cada pessoa usa as próprias credenciais e precisa de acesso aos dados. Os filtros de linha e as máscaras de coluna (column masks, que escondem ou trocam o valor de uma coluna) do Unity Catalog valem pessoa por pessoa, e o acesso ao warehouse continua vindo de quem publicou.</p>
+
+          <p data-i18n="aib.p17">Na Bricks, a região vira um filtro de linha na tabela de vendas, e o painel sai no modo individual: cada gerente abre o mesmo dashboard e vê só a sua região.</p>
+
+          <p data-i18n="aib.p17b">Depois de publicar, o diálogo <strong>Sharing</strong> abre sozinho: nele você dá acesso a pessoas e grupos, ou a qualquer pessoa da conta Databricks.</p>
+
+          <figure>
+            <a href="https://docs.databricks.com/aws/en/images/dashboards/lakeview-sharing-dialog.png"><img src="https://docs.databricks.com/aws/en/images/dashboards/lakeview-sharing-dialog.png" alt="O diálogo Sharing de um dashboard: o grupo All workspace users com Can Run e, embaixo, o menu com Only people with access can view marcado e a opção Anyone in my account can view." width="1000" height="529" loading="lazy" data-i18n-attr="alt:aib.f2a"></a>
+          </figure>
+
+          <p data-i18n="aib.p18">A materialização, em GA, calcula os datasets antes e serve o painel a partir do resultado guardado. Ela cobra armazenamento e computação serverless de pipelines Lakeflow, e pede serverless no workspace, um warehouse com Databricks Runtime 17.3 ou mais novo e datasets sem parâmetro.</p>
+
+          <p data-i18n="aib.p19">Ela só funciona no modo padrão e não pode ser criada sobre dados com filtro de linha, máscara de coluna ou ABAC (attribute-based access control, as políticas de acesso por tag). Por isso, o painel dos gerentes da Bricks fica sem materialização.</p>
+
+          <h2 data-i18n="aib.h5">Relatórios que ficam no Power BI leem a mesma metric view</h2>
+
+          <p data-i18n="aib.p20">Antes da troca, liste os recursos que o relatório usa. A documentação dos dashboards não cita relatório paginado nem “Analyze in Excel”. Drill-through (clicar num ponto e abrir outra página já filtrada) e bookmarks (filtros salvos com nome) existem: até 10 compartilhados por dashboard e até 20 privados por pessoa.</p>
+
+          <p data-i18n="aib.p21">Visuais customizados, em Vega-Lite (uma linguagem de gráficos), estão em Public Preview. O download para Excel vai até 1 milhão de linhas, e o dashboard publicado sai em PDF.</p>
+
+          <p data-i18n="aib.p22">O que ficar no Power BI lê a mesma metric view, se ela for publicada lá. A publicação de metric views no Power BI está em GA desde dezembro de 2026: as dimensões viram colunas, e as medidas, DAX.</p>
+
+          <p data-i18n="aib.p23">A sincronização é de mão única: uma medida da metric view editada no Power BI se perde na próxima publicação. Exige Power BI Premium (Premium, PPU ou Fabric) com o endpoint XMLA, o acesso externo ao modelo, em leitura e escrita, e deixa de fora medidas como o acumulado do ano, que combina mais de uma janela de tempo, e as que usam parâmetros.</p>
+
+          <h2 data-i18n="aib.h6">O piloto começa pelos painéis que as pessoas abrem</h2>
+
+          <p data-i18n="aib.p24">Comece com dois ou três painéis muito usados e com um dono que conheça os números. O monitoramento de uso dos dashboards, em Public Preview, mostra quem abre cada um a partir da tabela de auditoria <code>system.access.audit</code>, que os admins da conta já podem consultar.</p>
+
+          <p data-i18n="aib.p25">A consulta abaixo, escrita para o caso da Bricks, conta pessoas, aberturas e o último acesso de cada dashboard publicado nos últimos 90 dias:</p>
+
+          <div class="code-label"><span>SQL</span><span>Databricks SQL</span></div>
+<pre><code><span class="tok-k">SELECT</span>
+  request_params.dashboard_id         <span class="tok-k">AS</span> dashboard_id,
+  <span class="tok-k">COUNT</span>(<span class="tok-k">DISTINCT</span> user_identity.email) <span class="tok-k">AS</span> pessoas,
+  <span class="tok-k">COUNT</span>(*)                            <span class="tok-k">AS</span> aberturas,
+  <span class="tok-k">MAX</span>(event_date)                     <span class="tok-k">AS</span> ultimo_acesso
+<span class="tok-k">FROM</span> system.access.audit
+<span class="tok-k">WHERE</span> service_name = <span class="tok-s">'dashboards'</span>
+  <span class="tok-k">AND</span> action_name = <span class="tok-s">'getPublishedDashboard'</span>
+  <span class="tok-k">AND</span> event_date &gt;= current_date() - <span class="tok-k">INTERVAL</span> <span class="tok-f">90</span> <span class="tok-k">DAYS</span>
+<span class="tok-k">GROUP</span> <span class="tok-k">BY</span> request_params.dashboard_id
+<span class="tok-k">ORDER</span> <span class="tok-k">BY</span> pessoas <span class="tok-k">DESC</span>;</code></pre>
+
+          <p data-i18n="aib.p26">A ação <code>getPublishedDashboard</code> marca os acessos à versão publicada, e <code>getDashboard</code>, ao rascunho. No piloto, mantenha os dois painéis em paralelo por um ciclo inteiro, como um fechamento de mês, e desligue o antigo só quando os números baterem.</p>
+
+          <p data-i18n="aib.p26b">A importação em lote, também em GA, traz os relatórios do piloto de uma vez, a partir de um volume do Unity Catalog, com uma execução por arquivo.</p>
+
+          <figure>
+            <a href="https://docs.databricks.com/aws/en/images/dashboards/bulk-import-bi.png"><img src="https://docs.databricks.com/aws/en/images/dashboards/bulk-import-bi.png" alt="O cartão Bulk import started com 3 de 3 execuções concluídas, uma para cada arquivo do Tableau (Superstore Dashboard 1, 2 e 3, em .twbx)." width="607" height="184" loading="lazy" data-i18n-attr="alt:aib.f3a"></a>
+          </figure>
+
+          <h2 data-i18n="aib.h7">O que você deve ver</h2>
+
+          <p data-i18n="aib.p27">Pela documentação, este é o resultado esperado:</p>
+
+          <ol data-i18n="aib.l1"><li>Ao clicar em <strong>Publish</strong>, o diálogo mostra os dois modos; no padrão, o campo <strong>Publisher Credential</strong> traz o seu usuário, que pode ser trocado por um service principal (uma identidade para aplicações).</li><li>No modo individual, um gerente com filtro de linha vê só a sua região; no padrão, vê o mesmo que quem publicou.</li></ol>
+
+          <h2 data-i18n="aib.h8">Pontos de atenção</h2>
+
+          <ol data-i18n="aib.l2"><li><strong>O rascunho usa as suas permissões.</strong> Mesmo com o painel no modo padrão, o rascunho mostra o que você pode ver. Teste a versão publicada com perfis diferentes, como um gerente de região e alguém de outra área.</li><li><strong>Filtro do dashboard não é controle de acesso.</strong> Quem vê o painel tem acesso ao dataset inteiro, não só ao que o filtro mostra. Traga só as colunas e as linhas necessárias e evite <code>SELECT *</code>.</li><li><strong>A documentação diverge sobre o warehouse parado.</strong> A página de cache diz que o resultado servido do cache não liga o warehouse; a de SQL warehouses põe a abertura de um dashboard com warehouse próprio entre os casos que o religam. Siga a de cache, mais específica, e confira no piloto.</li><li><strong>Catálogo preso a um workspace fica vazio para quem é só da conta.</strong> Quem não é do workspace pode ver o painel, nos dois modos, se estiver registrado na conta Databricks e receber acesso a ele. Mas não recebe dados de catálogos ligados só ao workspace (workspace-bound), mesmo com permissão nas tabelas.</li></ol>
+
+          <figure>
+            <a href="https://assets.docs.databricks.com/_static/images/dashboards/account-user-view.gif"><img src="https://assets.docs.databricks.com/_static/images/dashboards/account-user-view.gif" alt="Um usuário da conta sem acesso ao workspace sai de um dashboard publicado, abre a lista de dashboards e entra em outro, numa tela sem a barra lateral do workspace." width="700" height="429" loading="lazy" data-i18n-attr="alt:aib.f4a"></a>
+          </figure>
+
+          <h2><span data-i18n="art.sum">Resumo</span> <span class="h-aside">(<abbr class="tip" tabindex="0" data-tip="Do inglês “Too Long; Didn’t Read”: longo demais, não li. É o resumo para quem tem pressa." data-i18n-attr="data-tip:art.sum.tip">TL;DR</abbr>)</span></h2>
+
+          <div class="tldr">
+            <div data-i18n="aib.tl1">Datasets de até 100 mil linhas e 100 MB são filtrados no navegador, e o resultado servido do cache do dashboard não liga o warehouse.</div>
+            <div data-i18n="aib.tl2">No modo padrão, todos veem com as permissões de quem publicou; filtros de linha e máscaras só valem no modo individual, que não aceita materialização.</div>
+            <div data-i18n="aib.tl3">A importação do Power BI pelo Genie Code está em GA desde agosto de 2026, e o monitoramento de uso, em Public Preview, ajuda a escolher o piloto.</div>
+          </div>
+
+          <h2 data-i18n="aib.src">Fontes oficiais</h2>
+
+          <ul class="refs">
+            <li><a href="https://docs.databricks.com/aws/en/dashboards/share/share#data-compute" rel="noopener" target="_blank">Share a dashboard</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/dashboards/manage/#row-level-security" rel="noopener" target="_blank">Author dashboards</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/dashboards/caching" rel="noopener" target="_blank">Dataset optimization and caching</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/dashboards/materialization" rel="noopener" target="_blank">Dataset materialization in AI/BI dashboards</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/compute/sql-warehouse/bi-workload-settings" rel="noopener" target="_blank">SQL warehouse settings for BI workloads</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/compute/sql-warehouse/" rel="noopener" target="_blank">Connect to a SQL warehouse</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/dashboards/manage/import-bi" rel="noopener" target="_blank">Import BI files using Genie Code</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/uc-semantics/metric-views/" rel="noopener" target="_blank">Unity Catalog metric views</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/partners/bi/power-bi/publish-metric-views" rel="noopener" target="_blank">Connect metric views to Power BI</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/dashboards/manage/filters/" rel="noopener" target="_blank">Use dashboard filters</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/dashboards/manage/visualizations/custom-visualizations" rel="noopener" target="_blank">Custom visualizations in AI/BI dashboards</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/dashboards/monitor-usage" rel="noopener" target="_blank">Monitor dashboard usage</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december#publishing-metric-views-to-power-bi-is-generally-available" rel="noopener" target="_blank" data-i18n="aib.ref13">Release notes de dezembro de 2026: publicação de metric views no Power BI em GA</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/ai-bi/release-notes/2026" rel="noopener" target="_blank">AI/BI and Genie One release notes 2026</a></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../../assets/js/site.js" defer></script>
+  <script src="../../assets/js/selecao-paragrafo.js" defer></script>
+  <script src="../../assets/js/ler-em-voz-alta.js" defer></script>
+</body>
+</html>
