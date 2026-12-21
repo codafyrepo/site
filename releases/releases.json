@@ -548,6 +548,37 @@
       "leitura_min": 7,
       "bloqueado": false,
       "motivo_bloqueio": null
+    },
+    {
+      "numero": 22,
+      "slug": "adocao-dashboards-ai-bi",
+      "chave": "aib",
+      "previa": "posts/r22.html",
+      "titulo": {
+        "pt": "Dashboards AI/BI: O Que Testar Antes de Adotar",
+        "en": "AI/BI Dashboards: What to Test Before Adopting",
+        "es": "Dashboards AI/BI: Qué Probar Antes de Adoptar"
+      },
+      "descricao": {
+        "pt": "Levar um painel para o AI/BI parece só refazer os gráficos, mas o modo padrão mostra tudo com as permissões de quem publicou: veja o que testar antes.",
+        "en": "Moving a report to AI/BI looks like redrawing charts, but the default mode shows everything with the publisher’s permissions: see what to test first.",
+        "es": "Llevar un panel a AI/BI parece solo rehacer los gráficos, pero el modo por defecto lo muestra todo con los permisos de quien publicó: mira qué probar antes."
+      },
+      "categoria": "databricks",
+      "tags": [
+        "governanca"
+      ],
+      "capa": "cover--ai-bi",
+      "idiomas": [
+        "pt",
+        "en",
+        "es"
+      ],
+      "situacao": "em revisão",
+      "data_prevista": null,
+      "leitura_min": 7,
+      "bloqueado": false,
+      "motivo_bloqueio": null
     }
   ]
 }
