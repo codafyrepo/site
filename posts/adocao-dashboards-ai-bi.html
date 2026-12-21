@@ -1,36 +1,46 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-previa>
+<html lang="pt-BR" data-post>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
-  <meta name="robots" content="noindex, nofollow, noarchive">
-  <meta name="referrer" content="no-referrer">
-  <style>
-    .previa-faixa { display: flex; flex-wrap: wrap; gap: 4px 12px; width: fit-content; max-width: 100%; margin: 0 0 22px; border-color: var(--pink); color: var(--ink-2); }
-    .previa-faixa a { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; }
-  </style>
-  <!-- prévia: fim -->
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-5HXSQZ9ZTQ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-5HXSQZ9ZTQ');
+  </script>
   <title data-i18n="aib.title">Dashboards AI/BI: O Que Testar Antes de Adotar — CodaFy</title>
   <meta name="description" content="Levar um painel para o AI/BI parece só refazer os gráficos, mas o modo padrão mostra tudo com as permissões de quem publicou: veja o que testar antes." data-i18n-attr="content:aib.desc">
+  <!-- prévia do link: início · gerado por _scripts/preparar-posts.py -->
+  <link rel="canonical" href="https://codafy.com.br/posts/adocao-dashboards-ai-bi.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CodaFy">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Dashboards AI/BI: O Que Testar Antes de Adotar">
+  <meta property="og:description" content="Levar um painel para o AI/BI parece só refazer os gráficos, mas o modo padrão mostra tudo com as permissões de quem publicou: veja o que testar antes.">
+  <meta property="og:url" content="https://codafy.com.br/posts/adocao-dashboards-ai-bi.html">
+  <meta property="og:image" content="https://codafy.com.br/assets/img/capas/adocao-dashboards-ai-bi.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Dashboards AI/BI: O Que Testar Antes de Adotar">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="article:published_time" content="2026-12-21">
+  <!-- prévia do link: fim -->
   <meta name="author" content="Jean Martins">
   <meta name="theme-color" content="#F3F2F5">
-  <link rel="icon" href="../../assets/img/favicon-32.png" sizes="32x32" type="image/png">
-  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="icon" href="../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
   <script>
     // Textos deste post em inglês e espanhol (o português fica no HTML). Ver assets/js/i18n.js.
     window.CODAFY_I18N = {
       en: {
-        // prévia: início · gerado por _scripts/gerar-releases.py
-        "previa.faixa": "Preview R22, not published",
-        "previa.lista": "All previews",
-        "post.aib.t": "AI/BI Dashboards: What to Test Before Adopting",
-        // prévia: fim
         "aib.title": "AI/BI Dashboards: What to Test Before Adopting — CodaFy",
         "aib.desc": "Moving a report to AI/BI looks like redrawing charts, but the default mode shows everything with the publisher’s permissions: see what to test first.",
         "post.aib.d": "Moving a report to AI/BI looks like redrawing charts, but the default mode shows everything with the publisher’s permissions: see what to test first.",
@@ -85,11 +95,6 @@
         "aib.ref13": "December 2026 release notes: publishing metric views to Power BI in GA"
       },
       es: {
-        // prévia: início · gerado por _scripts/gerar-releases.py
-        "previa.faixa": "Vista previa R22, no publicado",
-        "previa.lista": "Todas las vistas previas",
-        "post.aib.t": "Dashboards AI/BI: Qué Probar Antes de Adoptar",
-        // prévia: fim
         "aib.title": "Dashboards AI/BI: Qué Probar Antes de Adoptar — CodaFy",
         "aib.desc": "Llevar un panel a AI/BI parece solo rehacer los gráficos, pero el modo por defecto lo muestra todo con los permisos de quien publicó: mira qué probar antes.",
         "post.aib.d": "Llevar un panel a AI/BI parece solo rehacer los gráficos, pero el modo por defecto lo muestra todo con los permisos de quien publicó: mira qué probar antes.",
@@ -145,17 +150,17 @@
       }
     };
   </script>
-  <script src="../../assets/js/theme.js"></script>
-  <script src="../../assets/js/i18n.js"></script>
+  <script src="../assets/js/theme.js"></script>
+  <script src="../assets/js/i18n.js"></script>
 </head>
 <body>
 
   <header class="site-header" data-header>
     <div class="header-inner">
       <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
-        <a href="../../index.html" data-i18n="nav.home">Home</a>
-        <a href="../../sobre.html" data-i18n="nav.about">Sobre</a>
-        <a href="../../blog.html" aria-current="page">Blog</a>
+        <a href="../index.html" data-i18n="nav.home">Home</a>
+        <a href="../sobre.html" data-i18n="nav.about">Sobre</a>
+        <a href="../blog.html" aria-current="page">Blog</a>
       </nav>
       <div class="header-tools">
         <button class="theme-btn" type="button" aria-pressed="false" aria-label="Modo escuro" title="Modo escuro" data-theme-toggle data-i18n-attr="aria-label:ui.theme;title:ui.theme">
@@ -164,13 +169,13 @@
         </button>
         <div class="lang" data-lang-menu>
           <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
-            <img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+            <img class="flag" src="../assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
             <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
           </button>
           <ul class="lang-list" id="lang-list" role="menu" hidden>
-            <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
-            <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="../../assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
-            <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="../../assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+            <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="../assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+            <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="../assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+            <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="../assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
           </ul>
         </div>
       </div>
@@ -182,13 +187,10 @@
     <article>
       <header class="article-head">
         <div class="wrap">
-          <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
-          <p class="notice previa-faixa" role="note"><span data-i18n="previa.faixa">Prévia R22, não publicado</span><span class="rel-ass">Data Governance</span><a href="index.html" data-i18n="previa.lista">Todas as prévias</a></p>
-          <!-- prévia: fim -->
-          <nav class="crumbs reveal" aria-label="Trilha" data-i18n-attr="aria-label:art.crumbs"><a href="../../blog.html">← Blog</a></nav>
+          <nav class="crumbs reveal" aria-label="Trilha" data-i18n-attr="aria-label:art.crumbs"><a href="../blog.html">← Blog</a></nav>
           <h1 class="reveal" data-i18n="post.aib.t">Dashboards AI/BI: O Que Testar Antes de Adotar</h1>
           <div class="byline reveal">
-            <img class="avatar" src="../../assets/img/editor-96.jpg" alt="" width="42" height="42">
+            <img class="avatar" src="../assets/img/editor-96.jpg" alt="" width="42" height="42">
             <div>
               <strong>Jean Martins</strong>
               <span><time datetime="2026-12-21">21 dez 2026</time> · <span data-i18n="aib.time">7 min de leitura</span></span>
@@ -335,8 +337,7 @@
     </article>
   </main>
 
-  <script src="../../assets/js/site.js" defer></script>
-  <script src="../../assets/js/selecao-paragrafo.js" defer></script>
-  <script src="../../assets/js/ler-em-voz-alta.js" defer></script>
+  <script src="../assets/js/site.js" defer></script>
+  <script src="../assets/js/selecao-paragrafo.js" defer></script>
 </body>
 </html>

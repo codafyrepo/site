@@ -87,6 +87,8 @@
       'post.abac.d': 'In December 2026, views got their own ABAC policies on Databricks Runtime 19+. See the requirements, a test with a fictitious CPF and two points of attention.',
       'post.cat.t': 'Attributed Cost: How Much Each Query Spends on the SQL Warehouse',
       'post.cat.d': 'You see the SQL warehouse total, but not who spent it: the attributed_cost table splits the cost by query, user, dashboard and Genie space.',
+      'post.aib.t': 'AI/BI Dashboards: What to Test Before Adopting',
+      'post.aib.d': 'Moving a report to AI/BI looks like redrawing charts, but the default mode shows everything with the publisher’s permissions: see what to test first.',
 
       'art.crumbs': 'Breadcrumb',
       'art.h6': 'References',
@@ -178,6 +180,8 @@
       'post.abac.d': 'En diciembre de 2026, la vista ganó política ABAC propia en Databricks Runtime 19+. Mira los requisitos, una prueba con CPF ficticio y dos puntos de atención.',
       'post.cat.t': 'Costo Atribuido: Cuánto Gasta Cada Consulta en el SQL Warehouse',
       'post.cat.d': 'Ves el total del SQL warehouse, pero no quién gastó: la tabla attributed_cost divide el costo por consulta, usuario, dashboard y espacio de Genie.',
+      'post.aib.t': 'Dashboards AI/BI: Qué Probar Antes de Adoptar',
+      'post.aib.d': 'Llevar un panel a AI/BI parece solo rehacer los gráficos, pero el modo por defecto lo muestra todo con los permisos de quien publicó: mira qué probar antes.',
 
       'art.crumbs': 'Ruta',
       'art.h6': 'Referencias',
