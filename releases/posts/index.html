@@ -70,8 +70,6 @@
         "rel.sit.agendado": "Scheduled",
         "rel.sit.pronto": "Ready",
         "rel.sit.bloqueado": "Blocked",
-        "rel.r3.t": "Attributed Cost: How Much Each Query Spends on the SQL Warehouse",
-        "rel.r3.d": "You see the SQL warehouse total, but not who spent it: the attributed_cost table splits the cost by query, user, dashboard and Genie space.",
         "rel.r4.t": "Pipeline Events: DataOps for All Lakeflow Pipelines",
         "rel.r4.d": "You open the event log pipeline by pipeline, but the pipeline_events table brings them all into one, with 395 days of history and a ready-made dashboard.",
         "rel.r5.t": "Zerobus Ingest with MQTT: From the Sensor Straight to the Delta Table",
@@ -137,8 +135,6 @@
         "rel.sit.agendado": "Programado",
         "rel.sit.pronto": "Listo",
         "rel.sit.bloqueado": "Bloqueado",
-        "rel.r3.t": "Costo Atribuido: Cuánto Gasta Cada Consulta en el SQL Warehouse",
-        "rel.r3.d": "Ves el total del SQL warehouse, pero no quién gastó: la tabla attributed_cost divide el costo por consulta, usuario, dashboard y espacio de Genie.",
         "rel.r4.t": "Pipeline Events: DataOps para Todos los Pipelines Lakeflow",
         "rel.r4.d": "Abres el event log pipeline por pipeline, pero la tabla pipeline_events los junta todos en una sola, con 395 días de historial y un dashboard listo.",
         "rel.r5.t": "Zerobus Ingest con MQTT: Del Sensor Directo a la Tabla Delta",
@@ -221,13 +217,13 @@
 
     <section class="wrap" style="padding-bottom:110px">
       <div class="blog-filter reveal" role="group" aria-label="Situação" data-i18n-attr="aria-label:rel.filtro">
-        <button class="chip" type="button" data-sit-filtro="todos" aria-pressed="true"><span data-i18n="rel.todos">Todos</span> <span class="rel-conta">19</span></button>
+        <button class="chip" type="button" data-sit-filtro="todos" aria-pressed="true"><span data-i18n="rel.todos">Todos</span> <span class="rel-conta">18</span></button>
         <button class="chip" type="button" data-sit-filtro="revisao" aria-pressed="false"><span data-i18n="rel.sit.revisao">Em revisão</span> <span class="rel-conta">11</span></button>
-        <button class="chip" type="button" data-sit-filtro="revisado" aria-pressed="false"><span data-i18n="rel.sit.revisado">Revisado</span> <span class="rel-conta">8</span></button>
+        <button class="chip" type="button" data-sit-filtro="revisado" aria-pressed="false"><span data-i18n="rel.sit.revisado">Revisado</span> <span class="rel-conta">7</span></button>
         <button class="chip" type="button" data-sit-filtro="agendado" aria-pressed="false"><span data-i18n="rel.sit.agendado">Agendado</span> <span class="rel-conta">0</span></button>
       </div>
       <div class="blog-filter reveal rel-filtro-ass" role="group" aria-label="Assunto" data-i18n-attr="aria-label:rel.ass.filtro">
-        <button class="chip" type="button" data-ass-filtro="todos" aria-pressed="true"><span data-i18n="rel.ass.todos">Todos os assuntos</span> <span class="rel-conta">19</span></button>
+        <button class="chip" type="button" data-ass-filtro="todos" aria-pressed="true"><span data-i18n="rel.ass.todos">Todos os assuntos</span> <span class="rel-conta">18</span></button>
         <button class="chip" type="button" data-ass-filtro="governanca" aria-pressed="false">Data Governance <span class="rel-conta">6</span></button>
         <button class="chip" type="button" data-ass-filtro="ia" aria-pressed="false">Artificial Intelligence <span class="rel-conta">8</span></button>
       </div>
@@ -236,37 +232,23 @@
       <p class="rel-vazio" role="status" data-sit-vazio="agendado" data-i18n="rel.vazio.agendado" hidden>Nenhuma prévia agendada.</p>
       <p class="rel-vazio" role="status" data-ass-vazio data-i18n="rel.vazio.filtros" hidden>Nenhuma prévia com esses filtros.</p>
 
-      <article class="featured reveal rel-card" data-cat="databricks" data-sit="revisado" data-release="R3">
-        <div class="cover cover--custo-sql" aria-hidden="true"></div>
+      <article class="featured reveal rel-card" data-cat="databricks" data-sit="revisado" data-release="R4">
+        <div class="cover cover--pipeline-events" aria-hidden="true"></div>
         <div class="body">
-          <div class="rel-tags"><span class="rel-num">R3</span><span class="rel-sit is-revisado" data-i18n="rel.sit.revisado">Revisado</span></div>
-          <div class="post-meta"><span data-i18n="rel.semdata">Sem data prevista</span><span class="sep"></span>5 min<span class="sep"></span>Databricks</div>
-          <h2><a class="rel-abrir" href="r3.html" data-i18n="rel.r3.t">Custo Atribuído: Quanto Cada Consulta Gasta no SQL Warehouse</a></h2>
-          <p data-i18n="rel.r3.d">Você vê o total do SQL warehouse, mas não quem gastou: a tabela attributed_cost divide o custo por consulta, usuário, dashboard e espaço do Genie.</p>
+          <div class="rel-tags"><span class="rel-num">R4</span><span class="rel-sit is-revisado" data-i18n="rel.sit.revisado">Revisado</span></div>
+          <div class="post-meta"><span data-i18n="rel.semdata">Sem data prevista</span><span class="sep"></span>6 min<span class="sep"></span>Databricks</div>
+          <h2><a class="rel-abrir" href="r4.html" data-i18n="rel.r4.t">Pipeline Events: DataOps para Todos os Pipelines Lakeflow</a></h2>
+          <p data-i18n="rel.r4.d">Você abre o event log pipeline por pipeline, mas a tabela pipeline_events junta todos numa só, com 395 dias de histórico e dashboard pronto.</p>
           <div class="rel-acoes">
             <span class="link-arrow" data-i18n="rel.abrir">Abrir prévia <span>→</span></span>
-            <button class="btn btn-sm btn-ghost" type="button" data-pedido="publique a R3 amanhã às 9h" data-i18n="rel.copiar">Copiar pedido</button>
+            <button class="btn btn-sm btn-ghost" type="button" data-pedido="publique a R4 amanhã às 9h" data-i18n="rel.copiar">Copiar pedido</button>
             <span class="rel-copiado" role="status" data-i18n="rel.copiado" hidden>Copiado</span>
-            <span class="rel-falhou" role="status" hidden><span data-i18n="rel.falhou">Não deu para copiar. Copie à mão:</span> <code>publique a R3 amanhã às 9h</code></span>
+            <span class="rel-falhou" role="status" hidden><span data-i18n="rel.falhou">Não deu para copiar. Copie à mão:</span> <code>publique a R4 amanhã às 9h</code></span>
           </div>
         </div>
       </article>
 
       <div class="post-grid">
-        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisado" data-release="R4">
-          <div class="cover cover--pipeline-events" aria-hidden="true"></div>
-          <div class="body">
-            <div class="rel-tags"><span class="rel-num">R4</span><span class="rel-sit is-revisado" data-i18n="rel.sit.revisado">Revisado</span></div>
-            <div class="post-meta"><span data-i18n="rel.semdata">Sem data prevista</span><span class="sep"></span>6 min<span class="sep"></span>Databricks</div>
-            <h3><a class="rel-abrir" href="r4.html" data-i18n="rel.r4.t">Pipeline Events: DataOps para Todos os Pipelines Lakeflow</a></h3>
-            <p data-i18n="rel.r4.d">Você abre o event log pipeline por pipeline, mas a tabela pipeline_events junta todos numa só, com 395 dias de histórico e dashboard pronto.</p>
-            <div class="rel-acoes">
-              <button class="btn btn-sm btn-ghost" type="button" data-pedido="publique a R4 amanhã às 9h" data-i18n="rel.copiar">Copiar pedido</button>
-              <span class="rel-copiado" role="status" data-i18n="rel.copiado" hidden>Copiado</span>
-              <span class="rel-falhou" role="status" hidden><span data-i18n="rel.falhou">Não deu para copiar. Copie à mão:</span> <code>publique a R4 amanhã às 9h</code></span>
-            </div>
-          </div>
-        </article>
         <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-release="R5">
           <div class="cover cover--zerobus" aria-hidden="true"></div>
           <div class="body">

@@ -2,35 +2,6 @@
   "proximo_numero": 22,
   "releases": [
     {
-      "numero": 3,
-      "slug": "custo-atribuido-sql-warehouse",
-      "chave": "cat",
-      "previa": "posts/r3.html",
-      "titulo": {
-        "pt": "Custo Atribuído: Quanto Cada Consulta Gasta no SQL Warehouse",
-        "en": "Attributed Cost: How Much Each Query Spends on the SQL Warehouse",
-        "es": "Costo Atribuido: Cuánto Gasta Cada Consulta en el SQL Warehouse"
-      },
-      "descricao": {
-        "pt": "Você vê o total do SQL warehouse, mas não quem gastou: a tabela attributed_cost divide o custo por consulta, usuário, dashboard e espaço do Genie.",
-        "en": "You see the SQL warehouse total, but not who spent it: the attributed_cost table splits the cost by query, user, dashboard and Genie space.",
-        "es": "Ves el total del SQL warehouse, pero no quién gastó: la tabla attributed_cost divide el costo por consulta, usuario, dashboard y espacio de Genie."
-      },
-      "categoria": "databricks",
-      "tags": [],
-      "capa": "cover--custo-sql",
-      "idiomas": [
-        "pt",
-        "en",
-        "es"
-      ],
-      "situacao": "revisado",
-      "data_prevista": null,
-      "leitura_min": 5,
-      "bloqueado": false,
-      "motivo_bloqueio": null
-    },
-    {
       "numero": 4,
       "slug": "pipeline-events-dataops-lakeflow",
       "chave": "pev",
