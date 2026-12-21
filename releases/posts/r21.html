@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-previa>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <style>
+    .previa-faixa { display: flex; flex-wrap: wrap; gap: 4px 12px; width: fit-content; max-width: 100%; margin: 0 0 22px; border-color: var(--pink); color: var(--ink-2); }
+    .previa-faixa a { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; }
+  </style>
+  <!-- prévia: fim -->
+  <title data-i18n="cuo.title">Curadoria da Unity Ontology: Domínios, Revisão e Saúde — CodaFy</title>
+  <meta name="description" content="Deixar a Unity Ontology aprender sozinha é cômodo, mas o conhecimento modelado vence o aprendido: veja quem faz a curadoria e como montar os domínios." data-i18n-attr="content:cuo.desc">
+  <meta name="author" content="Jean Martins">
+  <meta name="theme-color" content="#F3F2F5">
+  <link rel="icon" href="../../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script>
+    // Textos deste post em inglês e espanhol (o português fica no HTML). Ver assets/js/i18n.js.
+    window.CODAFY_I18N = {
+      en: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Preview R21, not published",
+        "previa.lista": "All previews",
+        "post.cuo.t": "Unity Ontology Curation: Domains, Review and Health",
+        // prévia: fim
+        "cuo.title": "Unity Ontology Curation: Domains, Review and Health — CodaFy",
+        "cuo.desc": "Letting Unity Ontology learn on its own is easy, but modeled knowledge beats learned knowledge: see who does the curation and how to build the domains.",
+        "post.cuo.d": "Letting Unity Ontology learn on its own is easy, but modeled knowledge beats learned knowledge: see who does the curation and how to build the domains.",
+        "post.cuo.t": "Unity Ontology Curation: Domains, Review and Health",
+        "cuo.time": "7 min read",
+        "cuo.src": "Official sources",
+        "cuo.p1": "At Bricks, a fictional company, Unity Ontology learns on its own from the sales team’s dashboards, metric views and SQL queries, including an old dashboard that is still open to everyone. Genie One, the Databricks interface where business users talk to their data, draws part of its answers from that learning. What is missing is someone to organize this knowledge by area and check whether it is being used.",
+        "cuo.p2": "That work is curation, and it happens in Ontology Manager, the <strong>Ontology</strong> tab of the Discover page, where people browse the company’s data; it has been generally available (GA) since December 2026. Curation is done by people: creating domains and Pages (pages with business terms and definitions), adding assets to the domains, reviewing Genie’s suggestions and tracking the ontology’s health. It is separate from the automatic learning of snippets, which the ontology does on its own.",
+        "cuo.p3": "Curation belongs to whoever has <code>MANAGE DOMAIN</code> or <code>MANAGE DISCOVER</code>, and what it defines wins over what the ontology learns when the two contradict each other.",
+        "cuo.h1": "The ontology combines what it learns on its own and what the team defines",
+        "cuo.p4": "Unity Ontology, called Genie Ontology until December 2026, has two kinds of knowledge. Learned knowledge is the snippets, pieces it builds and keeps current on its own from metric views, dashboards and SQL queries. Modeled knowledge is what the team defines and governs: metric views, domains, Pages and curated Genie Agents.",
+        "cuo.p5": "A metric view is the single definition of a business metric, such as revenue, that every query reuses. When learned and modeled knowledge contradict each other, modeled knowledge wins. That is why the documentation suggests defining by hand only what has to be right, such as core metrics, and leaving the rest for the ontology to learn.",
+        "cuo.h2": "Whoever has MANAGE DISCOVER or MANAGE DOMAIN does the curation",
+        "cuo.p6": "The Ontology Manager page calls the people who do curation domain managers and admins, and the domains page calls them curators; the permission is the same. The reach depends on where it sits. <code>MANAGE DISCOVER</code> is on the account and covers every domain and subdomain, with their Pages. <code>MANAGE DOMAIN</code> on a domain covers it, the subdomains below it and the Pages of each one; on a subdomain, it covers that subdomain and everything below.",
+        "cuo.p7": "Account and workspace admins already have <code>MANAGE DISCOVER</code>, and account admins grant both permissions to other people. Curators can grant <code>MANAGE PAGES</code> to people who will only publish and look after Pages, without managing the domain.",
+        "cuo.p8": "To grant <code>MANAGE DISCOVER</code>, open the Discover page, click the ⋮ menu, choose <strong>Manage Domains</strong> and, on the <strong>Permissions</strong> tab, click <strong>Grant Permissions</strong>. For <code>MANAGE DOMAIN</code>, open the domain or subdomain, click the ⋮ menu, choose <strong>Domain permissions</strong> and then <strong>Grant Permissions</strong>.",
+        "cuo.f1": "The Permissions tab of the Manage Discover page, with a group and a user who have Manage Discover on the account (Account).",
+        "cuo.f1a": "The Permissions tab of the Manage Discover page, with a group and a user who have Manage Discover on the account (Account).",
+        "cuo.h3": "At Bricks, Vendas becomes a subdomain of Varejo",
+        "cuo.p9": "Domains organize assets and Pages by part of the company and apply to the whole account, not to a single workspace. Each one is born from a governed tag: an account tag that only the people a policy allows can use. At Bricks, the <strong>Varejo</strong> domain uses the <code>Varejo</code> tag.",
+        "cuo.p10": "To create <strong>Vendas</strong> inside it, open Varejo on the Discover page and click <strong>Create subdomain</strong>. When you type <code>Vendas</code> as a new tag, Databricks adds the parent’s prefix by itself and creates <code>Varejo/Vendas</code>; the subdomain name does not accept a slash.",
+        "cuo.f2": "The Create subdomain dialog: the new tag already comes with the parent domain’s prefix (Sales Data/).",
+        "cuo.f2a": "The Create subdomain dialog: the new tag already comes with the parent domain’s prefix (Sales Data/).",
+        "cuo.p11": "Each subdomain has a single parent, and the hierarchy goes down five levels: the top domain plus four below it. Assets in Vendas also show up in Varejo, the direct parent, but not in levels further up. Each level has its own tag: putting <code>Varejo/Vendas</code> on an asset does not put <code>Varejo</code> on it.",
+        "cuo.p12": "To avoid tagging table by table, put the <code>Varejo/Vendas</code> tag on the <code>varejo.vendas</code> schema: its tables and metric views inherit the tag and join Vendas.",
+        "cuo.p13": "Dashboards and Genie Agents come in through the <strong>Add to Domain</strong> button on the subdomain page, one asset at a time. Whoever uses the button needs permission to apply the <code>Varejo/Vendas</code> tag to the asset.",
+        "cuo.p14": "Varejo and Vendas start as drafts that only curators can see. To publish, open each one, click <strong>Edit Sections</strong> and then <strong>Publish</strong>. Publish Varejo again after Vendas, or the subdomain card will not show up on the parent’s page.",
+        "cuo.h4": "In Ontology Manager, curation is done by hand or with Genie Code",
+        "cuo.p15": "The <strong>Create</strong> button creates a domain, a subdomain or a Page by hand, or adds assets to a domain. The <strong>Ask Genie Code</strong> button does the same from a text request, such as “create the Varejo domain with the Vendas subdomain”. Genie Code is the Databricks AI assistant, and it is not available when Ontology Manager is opened from Genie One.",
+        "cuo.h5": "The Review queue lists what Genie suggests improving",
+        "cuo.p16": "The <strong>Review queue</strong> tab in the right panel gathers Genie’s suggestions for the ontology. They include domains to create, assets to add to a domain and assets to share more widely.",
+        "cuo.p17": "Each person sees only the suggestions they have permission to act on, and each suggestion says why Genie made it. To review one, click it.",
+        "cuo.f3": "The Review queue tab with suggestions for new domains (New domain).",
+        "cuo.f3a": "The Review queue tab with suggestions for new domains (New domain).",
+        "cuo.h6": "Snippets change through their source, not through editing",
+        "cuo.p18": "Snippets show up in the list of each domain in Ontology Manager and in the citations under Genie One answers. Each one gets an authority score that takes into account where it came from, how much it is used and how recent it is, and it follows Unity Catalog permissions: someone without access to a dashboard does not see the snippets that came from it.",
+        "cuo.p19": "There is no way to edit a snippet directly. To change what the ontology learns, update the source asset or model the concept, in a metric view or a Page, which carry more authority. And to keep the old Bricks dashboard out of the answers, restrict access to it in Unity Catalog.",
+        "cuo.h7": "Domain health compares retrievals and citations",
+        "cuo.p20": "With a domain open, the right panel shows two counts from the last 30 days of Genie One conversations: those that retrieved the domain, meaning they looked up its snippets, assets or Pages to answer, and those that cited one of them in the answer.",
+        "cuo.p21": "If Vendas shows up often in retrievals and rarely in citations, Genie One finds the domain but does not use what it finds. In that case, review the Pages and snippets of Vendas or model more, for example with a metric view.",
+        "cuo.h8": "What you should see",
+        "cuo.p22": "The result below is what the documentation describes:",
+        "cuo.l1": "<li>In an account with no domains yet, admins and whoever has <code>MANAGE DISCOVER</code> see in Ontology Manager the option to create the first domains and Pages; other people see a message that there are no domains yet.</li><li>After you publish Vendas and republish Varejo, the Vendas card shows up on the Varejo page.</li><li>The tables in <code>varejo.vendas</code> show up in Vendas and also in Varejo, the direct parent.</li>",
+        "cuo.h9": "Points of attention",
+        "cuo.l2": "<li><strong>Genie Code does not ask for confirmation.</strong> It applies changes right away, including when it deletes domains and Pages, and they cannot be undone.</li><li><strong>Deleting a domain deletes its subdomains.</strong> They all go with it, at any level; if any of them has Pages, the confirmation warns you first.</li><li><strong>The limit is 300 domains per account.</strong> The number adds up domains and subdomains and is fixed. The default General domain (<code>system.general_domain</code>) does not count, but it does not accept subdomains either.</li><li><strong>Tags and domains are no place for personal data.</strong> Tag data and domain metadata are replicated globally.</li><li><strong>Text search does not find the display name.</strong> Renaming a domain changes only that name; to find the assets of a renamed domain, use the <strong>Domain</strong> filter.</li><li><strong>The pricing note covers only snippets.</strong> It says that, for now, there is no cost for “curating ontology snippets” and that Databricks may change the price at any time.</li>",
+        "cuo.tl1": "Curation belongs to whoever has <code>MANAGE DISCOVER</code> on the account, as admins do, or <code>MANAGE DOMAIN</code> on a domain.",
+        "cuo.tl2": "A subdomain uses the parent’s tag with a slash, such as <code>Varejo/Vendas</code>, and starts as a draft; the parent must be republished to show its card.",
+        "cuo.tl3": "Snippets cannot be edited: they change through their source or through modeled knowledge, which wins in a conflict; domain health compares retrievals and citations over 30 days.",
+        "cuo.ref5": "December 2026 release notes: Ontology Manager GA",
+        "cuo.ref6": "December 2026 release notes: Genie Ontology becomes Unity Ontology"
+      },
+      es: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Vista previa R21, no publicado",
+        "previa.lista": "Todas las vistas previas",
+        "post.cuo.t": "Curaduría de Unity Ontology: Dominios, Revisión y Salud",
+        // prévia: fim
+        "cuo.title": "Curaduría de Unity Ontology: Dominios, Revisión y Salud — CodaFy",
+        "cuo.desc": "Dejar que Unity Ontology aprenda sola es cómodo, pero el conocimiento modelado gana al aprendido: mira quién hace la curaduría y cómo armar los dominios.",
+        "post.cuo.d": "Dejar que Unity Ontology aprenda sola es cómodo, pero el conocimiento modelado gana al aprendido: mira quién hace la curaduría y cómo armar los dominios.",
+        "post.cuo.t": "Curaduría de Unity Ontology: Dominios, Revisión y Salud",
+        "cuo.time": "7 min de lectura",
+        "cuo.src": "Fuentes oficiales",
+        "cuo.p1": "En Bricks, una empresa ficticia, Unity Ontology aprende sola con los dashboards, las metric views y las consultas SQL del equipo de ventas, incluido un dashboard viejo que sigue abierto para todos. Genie One, la interfaz de Databricks en la que los usuarios de negocio conversan con los datos, saca parte de sus respuestas de ese aprendizaje. Falta alguien que organice este conocimiento por área y vea si se está usando.",
+        "cuo.p2": "Ese trabajo es la curaduría, y ocurre en Ontology Manager, la pestaña <strong>Ontology</strong> de la página Discover, donde se navega por los datos de la empresa; está disponible para todos (GA) desde diciembre de 2026. La curaduría la hacen personas: crear dominios y Pages (páginas con términos y definiciones del negocio), poner activos en los dominios, revisar las sugerencias de Genie y seguir la salud de la ontología. Es algo aparte del aprendizaje automático de los snippets, que la ontología hace sola.",
+        "cuo.p3": "La curaduría corresponde a quien tiene <code>MANAGE DOMAIN</code> o <code>MANAGE DISCOVER</code>, y lo que define gana sobre lo que la ontología aprende cuando los dos se contradicen.",
+        "cuo.h1": "La ontología une lo que aprende sola y lo que define el equipo",
+        "cuo.p4": "Unity Ontology, que hasta diciembre de 2026 se llamaba Genie Ontology, tiene dos tipos de conocimiento. El aprendido son los snippets, fragmentos que arma y mantiene al día sola a partir de metric views, dashboards y consultas SQL. El modelado es lo que el equipo define y gobierna: metric views, dominios, Pages y Genie Agents curados.",
+        "cuo.p5": "Una metric view es la definición única de una métrica de negocio, como los ingresos, que toda consulta reutiliza. Cuando el aprendido y el modelado se contradicen, gana el modelado. Por eso, la documentación sugiere definir a mano solo lo que tiene que estar bien, como las métricas centrales, y dejar el resto para que la ontología lo aprenda.",
+        "cuo.h2": "Quien tiene MANAGE DISCOVER o MANAGE DOMAIN hace la curaduría",
+        "cuo.p6": "La página de Ontology Manager llama a quienes hacen la curaduría gestores de dominio y admins, y la de dominios, curadores (curators); el permiso es el mismo. El alcance depende de dónde está. <code>MANAGE DISCOVER</code> está en la cuenta y vale para todos los dominios y subdominios, con sus Pages. <code>MANAGE DOMAIN</code> en un dominio vale para él, para los subdominios de abajo y para las Pages de cada uno; en un subdominio, vale de ahí para abajo.",
+        "cuo.p7": "Los admins de la cuenta y del workspace ya tienen <code>MANAGE DISCOVER</code>, y los admins de la cuenta conceden los dos permisos a otras personas. Los curadores pueden conceder <code>MANAGE PAGES</code> a quien solo va a publicar y cuidar Pages, sin gestionar el dominio.",
+        "cuo.p8": "Para conceder <code>MANAGE DISCOVER</code>, abre la página Discover, haz clic en el menú ⋮, elige <strong>Manage Domains</strong> y, en la pestaña <strong>Permissions</strong>, haz clic en <strong>Grant Permissions</strong>. Para <code>MANAGE DOMAIN</code>, abre el dominio o el subdominio, haz clic en el menú ⋮, elige <strong>Domain permissions</strong> y después <strong>Grant Permissions</strong>.",
+        "cuo.f1": "La pestaña Permissions de la página Manage Discover, con un grupo y un usuario que tienen Manage Discover en la cuenta (Account).",
+        "cuo.f1a": "La pestaña Permissions de la página Manage Discover, con un grupo y un usuario que tienen Manage Discover en la cuenta (Account).",
+        "cuo.h3": "En Bricks, Vendas pasa a ser un subdominio de Varejo",
+        "cuo.p9": "Los dominios organizan activos y Pages por parte de la empresa y valen para toda la cuenta, no para un solo workspace. Cada uno nace de una governed tag: una tag de la cuenta que solo puede usar quien la política permite. En Bricks, el dominio <strong>Varejo</strong> usa la tag <code>Varejo</code>.",
+        "cuo.p10": "Para crear <strong>Vendas</strong> dentro de él, abre Varejo en la página Discover y haz clic en <strong>Create subdomain</strong>. Al escribir <code>Vendas</code> como tag nueva, Databricks pone sola el prefijo del padre y crea <code>Varejo/Vendas</code>; el nombre del subdominio no acepta barra.",
+        "cuo.f2": "El modal Create subdomain: la tag nueva ya viene con el prefijo del dominio padre (Sales Data/).",
+        "cuo.f2a": "El modal Create subdomain: la tag nueva ya viene con el prefijo del dominio padre (Sales Data/).",
+        "cuo.p11": "Cada subdominio tiene un solo padre, y la jerarquía llega a cinco niveles: el dominio de arriba y cuatro más debajo. Los activos de Vendas también aparecen en Varejo, el padre directo, pero no en los niveles de más arriba. Cada nivel tiene su propia tag: poner <code>Varejo/Vendas</code> en un activo no le pone <code>Varejo</code>.",
+        "cuo.p12": "Para no etiquetar tabla por tabla, pon la tag <code>Varejo/Vendas</code> en el schema <code>varejo.vendas</code>: sus tablas y metric views heredan la tag y entran en Vendas.",
+        "cuo.p13": "Los dashboards y los Genie Agents entran por el botón <strong>Add to Domain</strong>, en la página del subdominio, un activo a la vez. Quien usa el botón necesita permiso para aplicar la tag <code>Varejo/Vendas</code> en el activo.",
+        "cuo.p14": "Varejo y Vendas empiezan como borrador, que solo ven los curadores. Para publicar, abre cada uno y haz clic en <strong>Edit Sections</strong> y después en <strong>Publish</strong>. Vuelve a publicar Varejo después de Vendas; si no, la tarjeta del subdominio no aparece en la página del padre.",
+        "cuo.h4": "En Ontology Manager, la curaduría se hace a mano o con Genie Code",
+        "cuo.p15": "El botón <strong>Create</strong> crea a mano un dominio, un subdominio o una Page, o pone activos en un dominio. El botón <strong>Ask Genie Code</strong> hace lo mismo a partir de un pedido en texto, como “crea el dominio Varejo con el subdominio Vendas”. Genie Code es el asistente de IA de Databricks y no está disponible cuando Ontology Manager se abre desde Genie One.",
+        "cuo.h5": "La Review queue enumera lo que Genie sugiere mejorar",
+        "cuo.p16": "La pestaña <strong>Review queue</strong>, la cola de revisión del panel derecho, reúne las sugerencias de Genie para la ontología. Entre ellas hay dominios para crear, activos para poner en un dominio y activos para compartir con más gente.",
+        "cuo.p17": "Cada persona ve solo las sugerencias sobre las que tiene permiso para actuar, y cada sugerencia dice por qué Genie la hizo. Para revisar una, haz clic en ella.",
+        "cuo.f3": "La pestaña Review queue con sugerencias de dominios nuevos (New domain).",
+        "cuo.f3a": "La pestaña Review queue con sugerencias de dominios nuevos (New domain).",
+        "cuo.h6": "Los snippets cambian por su origen, no por edición",
+        "cuo.p18": "Los snippets aparecen en la lista de cada dominio de Ontology Manager y en las citas debajo de las respuestas de Genie One. Cada uno recibe una nota de autoridad, que tiene en cuenta de dónde vino, cuánto se usa y qué tan reciente es, y sigue los permisos de Unity Catalog: quien no tiene acceso a un dashboard no ve los snippets que salieron de él.",
+        "cuo.p19": "No hay forma de editar un snippet directamente. Para cambiar lo que la ontología aprende, modifica el activo de origen o modela el concepto, en una metric view o una Page, que tienen más autoridad. Y, para sacar de las respuestas el dashboard viejo de Bricks, restringe el acceso a él en Unity Catalog.",
+        "cuo.h7": "La salud del dominio compara búsquedas y citas",
+        "cuo.p20": "Con un dominio abierto, el panel derecho trae dos conteos de los últimos 30 días de conversaciones de Genie One: las que buscaron el dominio, es decir, consultaron sus snippets, activos o Pages para responder, y las que citaron alguno de ellos en la respuesta.",
+        "cuo.p21": "Si Vendas aparece mucho en las búsquedas y poco en las citas, Genie One encuentra el dominio, pero no usa lo que halla. En ese caso, revisa las Pages y los snippets de Vendas o modela más, por ejemplo con una metric view.",
+        "cuo.h8": "Lo que debes ver",
+        "cuo.p22": "El resultado de abajo es lo que describe la documentación:",
+        "cuo.l1": "<li>En una cuenta todavía sin dominios, los admins y quien tiene <code>MANAGE DISCOVER</code> ven en Ontology Manager la opción de crear los primeros dominios y Pages; las demás personas ven un mensaje de que todavía no hay dominios.</li><li>Después de publicar Vendas y volver a publicar Varejo, la tarjeta de Vendas aparece en la página de Varejo.</li><li>Las tablas de <code>varejo.vendas</code> aparecen en Vendas y también en Varejo, el padre directo.</li>",
+        "cuo.h9": "Puntos de atención",
+        "cuo.l2": "<li><strong>Genie Code no pide confirmación.</strong> Aplica los cambios en el acto, incluso cuando borra dominios y Pages, y no se pueden deshacer.</li><li><strong>Borrar un dominio borra sus subdominios.</strong> Todos se van con él, en cualquier nivel; si alguno tiene Pages, la confirmación avisa antes.</li><li><strong>El límite es de 300 dominios por cuenta.</strong> El número suma dominios y subdominios y es fijo. El dominio predeterminado General (<code>system.general_domain</code>) no cuenta, pero tampoco acepta subdominios.</li><li><strong>Las tags y los dominios no son lugar para datos personales.</strong> Los datos de tags y los metadatos de dominios se replican globalmente.</li><li><strong>La búsqueda de texto no encuentra el nombre visible.</strong> Renombrar un dominio cambia solo ese nombre; para encontrar los activos de un dominio renombrado, usa el filtro <strong>Domain</strong>.</li><li><strong>La nota de precio habla solo de snippets.</strong> Dice que, por ahora, no hay costo por “curating ontology snippets” y que Databricks puede cambiar el precio en cualquier momento.</li>",
+        "cuo.tl1": "La curaduría corresponde a quien tiene <code>MANAGE DISCOVER</code> en la cuenta, como los admins, o <code>MANAGE DOMAIN</code> en un dominio.",
+        "cuo.tl2": "Un subdominio usa la tag del padre con una barra, como <code>Varejo/Vendas</code>, y nace como borrador; hay que volver a publicar el padre para que muestre su tarjeta.",
+        "cuo.tl3": "Los snippets no se editan: cambian por su origen o por el conocimiento modelado, que gana en un conflicto; la salud del dominio compara búsquedas y citas en 30 días.",
+        "cuo.ref5": "Notas de la versión de diciembre de 2026: Ontology Manager en GA",
+        "cuo.ref6": "Notas de la versión de diciembre de 2026: Genie Ontology pasa a ser Unity Ontology"
+      }
+    };
+  </script>
+  <script src="../../assets/js/theme.js"></script>
+  <script src="../../assets/js/i18n.js"></script>
+</head>
+<body>
+
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
+        <a href="../../index.html" data-i18n="nav.home">Home</a>
+        <a href="../../sobre.html" data-i18n="nav.about">Sobre</a>
+        <a href="../../blog.html" aria-current="page">Blog</a>
+      </nav>
+      <div class="header-tools">
+        <button class="theme-btn" type="button" aria-pressed="false" aria-label="Modo escuro" title="Modo escuro" data-theme-toggle data-i18n-attr="aria-label:ui.theme;title:ui.theme">
+          <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a7 7 0 0 0 9.7 9.7Z"/></svg>
+          <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5L7 7M17 17l1.5 1.5M5.5 18.5L7 17M17 7l1.5-1.5"/></svg>
+        </button>
+        <div class="lang" data-lang-menu>
+          <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
+            <img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+            <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+          </button>
+          <ul class="lang-list" id="lang-list" role="menu" hidden>
+            <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+            <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="../../assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+            <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="../../assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+          </ul>
+        </div>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <article>
+      <header class="article-head">
+        <div class="wrap">
+          <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+          <p class="notice previa-faixa" role="note"><span data-i18n="previa.faixa">Prévia R21, não publicado</span><span class="rel-ass">Data Governance</span><span class="rel-ass">Artificial Intelligence</span><a href="index.html" data-i18n="previa.lista">Todas as prévias</a></p>
+          <!-- prévia: fim -->
+          <nav class="crumbs reveal" aria-label="Trilha" data-i18n-attr="aria-label:art.crumbs"><a href="../../blog.html">← Blog</a></nav>
+          <h1 class="reveal" data-i18n="post.cuo.t">Curadoria da Unity Ontology: Domínios, Revisão e Saúde</h1>
+          <div class="byline reveal">
+            <img class="avatar" src="../../assets/img/editor-96.jpg" alt="" width="42" height="42">
+            <div>
+              <strong>Jean Martins</strong>
+              <span><time datetime="2026-12-20">20 dez 2026</time> · <span data-i18n="cuo.time">7 min de leitura</span></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="wrap prose-wrap">
+        <div class="prose">
+          <p data-i18n="cuo.p1">Na Bricks, empresa fictícia, a Unity Ontology aprende sozinha com os dashboards, as metric views e as consultas SQL do time de vendas, inclusive com um dashboard antigo que continua aberto para todos. É desse aprendizado que o Genie One, a interface da Databricks em que usuários de negócio conversam com os dados, tira parte das respostas. Falta alguém para organizar esse conhecimento por área e ver se ele está sendo usado.</p>
+
+          <p data-i18n="cuo.p2">Esse trabalho é a curadoria, e ele acontece no Ontology Manager, a aba <strong>Ontology</strong> da página Discover, onde se navega pelos dados da empresa; ele está disponível para todos (GA) desde dezembro de 2026. A curadoria é feita por pessoas: criar domínios e Pages (páginas com termos e definições do negócio), pôr ativos nos domínios, revisar as sugestões do Genie e acompanhar a saúde da ontologia. Ela é separada do aprendizado automático dos snippets, que a ontologia faz sozinha.</p>
+
+          <p data-i18n="cuo.p3">A curadoria cabe a quem tem <code>MANAGE DOMAIN</code> ou <code>MANAGE DISCOVER</code>, e o que ela define vence o que a ontologia aprende quando os dois se contradizem.</p>
+
+          <h2 data-i18n="cuo.h1">A ontologia junta o que aprende sozinha e o que o time define</h2>
+
+          <p data-i18n="cuo.p4">A Unity Ontology, que até dezembro de 2026 se chamava Genie Ontology, tem dois tipos de conhecimento. O aprendido são os snippets, trechos que ela monta e mantém atualizados sozinha a partir de metric views, dashboards e consultas SQL. O modelado é o que o time define e governa: metric views, domínios, Pages e Genie Agents curados.</p>
+
+          <p data-i18n="cuo.p5">Uma metric view é a definição única de uma métrica de negócio, como a receita, que toda consulta reaproveita. Quando o aprendido e o modelado se contradizem, o modelado vence. Por isso, a documentação sugere definir à mão só o que precisa estar certo, como as métricas centrais, e deixar o restante para a ontologia aprender.</p>
+
+          <h2 data-i18n="cuo.h2">Quem tem MANAGE DISCOVER ou MANAGE DOMAIN faz a curadoria</h2>
+
+          <p data-i18n="cuo.p6">A página do Ontology Manager chama quem faz a curadoria de gestores de domínio e admins, e a de domínios, de curadores (curators); a permissão é a mesma. O alcance depende de onde ela está. <code>MANAGE DISCOVER</code> fica na conta e vale para todos os domínios e subdomínios, com as Pages deles. <code>MANAGE DOMAIN</code> num domínio vale para ele, para os subdomínios abaixo e para as Pages de cada um; num subdomínio, vale dele para baixo.</p>
+
+          <p data-i18n="cuo.p7">Os admins da conta e do workspace já têm <code>MANAGE DISCOVER</code>, e os admins da conta concedem as duas permissões a outras pessoas. Os curadores podem conceder <code>MANAGE PAGES</code> a quem só vai publicar e cuidar de Pages, sem gerir o domínio.</p>
+
+          <p data-i18n="cuo.p8">Para conceder <code>MANAGE DISCOVER</code>, abra a página Discover, clique no menu ⋮, escolha <strong>Manage Domains</strong> e, na aba <strong>Permissions</strong>, clique em <strong>Grant Permissions</strong>. Para <code>MANAGE DOMAIN</code>, abra o domínio ou o subdomínio, clique no menu ⋮, escolha <strong>Domain permissions</strong> e depois <strong>Grant Permissions</strong>.</p>
+
+          <figure>
+            <a href="https://docs.databricks.com/aws/en/images/workspace/manage-discovery.png"><img src="https://docs.databricks.com/aws/en/images/workspace/manage-discovery.png" alt="A aba Permissions da página Manage Discover, com um grupo e um usuário que têm Manage Discover na conta (Account)." width="2534" height="754" loading="lazy" data-i18n-attr="alt:cuo.f1a"></a>
+          </figure>
+          <p class="fig-legenda" data-i18n="cuo.f1">A aba Permissions da página Manage Discover, com um grupo e um usuário que têm Manage Discover na conta (Account).</p>
+
+          <h2 data-i18n="cuo.h3">Na Bricks, Vendas vira um subdomínio de Varejo</h2>
+
+          <p data-i18n="cuo.p9">Domínios organizam ativos e Pages por parte da empresa e valem para a conta inteira, não para um workspace só. Cada um nasce de uma governed tag: uma tag da conta que só pode ser usada por quem a política permite. Na Bricks, o domínio <strong>Varejo</strong> usa a tag <code>Varejo</code>.</p>
+
+          <p data-i18n="cuo.p10">Para criar <strong>Vendas</strong> dentro dele, abra Varejo na página Discover e clique em <strong>Create subdomain</strong>. Ao digitar <code>Vendas</code> como tag nova, a Databricks põe sozinha o prefixo do pai e cria <code>Varejo/Vendas</code>; o nome do subdomínio não aceita barra.</p>
+
+          <figure>
+            <a href="https://docs.databricks.com/aws/en/images/workspace/create-subdomain-modal.png"><img src="https://docs.databricks.com/aws/en/images/workspace/create-subdomain-modal.png" alt="O modal Create subdomain: a tag nova já vem com o prefixo do domínio pai (Sales Data/)." width="600" height="538" loading="lazy" data-i18n-attr="alt:cuo.f2a"></a>
+          </figure>
+          <p class="fig-legenda" data-i18n="cuo.f2">O modal Create subdomain: a tag nova já vem com o prefixo do domínio pai (Sales Data/).</p>
+
+          <p data-i18n="cuo.p11">Cada subdomínio tem um pai só, e a hierarquia vai até cinco níveis: o domínio do topo e mais quatro abaixo. Os ativos de Vendas aparecem também em Varejo, o pai direto, mas não nos níveis acima. Cada nível tem a própria tag: pôr <code>Varejo/Vendas</code> num ativo não põe <code>Varejo</code> nele.</p>
+
+          <p data-i18n="cuo.p12">Para não marcar tabela por tabela, ponha a tag <code>Varejo/Vendas</code> no schema <code>varejo.vendas</code>: as tabelas e as metric views dele herdam a tag e entram em Vendas.</p>
+
+          <p data-i18n="cuo.p13">Dashboards e Genie Agents entram pelo botão <strong>Add to Domain</strong>, na página do subdomínio, um ativo por vez. Quem usa o botão precisa de permissão para aplicar a tag <code>Varejo/Vendas</code> no ativo.</p>
+
+          <p data-i18n="cuo.p14">Varejo e Vendas começam como rascunho, que só os curadores veem. Para publicar, abra cada um, clique em <strong>Edit Sections</strong> e depois em <strong>Publish</strong>. Publique Varejo de novo depois de Vendas, senão o cartão do subdomínio não aparece na página do pai.</p>
+
+          <h2 data-i18n="cuo.h4">No Ontology Manager, a curadoria é feita à mão ou com o Genie Code</h2>
+
+          <p data-i18n="cuo.p15">O botão <strong>Create</strong> cria à mão um domínio, um subdomínio ou uma Page, ou põe ativos num domínio. O botão <strong>Ask Genie Code</strong> faz o mesmo a partir de um pedido em texto, como “crie o domínio Varejo com o subdomínio Vendas”. O Genie Code é o assistente de IA da Databricks e não está disponível quando o Ontology Manager é aberto pelo Genie One.</p>
+
+          <h2 data-i18n="cuo.h5">A Review queue lista o que o Genie sugere melhorar</h2>
+
+          <p data-i18n="cuo.p16">A aba <strong>Review queue</strong>, a fila de revisão do painel da direita, reúne as sugestões do Genie para a ontologia. Entre elas estão domínios para criar, ativos para pôr num domínio e ativos para compartilhar com mais gente.</p>
+
+          <p data-i18n="cuo.p17">Cada pessoa vê só as sugestões em que tem permissão para agir, e cada sugestão diz por que o Genie a fez. Para revisar uma delas, clique nela.</p>
+
+          <figure>
+            <a href="https://docs.databricks.com/aws/en/images/genie/ontology-manager/ontology-manager-review-queue.png"><img src="https://docs.databricks.com/aws/en/images/genie/ontology-manager/ontology-manager-review-queue.png" alt="A aba Review queue com sugestões de domínios novos (New domain)." width="1000" height="547" loading="lazy" data-i18n-attr="alt:cuo.f3a"></a>
+          </figure>
+          <p class="fig-legenda" data-i18n="cuo.f3">A aba Review queue com sugestões de domínios novos (New domain).</p>
+
+          <h2 data-i18n="cuo.h6">Snippets mudam pela origem, não por edição</h2>
+
+          <p data-i18n="cuo.p18">Os snippets aparecem na lista de cada domínio do Ontology Manager e nas citações abaixo das respostas do Genie One. Cada um recebe uma nota de autoridade, que leva em conta de onde ele veio, quanto é usado e quão recente é, e segue as permissões do Unity Catalog: quem não acessa um dashboard não vê os snippets que saíram dele.</p>
+
+          <p data-i18n="cuo.p19">Não há como editar um snippet direto. Para mudar o que a ontologia aprende, altere o ativo de origem ou modele o conceito, numa metric view ou numa Page, que têm mais autoridade. E, para tirar das respostas o dashboard antigo da Bricks, restrinja o acesso a ele no Unity Catalog.</p>
+
+          <h2 data-i18n="cuo.h7">A saúde do domínio compara buscas e citações</h2>
+
+          <p data-i18n="cuo.p20">Com um domínio aberto, o painel da direita traz duas contagens dos últimos 30 dias de conversas do Genie One: as que buscaram o domínio, ou seja, consultaram os snippets, ativos ou Pages dele para responder, e as que citaram algum deles na resposta.</p>
+
+          <p data-i18n="cuo.p21">Se Vendas aparece muito nas buscas e pouco nas citações, o Genie One encontra o domínio, mas não usa o que acha. Nesse caso, revise as Pages e os snippets de Vendas ou modele mais, por exemplo com uma metric view.</p>
+
+          <h2 data-i18n="cuo.h8">O que você deve ver</h2>
+
+          <p data-i18n="cuo.p22">O resultado abaixo é o que a documentação descreve:</p>
+
+          <ol data-i18n="cuo.l1"><li>Numa conta ainda sem domínios, os admins e quem tem <code>MANAGE DISCOVER</code> veem no Ontology Manager a opção de criar os primeiros domínios e Pages; as outras pessoas veem uma mensagem de que ainda não há domínios.</li><li>Depois de publicar Vendas e republicar Varejo, o cartão de Vendas aparece na página de Varejo.</li><li>As tabelas de <code>varejo.vendas</code> aparecem em Vendas e também em Varejo, o pai direto.</li></ol>
+
+          <h2 data-i18n="cuo.h9">Pontos de atenção</h2>
+
+          <ol data-i18n="cuo.l2"><li><strong>O Genie Code não pede confirmação.</strong> Ele aplica as mudanças na hora, inclusive quando apaga domínios e Pages, e não dá para desfazer.</li><li><strong>Apagar um domínio apaga os subdomínios dele.</strong> Todos saem juntos, em qualquer nível; se algum tiver Pages, a confirmação avisa antes.</li><li><strong>O limite é de 300 domínios por conta.</strong> O número soma domínios e subdomínios e é fixo. O domínio padrão General (<code>system.general_domain</code>) não conta, mas também não aceita subdomínios.</li><li><strong>Tags e domínios não são lugar de dado pessoal.</strong> Os dados de tags e os metadados de domínios são replicados globalmente.</li><li><strong>A busca em texto não acha o nome de exibição.</strong> Renomear um domínio muda só esse nome; para achar os ativos de um domínio renomeado, use o filtro <strong>Domain</strong>.</li><li><strong>A nota de preço fala só de snippets.</strong> Ela diz que, por enquanto, não há custo para “curating ontology snippets” e que a Databricks pode mudar o preço a qualquer momento.</li></ol>
+
+          <h2><span data-i18n="art.sum">Resumo</span> <span class="h-aside">(<abbr class="tip" tabindex="0" data-tip="Do inglês “Too Long; Didn’t Read”: longo demais, não li. É o resumo para quem tem pressa." data-i18n-attr="data-tip:art.sum.tip">TL;DR</abbr>)</span></h2>
+
+          <div class="tldr">
+            <div data-i18n="cuo.tl1">A curadoria cabe a quem tem <code>MANAGE DISCOVER</code> na conta, como os admins, ou <code>MANAGE DOMAIN</code> num domínio.</div>
+            <div data-i18n="cuo.tl2">Um subdomínio usa a tag do pai com uma barra, como <code>Varejo/Vendas</code>, e nasce em rascunho; o pai precisa ser republicado para mostrar o cartão dele.</div>
+            <div data-i18n="cuo.tl3">Snippets não se editam: mudam pela origem ou pelo conhecimento modelado, que vence no conflito; a saúde do domínio compara buscas e citações em 30 dias.</div>
+          </div>
+
+          <h2 data-i18n="cuo.src">Fontes oficiais</h2>
+
+          <ul class="refs">
+            <li><a href="https://docs.databricks.com/aws/en/unity-ontology/ontology-manager" rel="noopener" target="_blank">Ontology Manager</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/unity-ontology/" rel="noopener" target="_blank">Unity Ontology</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/uc-semantics/domains" rel="noopener" target="_blank">Domains and subdomains</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/resources/limits" rel="noopener" target="_blank">Resource limits</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december#ontology-manager-is-generally-available" rel="noopener" target="_blank" data-i18n="cuo.ref5">Release notes de dezembro de 2026: Ontology Manager em GA</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december#genie-ontology-is-now-unity-ontology" rel="noopener" target="_blank" data-i18n="cuo.ref6">Release notes de dezembro de 2026: Genie Ontology vira Unity Ontology</a></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../../assets/js/site.js" defer></script>
+  <script src="../../assets/js/selecao-paragrafo.js" defer></script>
+  <script src="../../assets/js/ler-em-voz-alta.js" defer></script>
+</body>
+</html>

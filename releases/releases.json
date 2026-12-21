@@ -1,5 +1,5 @@
 {
-  "proximo_numero": 21,
+  "proximo_numero": 22,
   "releases": [
     {
       "numero": 3,
@@ -543,6 +543,38 @@
       "situacao": "em revisão",
       "data_prevista": null,
       "leitura_min": 5,
+      "bloqueado": false,
+      "motivo_bloqueio": null
+    },
+    {
+      "numero": 21,
+      "slug": "curadoria-unity-ontology",
+      "chave": "cuo",
+      "previa": "posts/r21.html",
+      "titulo": {
+        "pt": "Curadoria da Unity Ontology: Domínios, Revisão e Saúde",
+        "en": "Unity Ontology Curation: Domains, Review and Health",
+        "es": "Curaduría de Unity Ontology: Dominios, Revisión y Salud"
+      },
+      "descricao": {
+        "pt": "Deixar a Unity Ontology aprender sozinha é cômodo, mas o conhecimento modelado vence o aprendido: veja quem faz a curadoria e como montar os domínios.",
+        "en": "Letting Unity Ontology learn on its own is easy, but modeled knowledge beats learned knowledge: see who does the curation and how to build the domains.",
+        "es": "Dejar que Unity Ontology aprenda sola es cómodo, pero el conocimiento modelado gana al aprendido: mira quién hace la curaduría y cómo armar los dominios."
+      },
+      "categoria": "databricks",
+      "tags": [
+        "governanca",
+        "ia"
+      ],
+      "capa": "cover--curadoria",
+      "idiomas": [
+        "pt",
+        "en",
+        "es"
+      ],
+      "situacao": "em revisão",
+      "data_prevista": null,
+      "leitura_min": 7,
       "bloqueado": false,
       "motivo_bloqueio": null
     }
