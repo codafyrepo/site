@@ -478,7 +478,7 @@
         "en",
         "es"
       ],
-      "situacao": "em revisão",
+      "situacao": "revisado",
       "data_prevista": null,
       "leitura_min": 7,
       "bloqueado": false,
@@ -540,7 +540,7 @@
         "en",
         "es"
       ],
-      "situacao": "em revisão",
+      "situacao": "revisado",
       "data_prevista": null,
       "leitura_min": 5,
       "bloqueado": false,
