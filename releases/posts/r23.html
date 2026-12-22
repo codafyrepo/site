@@ -35,7 +35,7 @@
         "vgl.desc": "It looks like an AI/BI dashboard only draws the charts on its list, but Custom Viz takes a Vega-Lite JSON: see the steps, the interactions and the limits.",
         "post.vgl.d": "It looks like an AI/BI dashboard only draws the charts on its list, but Custom Viz takes a Vega-Lite JSON: see the steps, the interactions and the limits.",
         "post.vgl.t": "Vega-Lite in AI/BI Dashboards: Beyond the Built-In Charts",
-        "vgl.time": "6 min read",
+        "vgl.time": "7 min read",
         "vgl.src": "Official sources",
         "vgl.p1": "The AI/BI dashboard chart list goes from bar to Sankey, but it has no radar, speedometer (gauge) or rings (sunburst) chart. Since June 2026, Custom Viz, in Public Preview, fills that gap: you describe the chart in a JSON, a text made of fields and values, and the dashboard draws it with the query’s data.",
         "vgl.p2": "The JSON follows Vega-Lite, a chart language. Below are what it is, when it is worth swapping a built-in chart for it, an example with sales by region, the interactions that come out of the box and the limits.",
@@ -44,11 +44,20 @@
         "vgl.p4": "A simple chart needs three pieces:",
         "vgl.l1": "<li><code>data</code>: where the data comes from.</li><li><code>mark</code>: the shape of the chart, such as bar, line, point or area.</li><li><code>encoding</code>: which column goes to each channel, such as the x axis, the y axis or the color. Each channel names the column (<code>field</code>) and its type (<code>type</code>): number (<code>quantitative</code>), category (<code>nominal</code>), ordered category (<code>ordinal</code>) or date (<code>temporal</code>).</li>",
         "vgl.p5": "As the chart grows, other pieces come in: <code>transform</code> does calculations before drawing, such as a filter or a moving average; <code>layer</code> puts one chart on top of another; and <code>params</code> holds selections and clicks. Under the hood, the JSON is translated into Vega, a more detailed language that the site itself leaves for advanced cases.",
+        "vgl.p5b": "The layers example in the documentation shows the idea: temperature points and, on top, the moving average line.",
+        "vgl.f1a": "A layered chart: small blue circles with the maximum temperature over a few days and, on top, a red line with the 30-point moving average.",
         "vgl.h2": "The built-in chart is still the first choice",
         "vgl.p6": "The dashboard already ships, among others, area, bar, line, funnel, histogram, Sankey, waterfall, pivot table and map charts. In our assessment, if the chart you want is on that list, the built-in one is simpler to maintain.",
         "vgl.p7": "The documentation points to Custom Viz for chart types or customizations beyond the built-in ones. In our reading, that comes up in three cases:",
         "vgl.l2": "<li>The type is not on the list. The documentation has examples of speedometer (gauge), radar, rings (sunburst) and tree charts, among others.</li><li>The chart combines layers, such as points with a moving average line on top.</li><li>You need to control something the built-in chart does not allow, such as a color that changes with the value or a calculation done inside the chart.</li>",
+        "vgl.p7b": "The documentation examples include those types and two more: the bullet chart, which compares the current value with the pace and the target, and the radial chart, where the radius of each slice changes with the value.",
+        "vgl.f2a": "A bullet chart with five regions: each row has a wide gray bar, a thin purple bar inside it and a dark tick, to compare the current value, the pace and the target.",
+        "vgl.f3a": "A speedometer (gauge) with a nearly full green arc and the value 82.6 in the center: the current average temperature as a proportion of the maximum.",
+        "vgl.f4a": "A radar chart with six weather axes (humidity, temperature, pressure, visibility, UV index and wind speed) and a purple polygon over them.",
+        "vgl.f5a": "A radial chart with seven colored slices, from Line 1 to Line 7, each with a different radius according to the item count.",
+        "vgl.f6a": "A rings chart (sunburst) with two levels: the outer ring, in three slices, shows the return status, and the inner one, in smaller slices, the ship mode.",
         "vgl.p8": "Heavy calculation stays in SQL. In the tree example, the documentation explains that Vega-Lite plots points at the coordinates it receives but does not calculate the position of each node: the query delivers the coordinates ready.",
+        "vgl.f7a": "A dinosaur phylogenetic tree: branches run from the center to points colored by group, such as Theropoda, Sauropoda and Ceratopsia.",
         "vgl.h3": "A short JSON draws sales by region",
         "vgl.p9": "The example uses Bricks, a fictional supermarket chain, with a dataset (the query that brings data into the dashboard) of two columns: <code>regiao</code> (region), as text, and <code>vendas</code> (sales), as a number. Bars already exist as a built-in chart; here, they only serve to show the structure of the JSON.",
         "vgl.p10": "In the dashboard, the path has four steps:",
@@ -85,7 +94,7 @@
         "vgl.desc": "Parece que el dashboard AI/BI solo dibuja los gráficos de su lista, pero Custom Viz acepta un JSON Vega-Lite: mira los pasos, las interacciones y los límites.",
         "post.vgl.d": "Parece que el dashboard AI/BI solo dibuja los gráficos de su lista, pero Custom Viz acepta un JSON Vega-Lite: mira los pasos, las interacciones y los límites.",
         "post.vgl.t": "Vega-Lite en Dashboards AI/BI: Más Allá de lo Predefinido",
-        "vgl.time": "6 min de lectura",
+        "vgl.time": "7 min de lectura",
         "vgl.src": "Fuentes oficiales",
         "vgl.p1": "La lista de gráficos del dashboard AI/BI va de la barra al Sankey, pero no tiene gráfico de radar, de velocímetro (gauge) ni de anillos (sunburst). Desde junio de 2026, Custom Viz, en Public Preview, cubre ese hueco: describes el gráfico en un JSON, un texto con campos y valores, y el dashboard lo dibuja con los datos de la consulta.",
         "vgl.p2": "El JSON sigue Vega-Lite, un lenguaje de gráficos. Abajo están qué es, cuándo vale cambiar un gráfico predefinido por él, un ejemplo con las ventas por región, las interacciones que vienen de fábrica y los límites.",
@@ -94,11 +103,20 @@
         "vgl.p4": "Un gráfico simple necesita tres piezas:",
         "vgl.l1": "<li><code>data</code>: de dónde vienen los datos.</li><li><code>mark</code>: la forma del gráfico, como barra, línea, punto o área.</li><li><code>encoding</code>: qué columna va a cada canal, como el eje x, el eje y o el color. Cada canal indica la columna (<code>field</code>) y su tipo (<code>type</code>): número (<code>quantitative</code>), categoría (<code>nominal</code>), categoría con orden (<code>ordinal</code>) o fecha (<code>temporal</code>).</li>",
         "vgl.p5": "Cuando el gráfico crece, entran otras piezas: <code>transform</code> hace cálculos antes de dibujar, como un filtro o una media móvil; <code>layer</code> pone un gráfico sobre otro; y <code>params</code> guarda selecciones y clics. Por debajo, el JSON se traduce a Vega, un lenguaje más detallado que el propio sitio deja para casos avanzados.",
+        "vgl.p5b": "El ejemplo de capas de la documentación muestra la idea: puntos de temperatura y, encima, la línea de la media móvil.",
+        "vgl.f1a": "Gráfico en capas: pequeños círculos azules con la temperatura máxima a lo largo de algunos días y, encima, una línea roja con la media móvil de 30 puntos.",
         "vgl.h2": "El gráfico predefinido sigue siendo la primera opción",
         "vgl.p6": "El dashboard ya trae, entre otros, gráficos de área, barras, líneas, embudo, histograma, Sankey, cascada, tabla dinámica y mapas. En nuestra evaluación, si el gráfico que quieres está en esa lista, el predefinido es más simple de mantener.",
         "vgl.p7": "La documentación indica Custom Viz para tipos de gráfico o personalizaciones más allá de los predefinidos. En nuestra lectura, eso aparece en tres casos:",
         "vgl.l2": "<li>El tipo no existe en la lista. La documentación trae ejemplos de velocímetro (gauge), radar, anillos (sunburst) y árbol, entre otros.</li><li>El gráfico combina capas, como puntos con una línea de media móvil encima.</li><li>Hace falta controlar algo que el predefinido no permite, como un color que cambia según el valor o un cálculo hecho dentro del gráfico.</li>",
+        "vgl.p7b": "Los ejemplos de la documentación incluyen esos tipos y dos más: el bullet, que compara el valor actual con el ritmo y la meta, y el radial, en el que el radio de cada porción cambia con el valor.",
+        "vgl.f2a": "Gráfico bullet con cinco regiones: en cada fila, una barra gris ancha, una barra morada fina por dentro y una marca oscura, para comparar el valor actual, el ritmo y la meta.",
+        "vgl.f3a": "Velocímetro (gauge) con un arco verde casi lleno y el valor 82,6 en el centro: la temperatura media actual en proporción a la máxima.",
+        "vgl.f4a": "Gráfico de radar con seis ejes de clima (humedad, temperatura, presión, visibilidad, índice UV y velocidad del viento) y un polígono morado sobre ellos.",
+        "vgl.f5a": "Gráfico radial con siete porciones de colores, de Line 1 a Line 7, cada una con un radio distinto según el conteo de ítems.",
+        "vgl.f6a": "Gráfico de anillos (sunburst) con dos niveles: el anillo exterior, en tres porciones, muestra el estado de la devolución, y el interior, en porciones más pequeñas, el modo de envío.",
         "vgl.p8": "El cálculo pesado queda en el SQL. En el ejemplo del árbol, la documentación explica que Vega-Lite dibuja los puntos en las coordenadas que recibe, pero no calcula la posición de cada nodo: la consulta ya entrega las coordenadas listas.",
+        "vgl.f7a": "Árbol filogenético de dinosaurios: las ramas salen del centro hasta puntos coloreados por grupo, como Theropoda, Sauropoda y Ceratopsia.",
         "vgl.h3": "Un JSON corto dibuja las ventas por región",
         "vgl.p9": "El ejemplo usa Bricks, una cadena de supermercados ficticia, con un dataset (la consulta que trae los datos al dashboard) de dos columnas: <code>regiao</code> (región), en texto, y <code>vendas</code> (ventas), en número. Las barras ya existen como gráfico predefinido; aquí solo sirven para mostrar la estructura del JSON.",
         "vgl.p10": "En el dashboard, el camino tiene cuatro pasos:",
@@ -173,7 +191,7 @@
             <img class="avatar" src="../../assets/img/editor-96.jpg" alt="" width="42" height="42">
             <div>
               <strong>Jean Martins</strong>
-              <span><time datetime="2026-12-21">21 dez 2026</time> · <span data-i18n="vgl.time">6 min de leitura</span></span>
+              <span><time datetime="2026-12-21">21 dez 2026</time> · <span data-i18n="vgl.time">7 min de leitura</span></span>
             </div>
           </div>
         </div>
@@ -195,6 +213,12 @@
 
           <p data-i18n="vgl.p5">Quando o gráfico cresce, entram outras peças: <code>transform</code> faz contas antes de desenhar, como um filtro ou uma média móvel; <code>layer</code> põe um gráfico sobre outro; e <code>params</code> guarda seleções e cliques. Por baixo, o JSON é traduzido para o Vega, uma linguagem mais detalhada, que o próprio site deixa para casos avançados.</p>
 
+          <p data-i18n="vgl.p5b">O exemplo de camadas da documentação mostra a ideia: pontos de temperatura e, por cima, a linha da média móvel.</p>
+
+          <figure>
+            <a href="https://docs.databricks.com/aws/en/images/dashboards/custom-vis.png"><img src="https://docs.databricks.com/aws/en/images/dashboards/custom-vis.png" alt="Gráfico em camadas: pequenos círculos azuis com a temperatura máxima ao longo de alguns dias e, por cima, uma linha vermelha com a média móvel de 30 pontos." width="874" height="583" loading="lazy" data-i18n-attr="alt:vgl.f1a"></a>
+          </figure>
+
           <h2 data-i18n="vgl.h2">O gráfico pronto continua sendo a primeira opção</h2>
 
           <p data-i18n="vgl.p6">O dashboard já traz prontos, entre outros, gráficos de área, barra, linha, funil, histograma, Sankey, cascata, tabela dinâmica e mapas. Na nossa avaliação, se o gráfico que você quer está nessa lista, o pronto é mais simples de manter.</p>
@@ -203,7 +227,33 @@
 
           <ul data-i18n="vgl.l2"><li>O tipo não existe na lista. A documentação traz exemplos de velocímetro (gauge), radar, anéis (sunburst) e árvore, entre outros.</li><li>O gráfico combina camadas, como pontos com uma linha de média móvel por cima.</li><li>É preciso controlar algo que o pronto não deixa, como uma cor que muda conforme o valor ou uma conta feita dentro do gráfico.</li></ul>
 
+          <p data-i18n="vgl.p7b">Os exemplos da documentação incluem esses tipos e mais dois: o bullet, que compara o valor atual com o ritmo e a meta, e o radial, em que o raio de cada fatia muda com o valor.</p>
+
+          <figure>
+            <a href="https://docs.databricks.com/aws/en/images/dashboards/bullet.png"><img src="https://docs.databricks.com/aws/en/images/dashboards/bullet.png" alt="Gráfico bullet com cinco regiões: em cada linha, uma barra cinza larga, uma barra roxa fina por dentro e um traço escuro, para comparar o valor atual, o ritmo e a meta." width="868" height="579" loading="lazy" data-i18n-attr="alt:vgl.f2a"></a>
+          </figure>
+
+          <figure>
+            <a href="https://docs.databricks.com/aws/en/images/dashboards/gauge.png"><img src="https://docs.databricks.com/aws/en/images/dashboards/gauge.png" alt="Velocímetro (gauge) com um arco verde quase cheio e o valor 82,6 no centro: a temperatura média atual em proporção à máxima." width="525" height="329" loading="lazy" data-i18n-attr="alt:vgl.f3a"></a>
+          </figure>
+
+          <figure>
+            <a href="https://docs.databricks.com/aws/en/images/dashboards/radar.png"><img src="https://docs.databricks.com/aws/en/images/dashboards/radar.png" alt="Gráfico de radar com seis eixos de clima (umidade, temperatura, pressão, visibilidade, índice UV e velocidade do vento) e um polígono roxo sobre eles." width="712" height="521" loading="lazy" data-i18n-attr="alt:vgl.f4a"></a>
+          </figure>
+
+          <figure>
+            <a href="https://docs.databricks.com/aws/en/images/dashboards/radial.png"><img src="https://docs.databricks.com/aws/en/images/dashboards/radial.png" alt="Gráfico radial com sete fatias coloridas, de Line 1 a Line 7, cada uma com um raio diferente, conforme a contagem de itens." width="745" height="492" loading="lazy" data-i18n-attr="alt:vgl.f5a"></a>
+          </figure>
+
+          <figure>
+            <a href="https://docs.databricks.com/aws/en/images/dashboards/sunburst.png"><img src="https://docs.databricks.com/aws/en/images/dashboards/sunburst.png" alt="Gráfico de anéis (sunburst) com dois níveis: o anel de fora, em três fatias, mostra a situação da devolução, e o de dentro, em fatias menores, o modo de envio." width="618" height="493" loading="lazy" data-i18n-attr="alt:vgl.f6a"></a>
+          </figure>
+
           <p data-i18n="vgl.p8">A conta pesada fica no SQL. No exemplo da árvore, a documentação explica que o Vega-Lite desenha os pontos nas coordenadas que recebe, mas não calcula a posição de cada nó: a consulta já entrega as coordenadas prontas.</p>
+
+          <figure>
+            <a href="https://docs.databricks.com/aws/en/images/dashboards/phylo-tree.png"><img src="https://docs.databricks.com/aws/en/images/dashboards/phylo-tree.png" alt="Árvore filogenética de dinossauros: ramos saem do centro até pontos coloridos por grupo, como Theropoda, Sauropoda e Ceratopsia." width="509" height="748" loading="lazy" data-i18n-attr="alt:vgl.f7a"></a>
+          </figure>
 
           <h2 data-i18n="vgl.h3">Um JSON curto desenha as vendas por região</h2>
 

@@ -605,7 +605,7 @@
       ],
       "situacao": "em revisão",
       "data_prevista": null,
-      "leitura_min": 6,
+      "leitura_min": 7,
       "bloqueado": false,
       "motivo_bloqueio": null
     }
