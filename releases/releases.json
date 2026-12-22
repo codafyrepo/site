@@ -2,35 +2,6 @@
   "proximo_numero": 24,
   "releases": [
     {
-      "numero": 4,
-      "slug": "pipeline-events-dataops-lakeflow",
-      "chave": "pev",
-      "previa": "posts/r4.html",
-      "titulo": {
-        "pt": "Pipeline Events: DataOps para Todos os Pipelines Lakeflow",
-        "en": "Pipeline Events: DataOps for All Lakeflow Pipelines",
-        "es": "Pipeline Events: DataOps para Todos los Pipelines Lakeflow"
-      },
-      "descricao": {
-        "pt": "Você abre o event log pipeline por pipeline, mas a tabela pipeline_events junta todos numa só, com 395 dias de histórico e dashboard pronto.",
-        "en": "You open the event log pipeline by pipeline, but the pipeline_events table brings them all into one, with 395 days of history and a ready-made dashboard.",
-        "es": "Abres el event log pipeline por pipeline, pero la tabla pipeline_events los junta todos en una sola, con 395 días de historial y un dashboard listo."
-      },
-      "categoria": "databricks",
-      "tags": [],
-      "capa": "cover--pipeline-events",
-      "idiomas": [
-        "pt",
-        "en",
-        "es"
-      ],
-      "situacao": "revisado",
-      "data_prevista": null,
-      "leitura_min": 6,
-      "bloqueado": false,
-      "motivo_bloqueio": null
-    },
-    {
       "numero": 5,
       "slug": "zerobus-ingest-mqtt",
       "chave": "zmq",

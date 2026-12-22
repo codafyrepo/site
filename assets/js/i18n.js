@@ -87,6 +87,8 @@
       'post.abac.d': 'In December 2026, views got their own ABAC policies on Databricks Runtime 19+. See the requirements, a test with a fictitious CPF and two points of attention.',
       'post.cat.t': 'Attributed Cost: How Much Each Query Spends on the SQL Warehouse',
       'post.cat.d': 'You see the SQL warehouse total, but not who spent it: the attributed_cost table splits the cost by query, user, dashboard and Genie space.',
+      'post.pev.t': 'Pipeline Events: DataOps for All Lakeflow Pipelines',
+      'post.pev.d': 'You open the event log pipeline by pipeline, but the pipeline_events table brings them all into one, with 395 days of history and a ready-made dashboard.',
 
       'art.crumbs': 'Breadcrumb',
       'art.h6': 'References',
@@ -178,6 +180,8 @@
       'post.abac.d': 'En diciembre de 2026, la vista ganó política ABAC propia en Databricks Runtime 19+. Mira los requisitos, una prueba con CPF ficticio y dos puntos de atención.',
       'post.cat.t': 'Costo Atribuido: Cuánto Gasta Cada Consulta en el SQL Warehouse',
       'post.cat.d': 'Ves el total del SQL warehouse, pero no quién gastó: la tabla attributed_cost divide el costo por consulta, usuario, dashboard y espacio de Genie.',
+      'post.pev.t': 'Pipeline Events: DataOps para Todos los Pipelines Lakeflow',
+      'post.pev.d': 'Abres el event log pipeline por pipeline, pero la tabla pipeline_events los junta todos en una sola, con 395 días de historial y un dashboard listo.',
 
       'art.crumbs': 'Ruta',
       'art.h6': 'Referencias',
