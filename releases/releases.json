@@ -461,14 +461,14 @@
       "chave": "pgs",
       "previa": "posts/r19.html",
       "titulo": {
-        "pt": "Pages do Unity Catalog: Uma Definição Oficial por Conceito",
-        "en": "Unity Catalog Pages: One Official Definition per Concept",
-        "es": "Pages de Unity Catalog: Una Definición Oficial por Concepto"
+        "pt": "Page, Wiki e Metric View: O Que Escrever em Cada Uma",
+        "en": "Page, Wiki and Metric View: What to Write in Each One",
+        "es": "Page, Wiki y Metric View: Qué Escribir en Cada Una"
       },
       "descricao": {
-        "pt": "A Page define um conceito que cruza várias tabelas, como a inadimplência, e o Genie One a cita. A wiki explica cada tabela, e a metric view faz a conta.",
-        "en": "The Page defines a concept spanning several tables, such as delinquency, and Genie One cites it. The wiki explains each table; the metric view does the math.",
-        "es": "La Page define un concepto que cruza varias tablas, como la morosidad, y Genie One la cita. La wiki explica cada tabla, y la metric view hace el cálculo."
+        "pt": "A Page define a inadimplência, a wiki explica cada tabela e a metric view faz as contas. Um exemplo preenchido mostra o que digitar em cada uma.",
+        "en": "The Page defines delinquency, the wiki explains each table and the metric view does the math. A filled-in example shows what to type in each one.",
+        "es": "La Page define la morosidad, la wiki explica cada tabla y la metric view hace los cálculos. Un ejemplo completo muestra qué escribir en cada una."
       },
       "categoria": "databricks",
       "tags": [
@@ -482,7 +482,7 @@
       ],
       "situacao": "em revisão",
       "data_prevista": null,
-      "leitura_min": 7,
+      "leitura_min": 10,
       "bloqueado": false,
       "motivo_bloqueio": null
     },
