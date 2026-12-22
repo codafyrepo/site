@@ -107,7 +107,9 @@
         "rel.r21.t": "Unity Ontology Curation: Domains, Review and Health",
         "rel.r21.d": "Letting Unity Ontology learn on its own is easy, but modeled knowledge beats learned knowledge: see who does the curation and how to build the domains.",
         "rel.r22.t": "AI/BI Dashboards: What to Test Before Adopting",
-        "rel.r22.d": "Moving a report to AI/BI looks like redrawing charts, but the default mode shows everything with the publisher’s permissions: see what to test first."
+        "rel.r22.d": "Moving a report to AI/BI looks like redrawing charts, but the default mode shows everything with the publisher’s permissions: see what to test first.",
+        "rel.r23.t": "Vega-Lite in AI/BI Dashboards: Beyond the Built-In Charts",
+        "rel.r23.d": "It looks like an AI/BI dashboard only draws the charts on its list, but Custom Viz takes a Vega-Lite JSON: see the steps, the interactions and the limits."
       },
       es: {
         "rel.title": "Vistas previas — CodaFy",
@@ -174,7 +176,9 @@
         "rel.r21.t": "Curaduría de Unity Ontology: Dominios, Revisión y Salud",
         "rel.r21.d": "Dejar que Unity Ontology aprenda sola es cómodo, pero el conocimiento modelado gana al aprendido: mira quién hace la curaduría y cómo armar los dominios.",
         "rel.r22.t": "Dashboards AI/BI: Qué Probar Antes de Adoptar",
-        "rel.r22.d": "Llevar un panel a AI/BI parece solo rehacer los gráficos, pero el modo por defecto lo muestra todo con los permisos de quien publicó: mira qué probar antes."
+        "rel.r22.d": "Llevar un panel a AI/BI parece solo rehacer los gráficos, pero el modo por defecto lo muestra todo con los permisos de quien publicó: mira qué probar antes.",
+        "rel.r23.t": "Vega-Lite en Dashboards AI/BI: Más Allá de lo Predefinido",
+        "rel.r23.d": "Parece que el dashboard AI/BI solo dibuja los gráficos de su lista, pero Custom Viz acepta un JSON Vega-Lite: mira los pasos, las interacciones y los límites."
       }
     };
   </script>
@@ -221,13 +225,13 @@
 
     <section class="wrap" style="padding-bottom:110px">
       <div class="blog-filter reveal" role="group" aria-label="Situação" data-i18n-attr="aria-label:rel.filtro">
-        <button class="chip" type="button" data-sit-filtro="todos" aria-pressed="true"><span data-i18n="rel.todos">Todos</span> <span class="rel-conta">19</span></button>
-        <button class="chip" type="button" data-sit-filtro="revisao" aria-pressed="false"><span data-i18n="rel.sit.revisao">Em revisão</span> <span class="rel-conta">11</span></button>
+        <button class="chip" type="button" data-sit-filtro="todos" aria-pressed="true"><span data-i18n="rel.todos">Todos</span> <span class="rel-conta">20</span></button>
+        <button class="chip" type="button" data-sit-filtro="revisao" aria-pressed="false"><span data-i18n="rel.sit.revisao">Em revisão</span> <span class="rel-conta">12</span></button>
         <button class="chip" type="button" data-sit-filtro="revisado" aria-pressed="false"><span data-i18n="rel.sit.revisado">Revisado</span> <span class="rel-conta">8</span></button>
         <button class="chip" type="button" data-sit-filtro="agendado" aria-pressed="false"><span data-i18n="rel.sit.agendado">Agendado</span> <span class="rel-conta">0</span></button>
       </div>
       <div class="blog-filter reveal rel-filtro-ass" role="group" aria-label="Assunto" data-i18n-attr="aria-label:rel.ass.filtro">
-        <button class="chip" type="button" data-ass-filtro="todos" aria-pressed="true"><span data-i18n="rel.ass.todos">Todos os assuntos</span> <span class="rel-conta">19</span></button>
+        <button class="chip" type="button" data-ass-filtro="todos" aria-pressed="true"><span data-i18n="rel.ass.todos">Todos os assuntos</span> <span class="rel-conta">20</span></button>
         <button class="chip" type="button" data-ass-filtro="governanca" aria-pressed="false">Data Governance <span class="rel-conta">7</span></button>
         <button class="chip" type="button" data-ass-filtro="ia" aria-pressed="false">Artificial Intelligence <span class="rel-conta">8</span></button>
       </div>
@@ -502,6 +506,20 @@
               <button class="btn btn-sm btn-ghost" type="button" data-pedido="publique a R22 amanhã às 9h" data-i18n="rel.copiar">Copiar pedido</button>
               <span class="rel-copiado" role="status" data-i18n="rel.copiado" hidden>Copiado</span>
               <span class="rel-falhou" role="status" hidden><span data-i18n="rel.falhou">Não deu para copiar. Copie à mão:</span> <code>publique a R22 amanhã às 9h</code></span>
+            </div>
+          </div>
+        </article>
+        <article class="post-card reveal rel-card" data-cat="databricks" data-sit="revisao" data-release="R23">
+          <div class="cover cover--vega-lite" aria-hidden="true"></div>
+          <div class="body">
+            <div class="rel-tags"><span class="rel-num">R23</span><span class="rel-sit is-revisao" data-i18n="rel.sit.revisao">Em revisão</span></div>
+            <div class="post-meta"><span data-i18n="rel.semdata">Sem data prevista</span><span class="sep"></span>6 min<span class="sep"></span>Databricks</div>
+            <h3><a class="rel-abrir" href="r23.html" data-i18n="rel.r23.t">Vega-Lite nos Dashboards AI/BI: Além dos Gráficos Prontos</a></h3>
+            <p data-i18n="rel.r23.d">Parece que o dashboard AI/BI só desenha os gráficos da lista, mas o Custom Viz aceita um JSON Vega-Lite: veja o passo a passo, as interações e os limites.</p>
+            <div class="rel-acoes">
+              <button class="btn btn-sm btn-ghost" type="button" data-pedido="publique a R23 amanhã às 9h" data-i18n="rel.copiar">Copiar pedido</button>
+              <span class="rel-copiado" role="status" data-i18n="rel.copiado" hidden>Copiado</span>
+              <span class="rel-falhou" role="status" hidden><span data-i18n="rel.falhou">Não deu para copiar. Copie à mão:</span> <code>publique a R23 amanhã às 9h</code></span>
             </div>
           </div>
         </article>

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-previa>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <style>
+    .previa-faixa { display: flex; flex-wrap: wrap; gap: 4px 12px; width: fit-content; max-width: 100%; margin: 0 0 22px; border-color: var(--pink); color: var(--ink-2); }
+    .previa-faixa a { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; }
+  </style>
+  <!-- prévia: fim -->
+  <title data-i18n="vgl.title">Vega-Lite nos Dashboards AI/BI: Além dos Gráficos Prontos — CodaFy</title>
+  <meta name="description" content="Parece que o dashboard AI/BI só desenha os gráficos da lista, mas o Custom Viz aceita um JSON Vega-Lite: veja o passo a passo, as interações e os limites." data-i18n-attr="content:vgl.desc">
+  <meta name="author" content="Jean Martins">
+  <meta name="theme-color" content="#F3F2F5">
+  <link rel="icon" href="../../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script>
+    // Textos deste post em inglês e espanhol (o português fica no HTML). Ver assets/js/i18n.js.
+    window.CODAFY_I18N = {
+      en: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Preview R23, not published",
+        "previa.lista": "All previews",
+        "post.vgl.t": "Vega-Lite in AI/BI Dashboards: Beyond the Built-In Charts",
+        // prévia: fim
+        "vgl.title": "Vega-Lite in AI/BI Dashboards: Beyond the Built-In Charts — CodaFy",
+        "vgl.desc": "It looks like an AI/BI dashboard only draws the charts on its list, but Custom Viz takes a Vega-Lite JSON: see the steps, the interactions and the limits.",
+        "post.vgl.d": "It looks like an AI/BI dashboard only draws the charts on its list, but Custom Viz takes a Vega-Lite JSON: see the steps, the interactions and the limits.",
+        "post.vgl.t": "Vega-Lite in AI/BI Dashboards: Beyond the Built-In Charts",
+        "vgl.time": "6 min read",
+        "vgl.src": "Official sources",
+        "vgl.p1": "The AI/BI dashboard chart list goes from bar to Sankey, but it has no radar, speedometer (gauge) or rings (sunburst) chart. Since June 2026, Custom Viz, in Public Preview, fills that gap: you describe the chart in a JSON, a text made of fields and values, and the dashboard draws it with the query’s data.",
+        "vgl.p2": "The JSON follows Vega-Lite, a chart language. Below are what it is, when it is worth swapping a built-in chart for it, an example with sales by region, the interactions that come out of the box and the limits.",
+        "vgl.h1": "Vega-Lite describes the chart instead of drawing it",
+        "vgl.p3": "In Vega-Lite, you say what you want to see, not how to draw each stroke. The official site defines it as a high-level grammar of interactive graphics. The project is maintained by alumni and members of the University of Washington Interactive Data Lab, with contributors from the community.",
+        "vgl.p4": "A simple chart needs three pieces:",
+        "vgl.l1": "<li><code>data</code>: where the data comes from.</li><li><code>mark</code>: the shape of the chart, such as bar, line, point or area.</li><li><code>encoding</code>: which column goes to each channel, such as the x axis, the y axis or the color. Each channel names the column (<code>field</code>) and its type (<code>type</code>): number (<code>quantitative</code>), category (<code>nominal</code>), ordered category (<code>ordinal</code>) or date (<code>temporal</code>).</li>",
+        "vgl.p5": "As the chart grows, other pieces come in: <code>transform</code> does calculations before drawing, such as a filter or a moving average; <code>layer</code> puts one chart on top of another; and <code>params</code> holds selections and clicks. Under the hood, the JSON is translated into Vega, a more detailed language that the site itself leaves for advanced cases.",
+        "vgl.h2": "The built-in chart is still the first choice",
+        "vgl.p6": "The dashboard already ships, among others, area, bar, line, funnel, histogram, Sankey, waterfall, pivot table and map charts. In our assessment, if the chart you want is on that list, the built-in one is simpler to maintain.",
+        "vgl.p7": "The documentation points to Custom Viz for chart types or customizations beyond the built-in ones. In our reading, that comes up in three cases:",
+        "vgl.l2": "<li>The type is not on the list. The documentation has examples of speedometer (gauge), radar, rings (sunburst) and tree charts, among others.</li><li>The chart combines layers, such as points with a moving average line on top.</li><li>You need to control something the built-in chart does not allow, such as a color that changes with the value or a calculation done inside the chart.</li>",
+        "vgl.p8": "Heavy calculation stays in SQL. In the tree example, the documentation explains that Vega-Lite plots points at the coordinates it receives but does not calculate the position of each node: the query delivers the coordinates ready.",
+        "vgl.h3": "A short JSON draws sales by region",
+        "vgl.p9": "The example uses Bricks, a fictional supermarket chain, with a dataset (the query that brings data into the dashboard) of two columns: <code>regiao</code> (region), as text, and <code>vendas</code> (sales), as a number. Bars already exist as a built-in chart; here, they only serve to show the structure of the JSON.",
+        "vgl.p10": "In the dashboard, the path has four steps:",
+        "vgl.l3": "<li>Select the dataset.</li><li>In the chart configuration pane, under the <strong>Advanced</strong> section, select <strong>Custom Viz</strong>.</li><li>In <strong>Fields</strong>, add the fields and give each one a unique <strong>Name</strong>: here, <code>regiao</code> and <code>vendas</code>.</li><li>Paste the JSON below into the <strong>Vega-Lite specification</strong> editor.</li>",
+        "vgl.p11": "<code>data</code> points to <code>databricks_query</code>, the name that links the JSON to the dataset’s data. Each <code>field</code> uses the name given in Fields, not the original column name.",
+        "vgl.p12": "<code>width</code> and <code>height</code> set to <code>container</code>, plus <code>autosize</code> of type <code>fit</code>, make the chart fill its frame; without them, the axis may be clipped. <code>\"sort\": \"-x\"</code> orders the regions from highest to lowest sales, and <code>\"tooltip\": true</code> turns on the box with the values that appears when you hover the mouse (the tooltip).",
+        "vgl.h4": "What you should see",
+        "vgl.p13": "According to the documentation, this is the expected result:",
+        "vgl.l4": "<li>Horizontal bars, one per region, from highest to lowest sales, filling the chart frame.</li><li>When you hover over a bar, the tooltip with its values.</li><li>When you click a bar, the other charts on the same dataset show only that region, because the chart has a single view and <code>regiao</code> is not aggregated.</li>",
+        "vgl.h5": "The chart already filters the dashboard and follows the theme",
+        "vgl.p14": "Without a single extra line in the JSON, the chart responds to clicks. Clicking a mark applies a cross-filter: the other widgets (the dashboard blocks, such as charts and tables) that use the same dataset show only what was clicked. The selection highlights the chosen mark and dims the others.",
+        "vgl.p15": "With a right-click, the <strong>Drill to</strong> option opens another dashboard page already filtered by the clicked mark. If the JSON already has its own clicks, turn off the <strong>Turn on default cross-filter</strong> option, and the dashboard draws the chart as written.",
+        "vgl.p16": "Cross-filtering reached Vega-Lite charts in July 2026: the selection appears in the filter bar and is kept in the URL and in shared links.",
+        "vgl.p17": "Also since July 2026, the chart inherits the dashboard theme, in light and dark mode: the fonts, the grid color and the transparent background. Whatever is in the JSON’s <code>config</code> block wins over the theme.",
+        "vgl.h6": "Treemap, range selection and external images are left out",
+        "vgl.p18": "The documentation lists these limits:",
+        "vgl.l5": "<li>There is no treemap, the chart of rectangles proportional to the value: Vega-Lite itself does not have this type.</li><li>Cross-filtering only accepts point selection, a click on a mark. A parameter with range selection (<code>interval</code>, the one made by dragging the mouse) shows the warning <strong>Interval cross-filter not supported</strong> and does not filter.</li><li>The automatic filter only applies to single-view charts, with one <code>mark</code> at the top and no layers or combined charts. For the others, the JSON must declare the selection with the reserved name <code>databricks_mark_selection</code>; <strong>Drill to</strong> also works with layers.</li><li>Each chart accepts one cross-filter parameter: if the JSON declares two, only the first one filters.</li><li>Images inside the chart only go in embedded in the JSON itself, as base64 text (<code>data:</code>), up to 37 KB and in PNG, JPEG or WebP. External addresses (<code>https:</code> or <code>http:</code>), SVG and images coming from a column or an expression do not work.</li>",
+        "vgl.p19": "Public Preview, at Databricks, means the feature is available to all customers and can go to production, with a stable interface, an SLA (a service level commitment) and support. AI/BI releases roll out in stages: an account may take a week or more to receive each one.",
+        "vgl.h7": "Points of attention",
+        "vgl.l6": "<li><strong>Someone has to maintain the JSON.</strong> This is our assessment, not the documentation’s: whoever does not know Vega-Lite cannot adjust the chart. Before swapping a built-in chart, decide who will look after it.</li><li><strong>The tooltip does not come on its own.</strong> The default behavior does not add a tooltip: without <code>\"tooltip\": true</code> on the mark or a <code>tooltip</code> in the <code>encoding</code>, hovering does not show the values.</li><li><strong>Aggregated measures do not filter.</strong> Fields such as <code>SUM(...)</code> or <code>AVG(...)</code> appear in the chart but stay out of the cross-filter; if every field is aggregated, a click filters nothing.</li>",
+        "vgl.tl1": "Custom Viz, in Public Preview since June 2026, draws in an AI/BI dashboard a chart described in Vega-Lite JSON, with the data from a dataset.",
+        "vgl.tl2": "In single-view charts, a click already filters the other widgets on the same dataset; since July 2026, the selection goes to the filter bar, and the chart follows the light or dark theme.",
+        "vgl.tl3": "There is no treemap, cross-filtering only accepts point selection, and images only go in embedded in the JSON, up to 37 KB.",
+        "vgl.ref6": "Vega-Lite: official site",
+        "vgl.ref7": "Vega-Lite: documentation"
+      },
+      es: {
+        // prévia: início · gerado por _scripts/gerar-releases.py
+        "previa.faixa": "Vista previa R23, no publicado",
+        "previa.lista": "Todas las vistas previas",
+        "post.vgl.t": "Vega-Lite en Dashboards AI/BI: Más Allá de lo Predefinido",
+        // prévia: fim
+        "vgl.title": "Vega-Lite en Dashboards AI/BI: Más Allá de lo Predefinido — CodaFy",
+        "vgl.desc": "Parece que el dashboard AI/BI solo dibuja los gráficos de su lista, pero Custom Viz acepta un JSON Vega-Lite: mira los pasos, las interacciones y los límites.",
+        "post.vgl.d": "Parece que el dashboard AI/BI solo dibuja los gráficos de su lista, pero Custom Viz acepta un JSON Vega-Lite: mira los pasos, las interacciones y los límites.",
+        "post.vgl.t": "Vega-Lite en Dashboards AI/BI: Más Allá de lo Predefinido",
+        "vgl.time": "6 min de lectura",
+        "vgl.src": "Fuentes oficiales",
+        "vgl.p1": "La lista de gráficos del dashboard AI/BI va de la barra al Sankey, pero no tiene gráfico de radar, de velocímetro (gauge) ni de anillos (sunburst). Desde junio de 2026, Custom Viz, en Public Preview, cubre ese hueco: describes el gráfico en un JSON, un texto con campos y valores, y el dashboard lo dibuja con los datos de la consulta.",
+        "vgl.p2": "El JSON sigue Vega-Lite, un lenguaje de gráficos. Abajo están qué es, cuándo vale cambiar un gráfico predefinido por él, un ejemplo con las ventas por región, las interacciones que vienen de fábrica y los límites.",
+        "vgl.h1": "Vega-Lite describe el gráfico en lugar de dibujarlo",
+        "vgl.p3": "En Vega-Lite, dices lo que quieres ver, y no cómo dibujar cada trazo. El sitio oficial lo define como una gramática de alto nivel para gráficos interactivos. El proyecto lo mantienen exalumnos y miembros del Interactive Data Lab de la Universidad de Washington, con colaboradores de la comunidad.",
+        "vgl.p4": "Un gráfico simple necesita tres piezas:",
+        "vgl.l1": "<li><code>data</code>: de dónde vienen los datos.</li><li><code>mark</code>: la forma del gráfico, como barra, línea, punto o área.</li><li><code>encoding</code>: qué columna va a cada canal, como el eje x, el eje y o el color. Cada canal indica la columna (<code>field</code>) y su tipo (<code>type</code>): número (<code>quantitative</code>), categoría (<code>nominal</code>), categoría con orden (<code>ordinal</code>) o fecha (<code>temporal</code>).</li>",
+        "vgl.p5": "Cuando el gráfico crece, entran otras piezas: <code>transform</code> hace cálculos antes de dibujar, como un filtro o una media móvil; <code>layer</code> pone un gráfico sobre otro; y <code>params</code> guarda selecciones y clics. Por debajo, el JSON se traduce a Vega, un lenguaje más detallado que el propio sitio deja para casos avanzados.",
+        "vgl.h2": "El gráfico predefinido sigue siendo la primera opción",
+        "vgl.p6": "El dashboard ya trae, entre otros, gráficos de área, barras, líneas, embudo, histograma, Sankey, cascada, tabla dinámica y mapas. En nuestra evaluación, si el gráfico que quieres está en esa lista, el predefinido es más simple de mantener.",
+        "vgl.p7": "La documentación indica Custom Viz para tipos de gráfico o personalizaciones más allá de los predefinidos. En nuestra lectura, eso aparece en tres casos:",
+        "vgl.l2": "<li>El tipo no existe en la lista. La documentación trae ejemplos de velocímetro (gauge), radar, anillos (sunburst) y árbol, entre otros.</li><li>El gráfico combina capas, como puntos con una línea de media móvil encima.</li><li>Hace falta controlar algo que el predefinido no permite, como un color que cambia según el valor o un cálculo hecho dentro del gráfico.</li>",
+        "vgl.p8": "El cálculo pesado queda en el SQL. En el ejemplo del árbol, la documentación explica que Vega-Lite dibuja los puntos en las coordenadas que recibe, pero no calcula la posición de cada nodo: la consulta ya entrega las coordenadas listas.",
+        "vgl.h3": "Un JSON corto dibuja las ventas por región",
+        "vgl.p9": "El ejemplo usa Bricks, una cadena de supermercados ficticia, con un dataset (la consulta que trae los datos al dashboard) de dos columnas: <code>regiao</code> (región), en texto, y <code>vendas</code> (ventas), en número. Las barras ya existen como gráfico predefinido; aquí solo sirven para mostrar la estructura del JSON.",
+        "vgl.p10": "En el dashboard, el camino tiene cuatro pasos:",
+        "vgl.l3": "<li>Elige el dataset.</li><li>En el panel de configuración del gráfico, en la sección <strong>Advanced</strong>, elige <strong>Custom Viz</strong>.</li><li>En <strong>Fields</strong>, agrega los campos y dale a cada uno un nombre único (<strong>Name</strong>): aquí, <code>regiao</code> y <code>vendas</code>.</li><li>Pega el JSON de abajo en el editor <strong>Vega-Lite specification</strong>.</li>",
+        "vgl.p11": "<code>data</code> apunta a <code>databricks_query</code>, el nombre que une el JSON con los datos del dataset. Cada <code>field</code> usa el nombre dado en Fields, no el nombre original de la columna.",
+        "vgl.p12": "<code>width</code> y <code>height</code> con <code>container</code>, más el <code>autosize</code> de tipo <code>fit</code>, hacen que el gráfico ocupe su recuadro; sin eso, el eje puede quedar cortado. <code>\"sort\": \"-x\"</code> ordena las regiones de mayor a menor venta, y <code>\"tooltip\": true</code> activa el cuadro con los valores que aparece al pasar el cursor (el tooltip).",
+        "vgl.h4": "Lo que debes ver",
+        "vgl.p13": "Según la documentación, este es el resultado esperado:",
+        "vgl.l4": "<li>Barras horizontales, una por región, de mayor a menor venta, ocupando el recuadro del gráfico.</li><li>Al pasar el cursor sobre una barra, el tooltip con sus valores.</li><li>Al hacer clic en una barra, los otros gráficos del mismo dataset muestran solo esa región, porque el gráfico tiene una sola vista y <code>regiao</code> no está agregada.</li>",
+        "vgl.h5": "El gráfico ya filtra el dashboard y sigue el tema",
+        "vgl.p14": "Sin una línea más en el JSON, el gráfico responde a los clics. Hacer clic en una marca aplica un filtro cruzado (cross-filter): los otros widgets (los bloques del dashboard, como gráficos y tablas) que usan el mismo dataset muestran solo lo seleccionado. La selección resalta la marca elegida y atenúa las demás.",
+        "vgl.p15": "Con el botón derecho, la opción <strong>Drill to</strong> abre otra página del dashboard ya filtrada por la marca elegida. Si el JSON ya tiene clics propios, desactiva la opción <strong>Turn on default cross-filter</strong>, y el dashboard dibuja el gráfico tal como fue escrito.",
+        "vgl.p16": "El filtro cruzado llegó a los gráficos Vega-Lite en julio de 2026: la selección aparece en la barra de filtros y queda guardada en la URL y en los enlaces compartidos.",
+        "vgl.p17": "También desde julio de 2026, el gráfico hereda el tema del dashboard, en modo claro y oscuro: las fuentes, el color de la cuadrícula y el fondo transparente. Lo que esté en el bloque <code>config</code> del JSON gana sobre el tema.",
+        "vgl.h6": "Treemap, selección por rango e imágenes externas quedan fuera",
+        "vgl.p18": "La documentación enumera estos límites:",
+        "vgl.l5": "<li>No hay treemap, el gráfico de rectángulos proporcionales al valor: el propio Vega-Lite no tiene ese tipo.</li><li>El filtro cruzado solo acepta selección de punto, el clic en una marca. Un parámetro con selección por rango (<code>interval</code>, la que se hace arrastrando el cursor) muestra el aviso <strong>Interval cross-filter not supported</strong> y no filtra.</li><li>El filtro automático solo vale para gráficos de una sola vista, con un <code>mark</code> en la raíz, sin capas ni gráficos combinados. En los demás, el JSON debe declarar la selección con el nombre reservado <code>databricks_mark_selection</code>; <strong>Drill to</strong> funciona también con capas.</li><li>Cada gráfico acepta un parámetro de filtro cruzado: si el JSON declara dos, solo el primero filtra.</li><li>Las imágenes dentro del gráfico solo entran incrustadas en el propio JSON, como texto en base64 (<code>data:</code>), de hasta 37 KB y en PNG, JPEG o WebP. Las direcciones externas (<code>https:</code> o <code>http:</code>), el SVG y las imágenes que vienen de una columna o de una expresión no funcionan.</li>",
+        "vgl.p19": "Public Preview, en Databricks, significa que la función está disponible para todos los clientes y puede ir a producción, con interfaz estable, SLA (un compromiso de nivel de servicio) y soporte. Las novedades de AI/BI llegan por etapas: una cuenta puede tardar una semana o más en recibir cada una.",
+        "vgl.h7": "Puntos de atención",
+        "vgl.l6": "<li><strong>Alguien tiene que mantener el JSON.</strong> Esta es una evaluación nuestra, no de la documentación: quien no conoce Vega-Lite no puede ajustar el gráfico. Antes de cambiar un gráfico predefinido, define quién lo va a cuidar.</li><li><strong>El tooltip no viene solo.</strong> El comportamiento por defecto no crea tooltip: sin <code>\"tooltip\": true</code> en la marca o un <code>tooltip</code> en el <code>encoding</code>, pasar el cursor no muestra los valores.</li><li><strong>La medida agregada no filtra.</strong> Campos como <code>SUM(...)</code> o <code>AVG(...)</code> aparecen en el gráfico, pero quedan fuera del filtro cruzado; si todos los campos están agregados, el clic no filtra nada.</li>",
+        "vgl.tl1": "Custom Viz, en Public Preview desde junio de 2026, dibuja en el dashboard AI/BI un gráfico descrito en JSON de Vega-Lite, con los datos de un dataset.",
+        "vgl.tl2": "En gráficos de una sola vista, el clic ya filtra los otros widgets del mismo dataset; desde julio de 2026, la selección va a la barra de filtros, y el gráfico sigue el tema claro u oscuro.",
+        "vgl.tl3": "No hay treemap, el filtro cruzado solo acepta selección de punto, y las imágenes solo entran incrustadas en el JSON, de hasta 37 KB.",
+        "vgl.ref6": "Vega-Lite: sitio oficial",
+        "vgl.ref7": "Vega-Lite: documentación"
+      }
+    };
+  </script>
+  <script src="../../assets/js/theme.js"></script>
+  <script src="../../assets/js/i18n.js"></script>
+</head>
+<body>
+
+  <header class="site-header" data-header>
+    <div class="header-inner">
+      <nav class="nav" id="site-nav" aria-label="Principal" data-i18n-attr="aria-label:ui.nav">
+        <a href="../../index.html" data-i18n="nav.home">Home</a>
+        <a href="../../sobre.html" data-i18n="nav.about">Sobre</a>
+        <a href="../../blog.html" aria-current="page">Blog</a>
+      </nav>
+      <div class="header-tools">
+        <button class="theme-btn" type="button" aria-pressed="false" aria-label="Modo escuro" title="Modo escuro" data-theme-toggle data-i18n-attr="aria-label:ui.theme;title:ui.theme">
+          <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a7 7 0 0 0 9.7 9.7Z"/></svg>
+          <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5L7 7M17 17l1.5 1.5M5.5 18.5L7 17M17 7l1.5-1.5"/></svg>
+        </button>
+        <div class="lang" data-lang-menu>
+          <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: Português">
+            <img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20" data-lang-flag>
+            <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+          </button>
+          <ul class="lang-list" id="lang-list" role="menu" hidden>
+            <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt" lang="pt-BR"><img class="flag" src="../../assets/img/flags/br.svg" alt="" width="20" height="20">Português</button></li>
+            <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en"><img class="flag" src="../../assets/img/flags/us.svg" alt="" width="20" height="20">English</button></li>
+            <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-lang="es" lang="es"><img class="flag" src="../../assets/img/flags/es.svg" alt="" width="20" height="20">Español</button></li>
+          </ul>
+        </div>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <article>
+      <header class="article-head">
+        <div class="wrap">
+          <!-- prévia: início · gerado por _scripts/gerar-releases.py -->
+          <p class="notice previa-faixa" role="note"><span data-i18n="previa.faixa">Prévia R23, não publicado</span><a href="index.html" data-i18n="previa.lista">Todas as prévias</a></p>
+          <!-- prévia: fim -->
+          <nav class="crumbs reveal" aria-label="Trilha" data-i18n-attr="aria-label:art.crumbs"><a href="../../blog.html">← Blog</a></nav>
+          <h1 class="reveal" data-i18n="post.vgl.t">Vega-Lite nos Dashboards AI/BI: Além dos Gráficos Prontos</h1>
+          <div class="byline reveal">
+            <img class="avatar" src="../../assets/img/editor-96.jpg" alt="" width="42" height="42">
+            <div>
+              <strong>Jean Martins</strong>
+              <span><time datetime="2026-12-21">21 dez 2026</time> · <span data-i18n="vgl.time">6 min de leitura</span></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="wrap prose-wrap">
+        <div class="prose">
+          <p data-i18n="vgl.p1">A lista de gráficos do dashboard AI/BI vai da barra ao Sankey, mas não tem gráfico de radar, de velocímetro (gauge) nem de anéis (sunburst). Desde junho de 2026, o Custom Viz, em Public Preview, cobre essa falta: você descreve o gráfico num JSON, um texto com campos e valores, e o dashboard o desenha com os dados da consulta.</p>
+
+          <p data-i18n="vgl.p2">O JSON segue o Vega-Lite, uma linguagem de gráficos. Abaixo estão o que ela é, quando vale trocar um gráfico pronto por ela, um exemplo com as vendas por região, as interações que vêm de fábrica e os limites.</p>
+
+          <h2 data-i18n="vgl.h1">O Vega-Lite descreve o gráfico em vez de desenhá-lo</h2>
+
+          <p data-i18n="vgl.p3">No Vega-Lite, você diz o que quer ver, e não como desenhar cada traço. O site oficial o define como uma gramática de alto nível para gráficos interativos. O projeto é mantido por ex-alunos e membros do Interactive Data Lab, da Universidade de Washington, com colaboradores da comunidade.</p>
+
+          <p data-i18n="vgl.p4">Um gráfico simples precisa de três peças:</p>
+
+          <ul data-i18n="vgl.l1"><li><code>data</code>: de onde vêm os dados.</li><li><code>mark</code>: a forma do gráfico, como barra, linha, ponto ou área.</li><li><code>encoding</code>: qual coluna vai para cada canal, como o eixo x, o eixo y ou a cor. Cada canal diz a coluna (<code>field</code>) e o tipo dela (<code>type</code>): número (<code>quantitative</code>), categoria (<code>nominal</code>), categoria com ordem (<code>ordinal</code>) ou data (<code>temporal</code>).</li></ul>
+
+          <p data-i18n="vgl.p5">Quando o gráfico cresce, entram outras peças: <code>transform</code> faz contas antes de desenhar, como um filtro ou uma média móvel; <code>layer</code> põe um gráfico sobre outro; e <code>params</code> guarda seleções e cliques. Por baixo, o JSON é traduzido para o Vega, uma linguagem mais detalhada, que o próprio site deixa para casos avançados.</p>
+
+          <h2 data-i18n="vgl.h2">O gráfico pronto continua sendo a primeira opção</h2>
+
+          <p data-i18n="vgl.p6">O dashboard já traz prontos, entre outros, gráficos de área, barra, linha, funil, histograma, Sankey, cascata, tabela dinâmica e mapas. Na nossa avaliação, se o gráfico que você quer está nessa lista, o pronto é mais simples de manter.</p>
+
+          <p data-i18n="vgl.p7">A documentação indica o Custom Viz para tipos de gráfico ou personalizações além dos prontos. Na nossa leitura, isso aparece em três casos:</p>
+
+          <ul data-i18n="vgl.l2"><li>O tipo não existe na lista. A documentação traz exemplos de velocímetro (gauge), radar, anéis (sunburst) e árvore, entre outros.</li><li>O gráfico combina camadas, como pontos com uma linha de média móvel por cima.</li><li>É preciso controlar algo que o pronto não deixa, como uma cor que muda conforme o valor ou uma conta feita dentro do gráfico.</li></ul>
+
+          <p data-i18n="vgl.p8">A conta pesada fica no SQL. No exemplo da árvore, a documentação explica que o Vega-Lite desenha os pontos nas coordenadas que recebe, mas não calcula a posição de cada nó: a consulta já entrega as coordenadas prontas.</p>
+
+          <h2 data-i18n="vgl.h3">Um JSON curto desenha as vendas por região</h2>
+
+          <p data-i18n="vgl.p9">O exemplo usa a Bricks, rede de supermercados fictícia, com um dataset (a consulta que traz os dados para o dashboard) de duas colunas: <code>regiao</code>, em texto, e <code>vendas</code>, em número. Barras já existem prontas; aqui, elas servem só para mostrar a estrutura do JSON.</p>
+
+          <p data-i18n="vgl.p10">No dashboard, o caminho tem quatro passos:</p>
+
+          <ol data-i18n="vgl.l3"><li>Escolha o dataset.</li><li>No painel de configuração do gráfico, na seção <strong>Advanced</strong>, escolha <strong>Custom Viz</strong>.</li><li>Em <strong>Fields</strong>, adicione os campos e dê a cada um um nome único (<strong>Name</strong>): aqui, <code>regiao</code> e <code>vendas</code>.</li><li>Cole o JSON abaixo no editor <strong>Vega-Lite specification</strong>.</li></ol>
+
+          <div class="code-label"><span>JSON</span><span>Vega-Lite</span></div>
+<pre><code>{
+  <span class="tok-k">"$schema"</span>: <span class="tok-s">"https://vega.github.io/schema/vega-lite/v6.json"</span>,
+  <span class="tok-k">"data"</span>: { <span class="tok-k">"name"</span>: <span class="tok-s">"databricks_query"</span> },
+  <span class="tok-k">"width"</span>: <span class="tok-s">"container"</span>,
+  <span class="tok-k">"height"</span>: <span class="tok-s">"container"</span>,
+  <span class="tok-k">"config"</span>: { <span class="tok-k">"autosize"</span>: { <span class="tok-k">"type"</span>: <span class="tok-s">"fit"</span>, <span class="tok-k">"contains"</span>: <span class="tok-s">"padding"</span> } },
+  <span class="tok-k">"mark"</span>: { <span class="tok-k">"type"</span>: <span class="tok-s">"bar"</span>, <span class="tok-k">"tooltip"</span>: <span class="tok-f">true</span> },
+  <span class="tok-k">"encoding"</span>: {
+    <span class="tok-k">"y"</span>: { <span class="tok-k">"field"</span>: <span class="tok-s">"regiao"</span>, <span class="tok-k">"type"</span>: <span class="tok-s">"nominal"</span>, <span class="tok-k">"sort"</span>: <span class="tok-s">"-x"</span> },
+    <span class="tok-k">"x"</span>: { <span class="tok-k">"field"</span>: <span class="tok-s">"vendas"</span>, <span class="tok-k">"type"</span>: <span class="tok-s">"quantitative"</span> }
+  }
+}</code></pre>
+
+          <p data-i18n="vgl.p11">O <code>data</code> aponta para <code>databricks_query</code>, o nome que liga o JSON aos dados do dataset. Cada <code>field</code> usa o nome dado em Fields, não o nome original da coluna.</p>
+
+          <p data-i18n="vgl.p12"><code>width</code> e <code>height</code> com <code>container</code>, mais o <code>autosize</code> do tipo <code>fit</code>, fazem o gráfico ocupar o quadro; sem isso, o eixo pode ficar cortado. <code>"sort": "-x"</code> põe as regiões da maior para a menor venda, e <code>"tooltip": true</code> liga a caixa com os valores que aparece ao passar o mouse (o tooltip).</p>
+
+          <h2 data-i18n="vgl.h4">O que você deve ver</h2>
+
+          <p data-i18n="vgl.p13">Pela documentação, este é o resultado esperado:</p>
+
+          <ol data-i18n="vgl.l4"><li>Barras horizontais, uma por região, da maior para a menor venda, ocupando o quadro do gráfico.</li><li>Ao passar o mouse numa barra, o tooltip com os valores dela.</li><li>Ao clicar numa barra, os outros gráficos do mesmo dataset passam a mostrar só aquela região, porque o gráfico tem uma vista só e <code>regiao</code> não é agregada.</li></ol>
+
+          <h2 data-i18n="vgl.h5">O gráfico já filtra o dashboard e segue o tema</h2>
+
+          <p data-i18n="vgl.p14">Sem nenhuma linha a mais no JSON, o gráfico responde a cliques. Clicar numa marca aplica um filtro cruzado (cross-filter): os outros widgets (os blocos do dashboard, como gráficos e tabelas) que usam o mesmo dataset mostram só o que foi clicado. A seleção destaca a marca escolhida e esmaece as outras.</p>
+
+          <p data-i18n="vgl.p15">Com o botão direito, a opção <strong>Drill to</strong> abre outra página do dashboard já filtrada pela marca clicada. Se o JSON já tem cliques próprios, desligue a opção <strong>Turn on default cross-filter</strong>, e o dashboard desenha o gráfico como ele foi escrito.</p>
+
+          <p data-i18n="vgl.p16">O filtro cruzado chegou aos gráficos Vega-Lite em julho de 2026: a seleção aparece na barra de filtros e fica guardada na URL e nos links compartilhados.</p>
+
+          <p data-i18n="vgl.p17">Também desde julho de 2026, o gráfico herda o tema do dashboard, no modo claro e no escuro: as fontes, a cor da grade e o fundo transparente. O que estiver no bloco <code>config</code> do JSON vence o tema.</p>
+
+          <h2 data-i18n="vgl.h6">Treemap, seleção por faixa e imagens externas ficam de fora</h2>
+
+          <p data-i18n="vgl.p18">A documentação lista estes limites:</p>
+
+          <ul data-i18n="vgl.l5"><li>Não há treemap, o gráfico de retângulos proporcionais ao valor: o próprio Vega-Lite não tem esse tipo.</li><li>O filtro cruzado só aceita seleção de ponto, o clique numa marca. Um parâmetro com seleção de faixa (<code>interval</code>, a de arrastar o mouse) mostra o aviso <strong>Interval cross-filter not supported</strong> e não filtra.</li><li>O filtro automático só vale para gráficos de uma vista, com uma <code>mark</code> no topo, sem camadas nem gráficos combinados. Nos outros, o JSON precisa declarar a seleção com o nome reservado <code>databricks_mark_selection</code>; o <strong>Drill to</strong> funciona também com camadas.</li><li>Cada gráfico aceita um parâmetro de filtro cruzado: se o JSON declarar dois, só o primeiro filtra.</li><li>Imagens dentro do gráfico só entram embutidas no próprio JSON, como texto em base64 (<code>data:</code>), com até 37 KB e em PNG, JPEG ou WebP. Endereço externo (<code>https:</code> ou <code>http:</code>), SVG e imagem vinda de uma coluna ou de uma expressão não funcionam.</li></ul>
+
+          <p data-i18n="vgl.p19">Public Preview, na Databricks, quer dizer que o recurso vale para todos os clientes e pode ir para produção, com interface estável, SLA (um compromisso de nível de serviço) e suporte. As novidades do AI/BI chegam por etapas: uma conta pode levar uma semana ou mais para receber cada uma.</p>
+
+          <h2 data-i18n="vgl.h7">Pontos de atenção</h2>
+
+          <ol data-i18n="vgl.l6"><li><strong>Alguém precisa manter o JSON.</strong> Esta é uma avaliação nossa, não da documentação: quem não conhece Vega-Lite não consegue ajustar o gráfico. Antes de trocar um gráfico pronto, defina quem vai cuidar dele.</li><li><strong>O tooltip não vem sozinho.</strong> O comportamento padrão não cria tooltip: sem <code>"tooltip": true</code> na marca ou um <code>tooltip</code> no <code>encoding</code>, passar o mouse não mostra os valores.</li><li><strong>Medida agregada não filtra.</strong> Campos como <code>SUM(...)</code> ou <code>AVG(...)</code> aparecem no gráfico, mas ficam fora do filtro cruzado; se todos os campos forem agregados, o clique não filtra nada.</li></ol>
+
+          <h2><span data-i18n="art.sum">Resumo</span> <span class="h-aside">(<abbr class="tip" tabindex="0" data-tip="Do inglês “Too Long; Didn’t Read”: longo demais, não li. É o resumo para quem tem pressa." data-i18n-attr="data-tip:art.sum.tip">TL;DR</abbr>)</span></h2>
+
+          <div class="tldr">
+            <div data-i18n="vgl.tl1">O Custom Viz, em Public Preview desde junho de 2026, desenha no dashboard AI/BI um gráfico descrito em JSON Vega-Lite, com os dados de um dataset.</div>
+            <div data-i18n="vgl.tl2">Em gráficos de uma vista, o clique já filtra os outros widgets do mesmo dataset; desde julho de 2026, a seleção vai para a barra de filtros, e o gráfico segue o tema claro ou escuro.</div>
+            <div data-i18n="vgl.tl3">Não há treemap, o filtro cruzado só aceita seleção de ponto, e imagens só entram embutidas no JSON, com até 37 KB.</div>
+          </div>
+
+          <h2 data-i18n="vgl.src">Fontes oficiais</h2>
+
+          <ul class="refs">
+            <li><a href="https://docs.databricks.com/aws/en/dashboards/manage/visualizations/custom-visualizations" rel="noopener" target="_blank">Custom visualizations in AI/BI dashboards</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/dashboards/manage/visualizations/types#custom" rel="noopener" target="_blank">AI/BI dashboard visualization types</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/dashboards/manage/filters/#drill-through-filter" rel="noopener" target="_blank">Use dashboard filters</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/ai-bi/release-notes/2026" rel="noopener" target="_blank">AI/BI and Genie One release notes 2026</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/release-notes/release-types" rel="noopener" target="_blank">Databricks preview releases</a></li>
+            <li><a href="https://vega.github.io/vega-lite/" rel="noopener" target="_blank" data-i18n="vgl.ref6">Vega-Lite: site oficial</a></li>
+            <li><a href="https://vega.github.io/vega-lite/docs/" rel="noopener" target="_blank" data-i18n="vgl.ref7">Vega-Lite: documentação</a></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="../../assets/js/site.js" defer></script>
+  <script src="../../assets/js/selecao-paragrafo.js" defer></script>
+  <script src="../../assets/js/ler-em-voz-alta.js" defer></script>
+</body>
+</html>

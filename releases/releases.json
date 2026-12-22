@@ -1,5 +1,5 @@
 {
-  "proximo_numero": 23,
+  "proximo_numero": 24,
   "releases": [
     {
       "numero": 4,
@@ -577,6 +577,35 @@
       "situacao": "revisado",
       "data_prevista": null,
       "leitura_min": 7,
+      "bloqueado": false,
+      "motivo_bloqueio": null
+    },
+    {
+      "numero": 23,
+      "slug": "vega-lite-dashboards-ai-bi",
+      "chave": "vgl",
+      "previa": "posts/r23.html",
+      "titulo": {
+        "pt": "Vega-Lite nos Dashboards AI/BI: Além dos Gráficos Prontos",
+        "en": "Vega-Lite in AI/BI Dashboards: Beyond the Built-In Charts",
+        "es": "Vega-Lite en Dashboards AI/BI: Más Allá de lo Predefinido"
+      },
+      "descricao": {
+        "pt": "Parece que o dashboard AI/BI só desenha os gráficos da lista, mas o Custom Viz aceita um JSON Vega-Lite: veja o passo a passo, as interações e os limites.",
+        "en": "It looks like an AI/BI dashboard only draws the charts on its list, but Custom Viz takes a Vega-Lite JSON: see the steps, the interactions and the limits.",
+        "es": "Parece que el dashboard AI/BI solo dibuja los gráficos de su lista, pero Custom Viz acepta un JSON Vega-Lite: mira los pasos, las interacciones y los límites."
+      },
+      "categoria": "databricks",
+      "tags": [],
+      "capa": "cover--vega-lite",
+      "idiomas": [
+        "pt",
+        "en",
+        "es"
+      ],
+      "situacao": "em revisão",
+      "data_prevista": null,
+      "leitura_min": 6,
       "bloqueado": false,
       "motivo_bloqueio": null
     }
