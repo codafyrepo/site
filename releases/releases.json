@@ -482,7 +482,7 @@
       ],
       "situacao": "em revisão",
       "data_prevista": null,
-      "leitura_min": 10,
+      "leitura_min": 11,
       "bloqueado": false,
       "motivo_bloqueio": null
     },
