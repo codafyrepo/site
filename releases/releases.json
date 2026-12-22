@@ -466,9 +466,9 @@
         "es": "Pages de Unity Catalog: Una Definición Oficial por Concepto"
       },
       "descricao": {
-        "pt": "Você define o conceito do negócio uma vez, no domínio, e o Genie One cita essa definição. A metric view faz a conta, e a wiki explica a tabela.",
-        "en": "You define a business concept once, in the domain, and Genie One cites that definition. The metric view does the math, and the wiki explains the table.",
-        "es": "Defines un concepto del negocio una vez, en el dominio, y Genie One cita esa definición. La metric view hace el cálculo, y la wiki explica la tabla."
+        "pt": "A Page define um conceito que cruza várias tabelas, como a inadimplência, e o Genie One a cita. A wiki explica cada tabela, e a metric view faz a conta.",
+        "en": "The Page defines a concept spanning several tables, such as delinquency, and Genie One cites it. The wiki explains each table; the metric view does the math.",
+        "es": "La Page define un concepto que cruza varias tablas, como la morosidad, y Genie One la cita. La wiki explica cada tabla, y la metric view hace el cálculo."
       },
       "categoria": "databricks",
       "tags": [
