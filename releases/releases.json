@@ -367,35 +367,6 @@
       "motivo_bloqueio": null
     },
     {
-      "numero": 17,
-      "slug": "xml-nativo-nfe",
-      "chave": "xnf",
-      "previa": "posts/r17.html",
-      "titulo": {
-        "pt": "XML com Auto Loader Nativamente",
-        "en": "XML with Auto Loader, Natively",
-        "es": "XML con Auto Loader de Forma Nativa"
-      },
-      "descricao": {
-        "pt": "Você lê o XML do parceiro com biblioteca externa ou parser próprio, mas o Databricks já lê XML nativo: read_files e Auto Loader põem cada pedido numa linha.",
-        "en": "You read partner XML with an external library or your own parser, but Databricks now reads XML natively: read_files and Auto Loader put each order in a row.",
-        "es": "Lees el XML del socio con una biblioteca externa o un parser propio, pero Databricks ya lee XML nativo: read_files y Auto Loader ponen cada pedido en una fila."
-      },
-      "categoria": "databricks",
-      "tags": [],
-      "capa": "cover--xml",
-      "idiomas": [
-        "pt",
-        "en",
-        "es"
-      ],
-      "situacao": "revisado",
-      "data_prevista": null,
-      "leitura_min": 7,
-      "bloqueado": false,
-      "motivo_bloqueio": null
-    },
-    {
       "numero": 18,
       "slug": "unity-catalog-wikis",
       "chave": "ucw",

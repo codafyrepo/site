@@ -89,6 +89,8 @@
       'post.cat.d': 'You see the SQL warehouse total, but not who spent it: the attributed_cost table splits the cost by query, user, dashboard and Genie space.',
       'post.pev.t': 'Pipeline Events: DataOps for All Lakeflow Pipelines',
       'post.pev.d': 'You open the event log pipeline by pipeline, but the pipeline_events table brings them all into one, with 395 days of history and a ready-made dashboard.',
+      'post.xnf.t': 'XML with Auto Loader, Natively',
+      'post.xnf.d': 'You read partner XML with an external library or your own parser, but Databricks now reads XML natively: read_files and Auto Loader put each order in a row.',
 
       'art.crumbs': 'Breadcrumb',
       'art.h6': 'References',
@@ -182,6 +184,8 @@
       'post.cat.d': 'Ves el total del SQL warehouse, pero no quién gastó: la tabla attributed_cost divide el costo por consulta, usuario, dashboard y espacio de Genie.',
       'post.pev.t': 'Pipeline Events: DataOps para Todos los Pipelines Lakeflow',
       'post.pev.d': 'Abres el event log pipeline por pipeline, pero la tabla pipeline_events los junta todos en una sola, con 395 días de historial y un dashboard listo.',
+      'post.xnf.t': 'XML con Auto Loader de Forma Nativa',
+      'post.xnf.d': 'Lees el XML del socio con una biblioteca externa o un parser propio, pero Databricks ya lee XML nativo: read_files y Auto Loader ponen cada pedido en una fila.',
 
       'art.crumbs': 'Ruta',
       'art.h6': 'Referencias',
